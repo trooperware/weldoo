@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/app/app-shell";
 import { CompanyJobManager } from "@/components/jobs/company-job-manager";
-import { getAppShellAuth, requireCompletedOnboarding } from "@/lib/auth/session";
+import { getAppShellAuthForUser, requireCompletedOnboarding } from "@/lib/auth/session";
 import { getCompanyJobs, getOwnedCompanyForJobs } from "@/lib/jobs/company-management";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -13,17 +13,17 @@ export const metadata: Metadata = {
 };
 
 export default async function CompanyJobsPage() {
-  const { profile } = await requireCompletedOnboarding();
+  const { profile, user } = await requireCompletedOnboarding();
 
   if (profile.profile_type !== "company") {
     redirect("/dashboard");
   }
 
-  const [appShellAuth, supabase] = await Promise.all([
-    getAppShellAuth(),
-    createSupabaseServerClient(),
+  const supabase = await createSupabaseServerClient();
+  const [appShellAuth, company] = await Promise.all([
+    getAppShellAuthForUser(user, profile, supabase),
+    getOwnedCompanyForJobs(supabase, profile.id),
   ]);
-  const company = await getOwnedCompanyForJobs(supabase, profile.id);
 
   if (!company) {
     return (

@@ -6,7 +6,7 @@ import { AppShell } from "@/components/app/app-shell";
 import { ContactRequestButton } from "@/components/contact/contact-request-button";
 import { PublicProfileEmptySection } from "@/components/profile/public-profile-empty-section";
 import { Badge } from "@/components/ui";
-import { getAppShellAuth } from "@/lib/auth/session";
+import { getAppShellAuthForUser } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Tables } from "@/types/database";
 
@@ -63,21 +63,23 @@ export default async function ProfessionalPublicPage({
     notFound();
   }
 
-  const { data: professionalData } = await supabase
-    .from("professional_profiles")
-    .select(
-      "profile_id, years_experience, availability, welding_processes, materials, positions, certifications, work_preferences, travel_availability",
-    )
-    .eq("profile_id", profileId)
-    .maybeSingle();
-
   const {
     data: { user },
   } = await supabase.auth.getUser();
   const profile = profileData as ProfileRow;
+  const [professionalData, appShellAuth] = await Promise.all([
+    supabase
+      .from("professional_profiles")
+      .select(
+        "profile_id, years_experience, availability, welding_processes, materials, positions, certifications, work_preferences, travel_availability",
+      )
+      .eq("profile_id", profileId)
+      .maybeSingle()
+      .then(({ data }) => data),
+    user ? getAppShellAuthForUser(user, undefined, supabase) : undefined,
+  ]);
   const professional = professionalData as ProfessionalProfileRow | null;
   const isOwner = user?.id === profile.id;
-  const appShellAuth = await getAppShellAuth();
 
   return (
     <AppShell auth={appShellAuth}>

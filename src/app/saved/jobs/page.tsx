@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { AppShell } from "@/components/app/app-shell";
 import { EmptyState } from "@/components/ui";
-import { getAppShellAuth, requireCompletedOnboarding } from "@/lib/auth/session";
+import { getAppShellAuthForUser, requireCompletedOnboarding } from "@/lib/auth/session";
 import { getSavedJobsForCurrentUser } from "@/lib/jobs/applications";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -33,12 +33,12 @@ function formatDate(value: string | null, fallback: string) {
 }
 
 export default async function SavedJobsPage() {
-  const { profile } = await requireCompletedOnboarding();
-  const [appShellAuth, supabase] = await Promise.all([
-    getAppShellAuth(),
-    createSupabaseServerClient(),
+  const { profile, user } = await requireCompletedOnboarding();
+  const supabase = await createSupabaseServerClient();
+  const [appShellAuth, savedJobs] = await Promise.all([
+    getAppShellAuthForUser(user, profile, supabase),
+    getSavedJobsForCurrentUser(supabase, profile.id),
   ]);
-  const savedJobs = await getSavedJobsForCurrentUser(supabase, profile.id);
 
   return (
     <AppShell auth={appShellAuth}>

@@ -7,7 +7,7 @@ import {
   getLinkedInProfileImport,
   hasLinkedInIdentity,
 } from "@/lib/auth/linkedin-profile-import";
-import { getAppShellAuth, requireCompletedOnboarding } from "@/lib/auth/session";
+import { getAppShellAuthForUser, requireCompletedOnboarding } from "@/lib/auth/session";
 
 type LinkedInImportPageProps = {
   searchParams: Promise<{
@@ -36,11 +36,11 @@ function getErrorMessage(error?: string, message?: string) {
 export default async function LinkedInImportPage({
   searchParams,
 }: LinkedInImportPageProps) {
-  const [{ error, message, status }, { profile, user }, appShellAuth] = await Promise.all([
+  const [{ error, message, status }, { profile, user }] = await Promise.all([
     searchParams,
     requireCompletedOnboarding(),
-    getAppShellAuth(),
   ]);
+  const appShellAuth = await getAppShellAuthForUser(user, profile);
   const isConnected = hasLinkedInIdentity(user);
   const importedProfile = getLinkedInProfileImport(user);
   const errorMessage = getErrorMessage(error, message);
