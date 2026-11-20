@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/app/app-shell";
 import { EmptyState } from "@/components/ui";
-import { getAppShellAuth, requireCompletedOnboarding } from "@/lib/auth/session";
+import { getAppShellAuthForUser, requireCompletedOnboarding } from "@/lib/auth/session";
 import {
   getAppliedJobsForCurrentUser,
   getSavedJobsForCurrentUser,
@@ -175,12 +175,10 @@ function mapSavedJob(item: SavedJobItem): JobCardItem {
 }
 
 export default async function MyJobsPage() {
-  const { profile } = await requireCompletedOnboarding();
-  const [appShellAuth, supabase] = await Promise.all([
-    getAppShellAuth(),
-    createSupabaseServerClient(),
-  ]);
-  const [appliedJobs, savedJobs] = await Promise.all([
+  const { profile, user } = await requireCompletedOnboarding();
+  const supabase = await createSupabaseServerClient();
+  const [appShellAuth, appliedJobs, savedJobs] = await Promise.all([
+    getAppShellAuthForUser(user, profile, supabase),
     getAppliedJobsForCurrentUser(supabase, profile.id),
     getSavedJobsForCurrentUser(supabase, profile.id),
   ]);

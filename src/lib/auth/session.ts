@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
 
 import { getUnreadContactRequestCount } from "@/lib/contact/queries";
 import { getUnreadMessageCount } from "@/lib/messages/queries";
@@ -85,23 +86,26 @@ export async function requireCompletedOnboarding() {
   return { profile, user };
 }
 
-export async function getAppShellAuth() {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+type SupabaseServerClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
-  if (error || !user) {
-    return undefined;
+export async function getAppShellAuthForUser(
+  user: User,
+  profile?: CurrentProfile | null,
+  supabaseClient?: SupabaseServerClient,
+) {
+  const supabase = supabaseClient ?? (await createSupabaseServerClient());
+  let currentProfile = profile;
+
+  if (currentProfile === undefined) {
+    const { data: profileData } = await supabase
+      .from("profiles")
+      .select("id, profile_type, status, display_name, headline, avatar_url, location, onboarding_completed")
+      .eq("id", user.id)
+      .maybeSingle();
+    currentProfile = (profileData ?? null) as CurrentProfile | null;
   }
 
-  const { data: profileData } = await supabase
-    .from("profiles")
-    .select("id, profile_type, status, display_name, headline, avatar_url, location, onboarding_completed")
-    .eq("id", user.id)
-    .maybeSingle();
-  const profile = (profileData ?? null) as CurrentProfile | null;
+  profile = currentProfile;
   let avatarUrl = profile?.avatar_url ?? null;
   let publicProfileHref: string | null = null;
 
@@ -161,4 +165,25 @@ export async function getAppShellAuth() {
     profileType: profile?.profile_type ?? null,
     status: profile?.status ?? null,
   };
+}
+
+export async function getAppShellAuth() {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  if (error || !user) {
+    return undefined;
+  }
+
+  const { data: profileData } = await supabase
+    .from("profiles")
+    .select("id, profile_type, status, display_name, headline, avatar_url, location, onboarding_completed")
+    .eq("id", user.id)
+    .maybeSingle();
+  const profile = (profileData ?? null) as CurrentProfile | null;
+
+  return getAppShellAuthForUser(user, profile, supabase);
 }

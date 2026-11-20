@@ -7,7 +7,7 @@ import {
   getLinkedInProfileImport,
   hasLinkedInIdentity,
 } from "@/lib/auth/linkedin-profile-import";
-import { getAppShellAuth, requireCompletedOnboarding } from "@/lib/auth/session";
+import { getAppShellAuthForUser, requireCompletedOnboarding } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Tables } from "@/types/database";
 
@@ -38,16 +38,16 @@ function getErrorMessage(error?: string, message?: string) {
 export default async function LinkedInImportPage({
   searchParams,
 }: LinkedInImportPageProps) {
-  const [{ error, message, status }, { profile, user }, appShellAuth] = await Promise.all([
+  const [{ error, message, status }, { profile, user }] = await Promise.all([
     searchParams,
     requireCompletedOnboarding(),
-    getAppShellAuth(),
   ]);
   const isConnected = hasLinkedInIdentity(user);
   const importedProfile = getLinkedInProfileImport(user);
   const errorMessage = getErrorMessage(error, message);
   const supabase = await createSupabaseServerClient();
-  const [baseProfileResult, professionalProfileResult] = await Promise.all([
+  const [appShellAuth, baseProfileResult, professionalProfileResult] = await Promise.all([
+    getAppShellAuthForUser(user, profile, supabase),
     supabase
       .from("profiles")
       .select("avatar_url, bio, display_name, headline, location, website_url")

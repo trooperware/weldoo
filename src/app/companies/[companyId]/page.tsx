@@ -14,7 +14,7 @@ import {
   PublicProfileStatsCard,
 } from "@/components/profile/public-profile-layout";
 import { Badge } from "@/components/ui";
-import { getAppShellAuth } from "@/lib/auth/session";
+import { getAppShellAuthForUser } from "@/lib/auth/session";
 import { getConnectionActionState } from "@/lib/network/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Tables } from "@/types/database";
@@ -73,7 +73,7 @@ export default async function CompanyPublicPage({ params }: CompanyPublicPagePro
   } = await supabase.auth.getUser();
   const isOwner = user?.id === company.owner_profile_id;
   const [appShellAuth, connectionAction] = await Promise.all([
-    getAppShellAuth(),
+    user ? getAppShellAuthForUser(user, undefined, supabase) : undefined,
     getConnectionActionState(supabase, user?.id, company.owner_profile_id),
   ]);
   const canMessageProfile =

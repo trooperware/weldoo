@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/app/app-shell";
 import { ContactRequestActions } from "@/components/contact/contact-request-actions";
 import { Badge } from "@/components/ui";
-import { getAppShellAuth, requireCompletedOnboarding } from "@/lib/auth/session";
+import { getAppShellAuthForUser, requireCompletedOnboarding } from "@/lib/auth/session";
 import {
   getContactRequestsForProfile,
   type ContactRequestListItem,
@@ -338,13 +338,15 @@ function ConversationDetail({
 export default async function ContactRequestsPage({
   searchParams,
 }: ContactRequestsPageProps) {
-  const [params, { profile }, appShellAuth] = await Promise.all([
+  const [params, { profile, user }] = await Promise.all([
     searchParams,
     requireCompletedOnboarding(),
-    getAppShellAuth(),
   ]);
   const supabase = await createSupabaseServerClient();
-  const { incoming, outgoing } = await getContactRequestsForProfile(supabase, profile.id);
+  const [appShellAuth, { incoming, outgoing }] = await Promise.all([
+    getAppShellAuthForUser(user, profile, supabase),
+    getContactRequestsForProfile(supabase, profile.id),
+  ]);
   const conversations: Conversation[] = [
     ...incoming.map((item) => ({ item, mode: "incoming" as const })),
     ...outgoing.map((item) => ({ item, mode: "outgoing" as const })),

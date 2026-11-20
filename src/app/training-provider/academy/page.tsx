@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { TrainingProviderAcademyManager } from "@/components/academy/training-provider-academy-manager";
 import { AppShell } from "@/components/app/app-shell";
-import { getAppShellAuth, requireCompletedOnboarding } from "@/lib/auth/session";
+import { getAppShellAuthForUser, requireCompletedOnboarding } from "@/lib/auth/session";
 import {
   getOwnedTrainingProviderForAcademy,
   getTrainingProviderCourseEvents,
@@ -16,17 +16,17 @@ export const metadata: Metadata = {
 };
 
 export default async function TrainingProviderAcademyPage() {
-  const { profile } = await requireCompletedOnboarding();
+  const { profile, user } = await requireCompletedOnboarding();
 
   if (profile.profile_type !== "training_provider") {
     redirect("/dashboard");
   }
 
-  const [appShellAuth, supabase] = await Promise.all([
-    getAppShellAuth(),
-    createSupabaseServerClient(),
+  const supabase = await createSupabaseServerClient();
+  const [appShellAuth, provider] = await Promise.all([
+    getAppShellAuthForUser(user, profile, supabase),
+    getOwnedTrainingProviderForAcademy(supabase, profile.id),
   ]);
-  const provider = await getOwnedTrainingProviderForAcademy(supabase, profile.id);
 
   if (!provider) {
     return (
