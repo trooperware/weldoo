@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 
+import { organisationDetailsEnabled } from "@/lib/profile/organisation";
+import type { Database } from "@/types/database";
+
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   getTrainingProviderProfileFieldErrors,
@@ -10,6 +13,8 @@ export async function POST(request: Request) {
   try {
     const formData = await request.formData();
     const parsed = trainingProviderProfileSchema.safeParse({
+      businessTypes: formData.get("businessTypes"),
+      currentStatus: formData.get("currentStatus"),
       contactEmail: formData.get("contactEmail"),
       coverUrl: formData.get("coverUrl"),
       description: formData.get("description"),
@@ -67,6 +72,34 @@ export async function POST(request: Request) {
     }
 
     const data = parsed.data;
+    const hasOrganisationDetails = data.businessTypes !== undefined || data.currentStatus !== undefined;
+    if (hasOrganisationDetails && !organisationDetailsEnabled()) {
+      return NextResponse.json({ message: "Organisation details are not available yet. Reload the editor.", status: "error" }, { status: 409 });
+    }
+    if (organisationDetailsEnabled()) {
+      if (data.businessTypes === undefined || data.currentStatus === undefined) {
+        return NextResponse.json({ message: "The profile editor has changed. Reload before saving.", status: "error" }, { status: 409 });
+      }
+      const args: Database["public"]["Functions"]["save_organisation_profile_v21"]["Args"] = {
+        entity_type: "training_provider",
+        entity_data: {
+          name: data.name, description: data.description ?? null, location: data.location ?? null,
+          website_url: data.websiteUrl ?? null, contact_email: data.contactEmail ?? null,
+          logo_url: data.logoUrl ?? null, cover_url: data.coverUrl ?? null,
+          business_types: data.businessTypes, current_status: data.currentStatus,
+          training_types: data.trainingTypes,
+        },
+      };
+      const { data: savedId, error: saveError } = await supabase.rpc("save_organisation_profile_v21", args as never);
+      if (saveError || !savedId) {
+        return NextResponse.json({ message: "Could not save your organisation profile. Please retry.", status: "error" }, { status: 400 });
+      }
+      return NextResponse.json({
+        trainingProviderId: savedId, message: "Organisation profile saved.",
+        publicProfileUrl: `/training-providers/${savedId}`, status: "success",
+      });
+    }
+
     const { error: profileUpdateError } = await supabase
       .from("profiles")
       .update({

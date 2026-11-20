@@ -1,0 +1,18 @@
+"use client";
+import {useCallback,useEffect,useRef,useState,type MouseEvent} from 'react';
+import Link from 'next/link';
+import {useRouter} from 'next/navigation';
+import {Avatar} from '@/components/ui/avatar';
+import {Button} from '@/components/ui/button';
+import {EmptyState} from '@/components/ui/empty-state';
+import {NotificationItemContents} from '@/components/ui/notification-item';
+import {formatNotificationTime,type NotificationDropdownData,type NotificationDropdownItem} from '@/lib/notifications/queries';
+export function NotificationCenter({initial}:{initial:NotificationDropdownData}) {
+ const router=useRouter(),lock=useRef(false);
+ const [data,setData]=useState(initial),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const refresh=useCallback(async()=>{try{const response=await fetch('/api/notifications',{cache:'no-store'});const result=await response.json();if(!response.ok||result.status!=='success'||!result.data)throw Error();setData(result.data);setError('');}catch{setError('Could not refresh notifications. Please try again.');}},[]);
+ useEffect(()=>{const visible=()=>{if(document.visibilityState==='visible')void refresh();};window.addEventListener('focus',visible);return()=>window.removeEventListener('focus',visible);},[refresh]);
+ async function mark(id?:string) {if(lock.current)return false;lock.current=true;setBusy(true);setError('');try{const response=await fetch(id?`/api/notifications/${id}`:'/api/notifications',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:id?'mark_read':'mark_all_read'})});const result=await response.json();if(!response.ok||result.status!=='success')throw Error();await refresh();router.refresh();return true;}catch{setError('Could not mark notifications as read. Please try again.');return false;}finally{lock.current=false;setBusy(false);}}
+ async function open(event:MouseEvent<HTMLAnchorElement>,item:NotificationDropdownItem){if(item.readAt||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();if(await mark(item.id))router.push(item.href);}
+ return <section className="overflow-hidden rounded-torch-lg border border-torch-borderl bg-white torch-mobile:rounded-none torch-mobile:border-0"><header className="flex items-center justify-between gap-torch-12 border-b border-torch-borderl p-torch-16"><h1 className="text-size-title font-extrabold torch-mobile:sr-only">Notifications</h1><Button variant="ghost" disabled={busy||data.unreadCount===0||data.unavailable} onClick={()=>void mark()}>{busy?'Updating…':'Mark all as read'}</Button></header>{error||data.unavailable?<div role="alert" className="p-torch-16 text-size-ui text-torch-danger"><p>{error||'Notifications are temporarily unavailable.'}</p><button type="button" className="min-h-11 underline" onClick={()=>void refresh()}>Retry</button></div>:null}{data.items.length?data.items.map(item=><Link key={item.id} href={item.href} className={`torch-notification-row ${!item.readAt?'unread':''}`} onClick={event=>void open(event,item)}><NotificationItemContents avatar={<Avatar src={item.actorAvatarUrl} initials={item.actorInitials??'N'} size="md"/>} title={item.title} body={item.body} time={formatNotificationTime(item.createdAt)} unread={!item.readAt}/></Link>):!data.unavailable?<EmptyState title="No notifications yet" description="Updates from your network will appear here."/>:null}<p className="border-t border-torch-borderl p-torch-16 text-size-ui text-torch-muted" role="status">{data.unreadCount} unread {data.unreadCount===1?'notification':'notifications'}</p></section>;
+}

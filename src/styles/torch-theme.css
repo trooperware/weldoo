@@ -1,0 +1,195 @@
+/* Semantic utilities backed exclusively by Torch. Legacy utilities remain until T03. */
+@theme inline {
+  --color-torch-indigo: var(--torch-indigo);
+  --color-torch-indigo-d: var(--torch-indigo-d);
+  --color-torch-indigo-bright: var(--torch-indigo-bright);
+  --color-torch-peri: var(--torch-peri);
+  --color-torch-sky: var(--torch-sky);
+  --color-torch-sky-d: var(--torch-sky-d);
+  --color-torch-mint: var(--torch-mint);
+  --color-torch-ink: var(--torch-ink);
+  --color-torch-slate: var(--torch-slate);
+  --color-torch-muted: var(--torch-muted);
+  --color-torch-placeholder: var(--torch-placeholder);
+  --color-torch-border: var(--torch-border);
+  --color-torch-border-strong: var(--torch-border-strong);
+  --color-torch-border-focus: var(--torch-border-focus);
+  --color-torch-borderl: var(--torch-borderl);
+  --color-torch-bg: var(--torch-bg);
+  --color-torch-bg2: var(--torch-bg2);
+  --color-torch-white: var(--torch-white);
+  --color-torch-indigo-tint: var(--torch-indigo-tint);
+  --color-torch-indigo-wash: var(--torch-indigo-wash);
+  --color-torch-scrim: var(--torch-scrim);
+  --color-torch-danger: var(--torch-danger);
+  --color-torch-danger-bg: var(--torch-danger-bg);
+  --color-torch-success: var(--torch-success);
+  --color-torch-success-ink: var(--torch-success-ink);
+  --color-torch-success-bg: var(--torch-success-bg);
+  --color-torch-offer: var(--torch-offer);
+  --color-torch-star: var(--torch-star);
+  --color-torch-night: var(--torch-night);
+  --text-torch-display: var(--torch-fs-display);
+  --text-torch-display--line-height: var(--torch-lh-display);
+  --text-torch-display--font-weight: var(--torch-fw-display);
+  --text-torch-display--letter-spacing: var(--torch-ls-display);
+  --text-torch-number: var(--torch-fs-number);
+  --text-torch-number--line-height: var(--torch-lh-number);
+  --text-torch-number--font-weight: var(--torch-fw-number);
+  --text-torch-number--letter-spacing: var(--torch-ls-number);
+  --text-torch-auth-title-m: var(--torch-fs-auth-title-m);
+  --text-torch-auth-title-m--line-height: var(--torch-lh-auth-title-m);
+  --text-torch-auth-title-m--font-weight: var(--torch-fw-auth-title-m);
+  --text-torch-auth-title-m--letter-spacing: var(--torch-ls-auth-title-m);
+  --text-torch-title: var(--torch-fs-title);
+  --text-torch-title--line-height: var(--torch-lh-title);
+  --text-torch-title--font-weight: var(--torch-fw-title);
+  --text-torch-title--letter-spacing: var(--torch-ls-title);
+  --text-torch-auth-title: var(--torch-fs-auth-title);
+  --text-torch-auth-title--line-height: var(--torch-lh-auth-title);
+  --text-torch-auth-title--font-weight: var(--torch-fw-auth-title);
+  --text-torch-auth-title--letter-spacing: var(--torch-ls-auth-title);
+  --text-torch-section-title: var(--torch-fs-section-title);
+  --text-torch-section-title--line-height: var(--torch-lh-section-title);
+  --text-torch-section-title--font-weight: var(--torch-fw-section-title);
+  --text-torch-section-title--letter-spacing: var(--torch-ls-section-title);
+  --text-torch-lead: var(--torch-fs-lead);
+  --text-torch-lead--line-height: var(--torch-lh-lead);
+  --text-torch-lead--font-weight: var(--torch-fw-lead);
+  --text-torch-name: var(--torch-fs-name);
+  --text-torch-name--line-height: var(--torch-lh-name);
+  --text-torch-name--font-weight: var(--torch-fw-name);
+  --text-torch-name--letter-spacing: var(--torch-ls-name);
+  --text-torch-body: var(--torch-fs-body);
+  --text-torch-body--line-height: var(--torch-lh-body);
+  --text-torch-body--font-weight: var(--torch-fw-body);
+  --text-torch-group-label: var(--torch-fs-group-label);
+  --text-torch-group-label--line-height: var(--torch-lh-group-label);
+  --text-torch-group-label--font-weight: var(--torch-fw-group-label);
+  --text-torch-body-long: var(--torch-fs-body-long);
+  --text-torch-body-long--line-height: var(--torch-lh-body-long);
+  --text-torch-body-long--font-weight: var(--torch-fw-body-long);
+  --text-torch-card-title: var(--torch-fs-card-title);
+  --text-torch-card-title--line-height: var(--torch-lh-card-title);
+  --text-torch-card-title--font-weight: var(--torch-fw-card-title);
+  --text-torch-ui: var(--torch-fs-ui);
+  --text-torch-ui--line-height: var(--torch-lh-ui);
+  --text-torch-ui--font-weight: var(--torch-fw-ui);
+  --text-torch-meta: var(--torch-fs-meta);
+  --text-torch-meta--line-height: var(--torch-lh-meta);
+  --text-torch-meta--font-weight: var(--torch-fw-meta);
+  --text-torch-caption: var(--torch-fs-caption);
+  --text-torch-caption--line-height: var(--torch-lh-caption);
+  --text-torch-caption--font-weight: var(--torch-fw-caption);
+  --text-torch-badge: var(--torch-fs-badge);
+  --text-torch-badge--line-height: var(--torch-lh-badge);
+  --text-torch-badge--font-weight: var(--torch-fw-badge);
+  --text-torch-badge--letter-spacing: var(--torch-ls-badge);
+  --text-torch-cta-m: var(--torch-fs-cta-m);
+  --text-torch-cta-m--line-height: var(--torch-lh-cta-m);
+  --text-torch-cta-m--font-weight: var(--torch-fw-cta-m);
+  --text-torch-cta: var(--torch-fs-cta);
+  --text-torch-cta--line-height: var(--torch-lh-cta);
+  --text-torch-cta--font-weight: var(--torch-fw-cta);
+  --text-torch-cta--letter-spacing: var(--torch-ls-cta);
+  --text-torch-button: var(--torch-fs-button);
+  --text-torch-button--line-height: var(--torch-lh-button);
+  --text-torch-button--font-weight: var(--torch-fw-button);
+  --text-torch-button--letter-spacing: var(--torch-ls-button);
+  --spacing-torch-2: var(--torch-space-2);
+  --spacing-torch-4: var(--torch-space-4);
+  --spacing-torch-6: var(--torch-space-6);
+  --spacing-torch-8: var(--torch-space-8);
+  --spacing-torch-10: var(--torch-space-10);
+  --spacing-torch-12: var(--torch-space-12);
+  --spacing-torch-14: var(--torch-space-14);
+  --spacing-torch-16: var(--torch-space-16);
+  --spacing-torch-20: var(--torch-space-20);
+  --spacing-torch-24: var(--torch-space-24);
+  --spacing-torch-32: var(--torch-space-32);
+  --spacing-torch-40: var(--torch-space-40);
+  --spacing-torch-48: var(--torch-space-48);
+  --radius-torch-xs: var(--torch-radius-xs);
+  --radius-torch-sm: var(--torch-radius-sm);
+  --radius-torch-input: var(--torch-radius-input);
+  --radius-torch-md: var(--torch-radius-md);
+  --radius-torch-cta: var(--torch-radius-cta);
+  --radius-torch-lg: var(--torch-radius-lg);
+  --radius-torch-chip: var(--torch-radius-chip);
+  --radius-torch-fab: var(--torch-radius-fab);
+  --radius-torch-sheet: var(--torch-radius-sheet);
+  --radius-torch-pill: var(--torch-radius-pill);
+  --radius-torch-round: var(--torch-radius-round);
+  --shadow-torch-sm: var(--torch-sh-sm);
+  --shadow-torch-md: var(--torch-sh-md);
+  --shadow-torch-lg: var(--torch-sh-lg);
+  --shadow-torch-xl: var(--torch-sh-xl);
+  --shadow-torch-cta: var(--torch-sh-cta);
+  --shadow-torch-cta-hover: var(--torch-sh-cta-hover);
+  --shadow-torch-fab: var(--torch-sh-fab);
+  --shadow-torch-sheet: var(--torch-sh-sheet);
+  --spacing-torch-chip: var(--torch-h-chip);
+  --spacing-torch-chip-m: var(--torch-h-chip-m);
+  --spacing-torch-control: var(--torch-h-control);
+  --spacing-torch-button: var(--torch-h-button);
+  --spacing-torch-field-m: var(--torch-h-field-m);
+  --spacing-torch-touch: var(--torch-h-touch);
+  --spacing-torch-cta: var(--torch-h-cta);
+  --spacing-torch-cta-m: var(--torch-h-cta-m);
+  --spacing-torch-fab: var(--torch-h-fab);
+  --spacing-torch-tabbar: var(--torch-h-tabbar);
+  --spacing-torch-topbar: var(--torch-h-topbar);
+  --spacing-torch-icon-sm: var(--torch-icon-sm);
+  --spacing-torch-icon-md: var(--torch-icon-md);
+  --spacing-torch-icon-lg: var(--torch-icon-lg);
+  --spacing-torch-icon-xl: var(--torch-icon-xl);
+  --background-image-torch-gradient-indigo: var(--torch-g-indigo);
+  --background-image-torch-gradient-sky: var(--torch-g-sky);
+  --background-image-torch-gradient-mint: var(--torch-g-mint);
+  --background-image-torch-gradient-ocean: var(--torch-g-ocean);
+  --background-image-torch-gradient-rose: var(--torch-g-rose);
+  --background-image-torch-gradient-sunset: var(--torch-g-sunset);
+  --background-image-torch-gradient-ember: var(--torch-g-ember);
+  --background-image-torch-gradient-night: var(--torch-g-night);
+  --background-image-torch-gradient-deep: var(--torch-g-deep);
+  --background-image-torch-gradient-forest: var(--torch-g-forest);
+  --font-sans: var(--torch-font-sans);
+  --ease-torch: var(--torch-ease);
+  --ease-torch-pop: var(--torch-ease-pop);
+}
+
+/* Exact reference boundaries; do not use var() inside media queries. */
+@custom-variant torch-mobile (@media (width <= 760px));
+@custom-variant torch-tablet (@media (760px < width <= 960px));
+@custom-variant torch-desktop (@media (width >= 961px));
+
+@utility stroke-torch-regular { stroke-width: var(--torch-stroke-regular); }
+@utility stroke-torch-strong { stroke-width: var(--torch-stroke-strong); }
+@utility stroke-torch-bold { stroke-width: var(--torch-stroke-bold); }
+@utility border-torch-hair { border-width: var(--torch-bw-hair); }
+@utility border-torch-control { border-width: var(--torch-bw-control); }
+@utility border-torch-active { border-width: var(--torch-bw-active); }
+@utility duration-torch-fast { transition-duration: var(--torch-dur-fast); }
+@utility duration-torch-base { transition-duration: var(--torch-dur-base); }
+@utility duration-torch-slow { transition-duration: var(--torch-dur-slow); }
+@utility z-torch-raised { z-index: var(--torch-z-raised); }
+@utility z-torch-dropdown { z-index: var(--torch-z-dropdown); }
+@utility z-torch-sticky { z-index: var(--torch-z-sticky); }
+@utility z-torch-topbar { z-index: var(--torch-z-topbar); }
+@utility z-torch-overlay { z-index: var(--torch-z-overlay); }
+@utility z-torch-cta { z-index: var(--torch-z-cta); }
+@utility z-torch-fab { z-index: var(--torch-z-fab); }
+@utility z-torch-tabbar { z-index: var(--torch-z-tabbar); }
+@utility z-torch-scrim { z-index: var(--torch-z-scrim); }
+@utility z-torch-sheet { z-index: var(--torch-z-sheet); }
+@utility z-torch-sheet-cta { z-index: var(--torch-z-sheet-cta); }
+@utility z-torch-drawer { z-index: var(--torch-z-drawer); }
+@utility z-torch-modal { z-index: var(--torch-z-modal); }
+@utility z-torch-modal-top { z-index: var(--torch-z-modal-top); }
+@utility z-torch-action { z-index: var(--torch-z-action); }
+@utility z-torch-toast { z-index: var(--torch-z-toast); }
+@utility z-torch-top { z-index: var(--torch-z-top); }
+@utility shadow-torch-ring { box-shadow: var(--torch-ring); }
+
+@custom-variant torch-wide (@media (width > 760px));
+@custom-variant torch-under-desktop (@media (width <= 960px));

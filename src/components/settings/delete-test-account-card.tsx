@@ -58,10 +58,10 @@ export function DeleteTestAccountCard() {
   }
 
   return (
-    <div className="flex items-center justify-between gap-4 px-5 py-4">
+    <div className="flex items-center justify-between gap-torch-16 px-torch-20 py-torch-16">
       <div>
-        <p className="text-[13.2px] font-medium text-red-700">Delete test account</p>
-        <p className="mt-0.5 text-[11.5px] text-weldoo-muted">
+        <p className="text-size-ui font-medium text-red-700">Delete test account</p>
+        <p className="mt-torch-2 text-size-caption text-weldoo-muted">
           Remove your current Supabase user so you can repeat OAuth sign-up testing.
         </p>
       </div>
@@ -104,18 +104,18 @@ export function DeleteTestAccountCard() {
         open={modalOpen}
         title="Delete test account?"
       >
-        <div className="space-y-4">
-          <p className="text-sm leading-6 text-weldoo-muted">
+        <div className="space-y-torch-16">
+          <p className="text-sm leading-torch-1-4 text-weldoo-muted">
             Are you sure you want to delete the current Supabase user? This is
             irreversible. The account will be removed from Supabase Auth and related
             profile data will be deleted by database cascade rules.
           </p>
           <label className="block">
-            <span className="text-[12.5px] font-semibold text-weldoo-ink">
+            <span className="torch-field-label">
               Type DELETE to confirm
             </span>
             <input
-              className="mt-2 h-10 w-full rounded-weldoo-sm border border-weldoo-border-light bg-weldoo-bg px-3 text-sm text-weldoo-ink outline-none transition focus:border-weldoo-indigo focus:bg-white"
+              className="torch-field mt-torch-6"
               onChange={(event) => setConfirmation(event.target.value)}
               value={confirmation}
             />

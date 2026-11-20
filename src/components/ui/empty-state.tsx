@@ -5,26 +5,11 @@ type EmptyStateProps = {
   description: string;
   icon?: ReactNode;
   title: string;
+  variant?: "full" | "inline" | "no-results";
 };
-
-export function EmptyState({
-  action,
-  description,
-  icon,
-  title,
-}: EmptyStateProps) {
-  return (
-    <div className="flex min-h-56 flex-col items-center justify-center rounded-weldoo-lg border border-dashed border-weldoo-border bg-white p-8 text-center">
-      {icon ? (
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-weldoo-bg text-weldoo-indigo">
-          {icon}
-        </div>
-      ) : null}
-      <h2 className="text-base font-semibold">{title}</h2>
-      <p className="mt-2 max-w-sm text-sm leading-6 text-weldoo-muted">
-        {description}
-      </p>
-      {action ? <div className="mt-5">{action}</div> : null}
-    </div>
-  );
+export function EmptyState({ action, description, icon, title, variant = "full" }: EmptyStateProps) {
+  return <div className={`torch-empty-state ${variant}`}>
+    {variant === "full" ? <div className="torch-empty-icon" aria-hidden="true">{icon ?? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 4h16v16H4zM8 9h8M8 13h5"/></svg>}</div> : null}
+    <h2>{title}</h2><p>{description}</p>{action ? <div className="torch-empty-action">{action}</div> : null}
+  </div>;
 }

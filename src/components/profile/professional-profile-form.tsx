@@ -1,9 +1,13 @@
 "use client";
+import { useRouter } from "next/navigation";
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 
 import { ProfileMediaUploadField } from "@/components/profile/profile-media-upload-field";
+import { CatalogListField } from "@/components/profile/catalog-list-field";
+import { ProfessionalSkillsEditor } from "@/components/profile/professional-skills-editor";
+import { PROFESSIONAL_AVAILABILITY, SKILL_CATALOG, type SkillDeclaration } from "@/lib/constants/profile-skills";
 import { AutoDismissNotice, Button, FormError, Input, Select, Textarea } from "@/components/ui";
 import type { ProfessionalProfileFieldErrors } from "@/lib/validators/professional-profile";
 
@@ -18,6 +22,8 @@ type ProfessionalProfileFormValues = {
   location?: string | null;
   materials?: string[] | null;
   positions?: string[] | null;
+  professionalRoles?: string[];
+  skillDeclarations?: SkillDeclaration[];
   travelAvailability?: boolean | null;
   websiteUrl?: string | null;
   weldingProcesses?: string[] | null;
@@ -28,6 +34,7 @@ type ProfessionalProfileFormValues = {
 type ProfessionalProfileFormProps = {
   defaultValues: ProfessionalProfileFormValues;
   publicProfileUrl?: string | null;
+  structuredSkillsEnabled?: boolean;
 };
 
 type SaveState = {
@@ -44,7 +51,9 @@ function listToText(value?: string[] | null) {
 export function ProfessionalProfileForm({
   defaultValues,
   publicProfileUrl,
+  structuredSkillsEnabled = false,
 }: ProfessionalProfileFormProps) {
+  const router = useRouter();
   const [pending, setPending] = useState(false);
   const [state, setState] = useState<SaveState>({});
 
@@ -65,6 +74,7 @@ export function ProfessionalProfileForm({
         return;
       }
 
+      router.refresh();
       setState({
         message: payload.message ?? "Profile saved.",
         publicProfileUrl: payload.publicProfileUrl,
@@ -83,11 +93,11 @@ export function ProfessionalProfileForm({
   const savedPublicUrl = state.publicProfileUrl ?? publicProfileUrl;
 
   return (
-    <form className="space-y-6" onSubmit={handleSubmit}>
+    <form className="space-y-torch-24" onSubmit={handleSubmit}>
       <FormError>{state.status === "error" ? state.message : null}</FormError>
       <AutoDismissNotice message={state.status === "success" ? state.message : null} />
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="grid gap-torch-16 torch-wide:grid-cols-2">
         <Input
           defaultValue={defaultValues.displayName}
           error={state.errors?.displayName}
@@ -129,9 +139,7 @@ export function ProfessionalProfileForm({
           label="Availability"
           name="availability"
         >
-          <option value="available">Available</option>
-          <option value="open_to_opportunities">Open to opportunities</option>
-          <option value="not_available">Not available</option>
+          {PROFESSIONAL_AVAILABILITY.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
         </Select>
         <Input
           defaultValue={defaultValues.websiteUrl ?? ""}
@@ -145,6 +153,7 @@ export function ProfessionalProfileForm({
       </section>
 
       <Textarea
+        className="scroll-mt-32"
         defaultValue={defaultValues.bio ?? ""}
         error={state.errors?.bio}
         id="bio"
@@ -153,31 +162,12 @@ export function ProfessionalProfileForm({
         placeholder="Summarize your welding experience, sectors, materials, certifications, and work preferences."
       />
 
-      <section className="grid gap-4 sm:grid-cols-2">
-        <Input
-          defaultValue={listToText(defaultValues.weldingProcesses)}
-          error={state.errors?.weldingProcesses}
-          id="weldingProcesses"
-          label="Welding processes"
-          name="weldingProcesses"
-          placeholder="TIG, MIG/MAG, SMAW"
-        />
-        <Input
-          defaultValue={listToText(defaultValues.materials)}
-          error={state.errors?.materials}
-          id="materials"
-          label="Materials"
-          name="materials"
-          placeholder="Stainless steel, carbon steel, aluminium"
-        />
-        <Input
-          defaultValue={listToText(defaultValues.positions)}
-          error={state.errors?.positions}
-          id="positions"
-          label="Welding positions"
-          name="positions"
-          placeholder="1G, 2G, 5G, 6G"
-        />
+      <section className="grid gap-torch-16 torch-wide:grid-cols-2">
+        {!structuredSkillsEnabled ? <>
+          <CatalogListField name="weldingProcesses" label="Welding processes" values={defaultValues.weldingProcesses} suggestions={SKILL_CATALOG.welding_process.values} error={state.errors?.weldingProcesses} />
+          <CatalogListField name="materials" label="Materials" values={defaultValues.materials} suggestions={SKILL_CATALOG.material.values} error={state.errors?.materials} />
+          <CatalogListField name="positions" label="Saved positions" values={defaultValues.positions} suggestions={SKILL_CATALOG.welding_position.values} error={state.errors?.positions} />
+        </> : null}
         <Input
           defaultValue={listToText(defaultValues.certifications)}
           error={state.errors?.certifications}
@@ -194,9 +184,9 @@ export function ProfessionalProfileForm({
           name="workPreferences"
           placeholder="Workshop, field work, contract, full time"
         />
-        <label className="flex min-h-11 items-center gap-3 rounded-[var(--weldoo-radius-sm)] border border-[var(--weldoo-border-light)] bg-[var(--weldoo-bg)] px-3 text-sm font-semibold">
+        <label className="flex min-h-11 items-center gap-torch-12 rounded-torch-sm border border-[var(--torch-borderl)] bg-[var(--torch-bg)] px-torch-12 text-sm font-semibold">
           <input
-            className="h-4 w-4 accent-[var(--weldoo-indigo)]"
+            className="h-4 w-4 accent-[var(--torch-indigo)]"
             defaultChecked={Boolean(defaultValues.travelAvailability)}
             name="travelAvailability"
             type="checkbox"
@@ -205,7 +195,9 @@ export function ProfessionalProfileForm({
         </label>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      {structuredSkillsEnabled ? <ProfessionalSkillsEditor defaultRoles={defaultValues.professionalRoles} defaultDeclarations={defaultValues.skillDeclarations} errors={state.errors} /> : null}
+
+      <section className="grid gap-torch-16 torch-wide:grid-cols-2">
         <ProfileMediaUploadField
           bucket="avatars"
           currentUrl={defaultValues.avatarUrl}
@@ -222,13 +214,13 @@ export function ProfessionalProfileForm({
         />
       </section>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-torch-12 torch-wide:flex-row">
         <Button disabled={pending} type="submit">
           {pending ? "Saving" : "Save profile"}
         </Button>
         {savedPublicUrl ? (
           <Link
-            className="inline-flex h-11 items-center justify-center rounded-[var(--weldoo-radius-sm)] border border-[var(--weldoo-border-light)] bg-white px-5 text-sm font-semibold text-[var(--weldoo-slate)] transition hover:border-[var(--weldoo-indigo)] hover:text-[var(--weldoo-indigo)]"
+            className="inline-flex h-11 items-center justify-center rounded-torch-sm border border-[var(--torch-borderl)] bg-white px-torch-20 text-sm font-semibold text-torch-slate transition hover:border-[var(--torch-indigo)] hover:text-torch-indigo"
             href={savedPublicUrl}
           >
             View public profile

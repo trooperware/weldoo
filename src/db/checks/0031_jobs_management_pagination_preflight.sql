@@ -1,0 +1,1 @@
+select name as check_name, to_regclass('public.' || name) is not null as passed from unnest(array['jobs_company_created_id_idx','job_applications_created_id_idx','job_applications_job_created_id_idx']) name;

@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { Avatar } from "@/components/ui";
 
 type MobileProfileDrawerProps = {
+  marketplaceEnabled?:boolean;
   avatarInitial: string;
   avatarUrl?: string | null;
   displayName: string;
@@ -31,15 +32,19 @@ function DrawerAvatar({
 }) {
   return (
     <Avatar
-      className="h-[34px] w-[34px] text-[13px] shadow-[0_2px_8px_rgba(61,61,180,0.25)]"
+      className="h-8 w-8 text-size-meta"
       initials={avatarInitial}
       src={avatarUrl}
     />
   );
 }
 
-function DrawerIcon({ name }: { name: "academy" | "briefcase" | "calendar" | "home" | "logout" | "network" | "profile" | "settings" }) {
+function DrawerIcon({ name }: { name: "activity" | "academy" | "briefcase" | "calendar" | "home" | "logout" | "network" | "profile" | "settings" }) {
   const iconClass = "h-[18px] w-[18px] shrink-0 text-weldoo-muted";
+
+  if (name === "activity") {
+    return <svg aria-hidden="true" className={iconClass} fill="none" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" /></svg>;
+  }
 
   if (name === "home") {
     return (
@@ -128,7 +133,7 @@ function DrawerItem({
 }: DrawerLink & { children: ReactNode; onClick: () => void }) {
   return (
     <Link
-      className="flex w-full items-center gap-3 px-5 py-3.5 text-left text-[14.3px] font-medium text-weldoo-ink transition hover:bg-weldoo-bg hover:text-weldoo-indigo focus-visible:bg-weldoo-bg focus-visible:text-weldoo-indigo focus-visible:outline-none"
+      className="flex w-full items-center gap-torch-12 px-torch-20 py-torch-14 text-left text-size-body-long font-medium text-weldoo-ink transition hover:bg-weldoo-bg hover:text-weldoo-indigo focus-visible:bg-weldoo-bg focus-visible:text-weldoo-indigo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-weldoo-indigo"
       href={href}
       onClick={onClick}
     >
@@ -139,31 +144,24 @@ function DrawerItem({
 }
 
 export function MobileProfileDrawer({
+  marketplaceEnabled=false,
   avatarInitial,
   avatarUrl,
   displayName,
   profileHref,
-  profileType,
   roleLabel,
   signOutAction,
 }: MobileProfileDrawerProps) {
   const [rendered, setRendered] = useState(false);
   const [visible, setVisible] = useState(false);
   const closeTimeoutRef = useRef<number | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
-  const companyLinks: DrawerLink[] =
-    profileType === "company"
-      ? [{ href: "/company/jobs", icon: <DrawerIcon name="briefcase" />, label: "Company dashboard" }]
-      : [];
+  const dialogId = useId();
   const links: DrawerLink[] = [
     { href: profileHref, icon: <DrawerIcon name="profile" />, label: "My profile" },
-    { href: "/", icon: <DrawerIcon name="home" />, label: "Feed" },
-    { href: "/network", icon: <DrawerIcon name="network" />, label: "Network" },
-    { href: "/events", icon: <DrawerIcon name="calendar" />, label: "Events" },
-    { href: "/jobs", icon: <DrawerIcon name="briefcase" />, label: "Jobs" },
-    { href: "/academy", icon: <DrawerIcon name="academy" />, label: "Academy" },
-    ...companyLinks,
-    { href: "/saved/jobs", icon: <DrawerIcon name="briefcase" />, label: "My Jobs" },
+    ...(marketplaceEnabled ? [{href:"/marketplace",icon:<DrawerIcon name="briefcase" />,label:"Marketplace"}] : []),
     { href: "/settings", icon: <DrawerIcon name="settings" />, label: "Settings" },
   ];
 
@@ -184,6 +182,8 @@ export function MobileProfileDrawer({
     setVisible(false);
     clearCloseTimeout();
     closeTimeoutRef.current = window.setTimeout(() => {
+      dialogRef.current?.close();
+      if (triggerRef.current?.getClientRects().length) triggerRef.current.focus();
       setRendered(false);
       closeTimeoutRef.current = null;
     }, 280);
@@ -199,48 +199,66 @@ export function MobileProfileDrawer({
     }
 
     const previousOverflow = document.body.style.overflow;
+    const dialog = dialogRef.current;
+    const desktopQuery = window.matchMedia("(min-width: 761px)");
     document.body.style.overflow = "hidden";
+    dialog?.showModal();
 
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        closeDrawer();
-      }
+    function handleBreakpointChange(event: MediaQueryListEvent) {
+      if (event.matches) closeDrawer();
     }
 
-    window.addEventListener("keydown", handleKeyDown);
+    desktopQuery.addEventListener("change", handleBreakpointChange);
 
     return () => {
+      dialog?.close();
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
+      desktopQuery.removeEventListener("change", handleBreakpointChange);
     };
   }, [closeDrawer, rendered]);
 
   const drawer = rendered ? createPortal(
-    <>
-      <button
-        aria-label="Close profile menu"
-        className={`fixed inset-0 z-[900] cursor-default bg-[rgba(12,12,24,0.45)] transition-opacity duration-200 ${
-          visible ? "opacity-100" : "opacity-0"
-        }`}
-        onClick={closeDrawer}
-        type="button"
-      />
-      <aside
+      <dialog
         aria-labelledby={titleId}
         aria-modal="true"
-        className={`fixed inset-y-0 right-0 z-[1000] flex h-dvh w-[min(300px,85vw)] transform flex-col bg-white shadow-[-4px_0_24px_rgba(0,0,0,0.12)] transition-transform duration-[280ms] ease-[cubic-bezier(.22,1,.36,1)] ${
+        className={`fixed inset-y-0 left-auto right-0 m-0 flex h-dvh max-h-none w-[min(300px,85vw)] max-w-none transform flex-col border-0 bg-white p-0 text-weldoo-ink shadow-torch-md transition-transform duration-[280ms] ease-[cubic-bezier(.22,1,.36,1)] backdrop:bg-[var(--torch-scrim)] motion-reduce:transition-none ${
           visible ? "translate-x-0" : "translate-x-full"
         }`}
-        role="dialog"
+        id={dialogId}
+        onCancel={(event) => {
+          event.preventDefault();
+          closeDrawer();
+        }}
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+            closeDrawer();
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          const items = [...event.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)')].filter((item) => item.tabIndex >= 0 && item.getClientRects().length > 0);
+          const first = items[0];
+          const last = items[items.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+          }
+        }}
+        ref={dialogRef}
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-weldoo-border-light px-5 pb-4 pt-5">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="flex shrink-0 items-center justify-between border-b border-weldoo-border-light px-torch-20 pb-torch-16 pt-[max(20px,env(safe-area-inset-top))]">
+          <div className="flex min-w-0 items-center gap-torch-12">
             <DrawerAvatar avatarInitial={avatarInitial} avatarUrl={avatarUrl} />
             <div className="min-w-0">
-              <div className="truncate text-[14.3px] font-bold text-weldoo-ink" id={titleId}>
+              <div className="truncate text-size-body-long font-bold text-weldoo-ink" id={titleId}>
                 {displayName}
               </div>
-              <div className="mt-0.5 truncate text-[11px] font-medium text-weldoo-muted">
+              <div className="mt-torch-2 truncate text-size-badge font-medium text-weldoo-muted">
                 {roleLabel}
               </div>
             </div>
@@ -257,19 +275,18 @@ export function MobileProfileDrawer({
             </svg>
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto py-2">
-          {links.map((item, index) => (
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-torch-8 pb-[max(8px,env(safe-area-inset-bottom))]">
+          {links.map((item) => (
             <div key={item.label}>
-              {index === 1 || index === 6 ? <div className="my-2 h-px bg-weldoo-border-light" /> : null}
               <DrawerItem href={item.href} icon={item.icon} label={item.label} onClick={closeDrawer}>
                 {item.label}
               </DrawerItem>
             </div>
           ))}
-          <div className="my-2 h-px bg-weldoo-border-light" />
+          <div className="my-torch-8 h-px bg-weldoo-border-light" />
           <form action={signOutAction}>
             <button
-              className="flex w-full items-center gap-3 px-5 py-3.5 text-left text-[14.3px] font-medium text-weldoo-ink transition hover:bg-weldoo-bg hover:text-weldoo-indigo focus-visible:bg-weldoo-bg focus-visible:text-weldoo-indigo focus-visible:outline-none"
+              className="flex w-full items-center gap-torch-12 px-torch-20 py-torch-14 text-left text-size-body-long font-medium text-weldoo-ink transition hover:bg-weldoo-bg hover:text-weldoo-indigo focus-visible:bg-weldoo-bg focus-visible:text-weldoo-indigo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-weldoo-indigo"
               type="submit"
             >
               <DrawerIcon name="logout" />
@@ -277,19 +294,20 @@ export function MobileProfileDrawer({
             </button>
           </form>
         </div>
-      </aside>
-    </>,
+      </dialog>,
     document.body,
   ) : null;
 
   return (
-    <div className="md:hidden">
+    <div className="torch-wide:hidden">
       <button
         aria-expanded={rendered}
+        aria-controls={rendered ? dialogId : undefined}
         aria-haspopup="dialog"
         aria-label="My profile menu"
         className="flex h-[34px] w-[34px] items-center justify-center rounded-full transition hover:scale-[1.03] hover:shadow-weldoo-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-weldoo-indigo"
         onClick={openDrawer}
+        ref={triggerRef}
         title="My profile"
         type="button"
       >

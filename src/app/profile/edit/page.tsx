@@ -1,3 +1,4 @@
+import { profileSectionsEnabled } from "@/lib/profile/sections";
 import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/app/app-shell";
@@ -5,6 +6,7 @@ import { ProfessionalProfileForm } from "@/components/profile/professional-profi
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireCompletedOnboarding } from "@/lib/auth/session";
 import type { Tables } from "@/types/database";
+import { mergeSavedSkills, professionalDetailsColumns, professionalSkillsEnabled } from "@/lib/profile/skills";
 
 type ProfessionalProfileRow = Tables<"professional_profiles">;
 
@@ -15,20 +17,26 @@ export default async function EditProfilePage() {
     redirect("/dashboard");
   }
 
+  if (profileSectionsEnabled()) redirect(`/professionals/${user.id}?edit=profile`);
+
   const supabase = await createSupabaseServerClient();
-  const { data: baseProfile } = await supabase
+  const { data: baseProfile, error: baseReadError } = await supabase
     .from("profiles")
     .select("display_name, headline, bio, location, website_url, avatar_url, cover_url")
     .eq("id", user.id)
     .maybeSingle();
 
-  const { data: professionalProfile } = await supabase
+  if (baseReadError || !baseProfile) throw new Error("Could not load your profile. Please retry.");
+
+  const { data: professionalProfile, error: professionalReadError } = await supabase
     .from("professional_profiles")
     .select(
-      "years_experience, availability, welding_processes, materials, positions, certifications, work_preferences, travel_availability",
+      professionalDetailsColumns(),
     )
     .eq("profile_id", user.id)
     .maybeSingle();
+
+  if (professionalReadError) throw new Error("Could not load your professional profile. Please retry.");
 
   const professional = professionalProfile as ProfessionalProfileRow | null;
   const base = baseProfile as {
@@ -43,22 +51,23 @@ export default async function EditProfilePage() {
 
   return (
     <AppShell auth={{ email: user.email, profileType: profile.profile_type }}>
-      <main className="px-4 py-8 sm:px-6 lg:px-8">
+      <main className="px-torch-16 py-torch-32 torch-wide:px-torch-24 torch-desktop:px-torch-32">
         <section className="mx-auto max-w-5xl">
-          <div className="mb-6">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--weldoo-indigo)]">
+          <div className="mb-torch-24">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-torch-indigo">
               Professional profile
             </p>
-            <h1 className="mt-3 text-3xl font-bold tracking-normal text-[var(--weldoo-ink)]">
-              Edit welder profile
+            <h1 className="mt-torch-12 text-3xl font-bold tracking-normal text-torch-ink">
+              Edit professional profile
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--weldoo-muted)]">
-              Keep your welding processes, materials, certifications, and availability structured so future matching features can use them.
+            <p className="mt-torch-12 max-w-2xl text-sm leading-torch-1-4 text-torch-muted">
+              {professionalSkillsEnabled() ? "Choose your professional roles, skills, and availability." : "Update your welding skills and availability."}
             </p>
           </div>
 
-          <div className="rounded-[var(--weldoo-radius-md)] border border-[var(--weldoo-border)] bg-white p-5 shadow-weldoo-sm sm:p-6">
+          <div className="rounded-torch-md border border-[var(--torch-border)] bg-white p-torch-20 shadow-weldoo-sm torch-wide:p-torch-24">
             <ProfessionalProfileForm
+              structuredSkillsEnabled={professionalSkillsEnabled()}
               defaultValues={{
                 avatarUrl: base?.avatar_url,
                 availability: professional?.availability ?? "open_to_opportunities",
@@ -70,6 +79,8 @@ export default async function EditProfilePage() {
                 location: base?.location,
                 materials: professional?.materials,
                 positions: professional?.positions,
+                professionalRoles: professional?.professional_roles ?? [],
+                skillDeclarations: mergeSavedSkills(professional?.skill_declarations, professional ?? {}),
                 travelAvailability: professional?.travel_availability,
                 websiteUrl: base?.website_url,
                 weldingProcesses: professional?.welding_processes,

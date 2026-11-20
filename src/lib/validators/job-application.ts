@@ -4,7 +4,7 @@ export const jobApplicationSchema = z.object({
   externalCvUrl: z
     .string()
     .trim()
-    .url("Enter a valid CV URL.")
+    .url("Enter a valid CV URL.").refine(value=>{try{const url=new URL(value);return ["http:","https:"].includes(url.protocol)&&!url.username&&!url.password;}catch{return false;}},"Use an http or https CV URL without embedded credentials.")
     .max(500, "CV URL is too long.")
     .optional()
     .or(z.literal("")),

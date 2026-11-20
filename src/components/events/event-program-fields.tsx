@@ -1,0 +1,54 @@
+"use client";
+
+import { EventSpeakerPhotoField } from "@/components/events/event-speaker-photo-field";
+import { useRef, useState } from "react";
+import { agendaDayTimes, EVENT_AGENDA_DAY_LIMIT, EVENT_SPEAKER_LIMIT, speakerInitials, type EventAgendaDay, type EventSpeaker } from "@/lib/events/program";
+
+const field = "h-11 w-full min-w-0 rounded-lg border-[1.5px] border-weldoo-border-light bg-weldoo-bg px-torch-12 text-size-meta torch-mobile:text-base text-weldoo-ink outline-none placeholder:text-weldoo-muted focus:border-weldoo-indigo focus:bg-white focus:ring-2 focus:ring-weldoo-indigo/10";
+const remove = "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-xl text-weldoo-muted hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-weldoo-indigo";
+const add = "flex min-h-11 w-full items-center justify-center rounded-lg border-[1.5px] border-dashed border-[var(--torch-border-focus)] px-torch-12 py-torch-8 text-size-meta font-semibold text-weldoo-muted hover:border-weldoo-indigo hover:bg-[var(--torch-bg)] hover:text-weldoo-indigo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-weldoo-indigo disabled:cursor-not-allowed disabled:opacity-50";
+const legend = "mb-torch-12 torch-field-label";
+
+export function EventAgendaDaysField({ initialDays = [], onChange, error, detailsEnabled=false }: { initialDays?: EventAgendaDay[]; onChange?: (value: string) => void; error?: string; detailsEnabled?:boolean }) {
+  const nextKey = useRef(initialDays.length), focusKey=useRef<number|null>(null);
+  const [rows, setRows] = useState(() => initialDays.map((value, key) => ({ key, value })));
+  function update(next: typeof rows) { setRows(next); onChange?.(JSON.stringify(next.map(row => row.value))); }
+  function edit(key: number, patch: Partial<EventAgendaDay>) { update(rows.map(row => row.key === key ? { ...row, value: { ...row.value, ...patch } } : row)); }
+  return <fieldset className="min-w-0" id="event-agendaDays" tabIndex={-1} aria-describedby={`event-days-hint${error ? " event-days-error" : ""}`}>
+    <legend className={legend}>Agenda <span className="font-normal">(optional)</span></legend>
+    <input name="agendaDays" type="hidden" value={JSON.stringify(rows.map(row => row.value))}/>
+    <ol className="mb-torch-8 space-y-torch-8" aria-label="Agenda days">{rows.map((row, index) => <li className="min-w-0 overflow-hidden rounded-lg border-[1.5px] border-[var(--torch-border)]" key={row.key}>
+      <div className="flex min-w-0 items-center gap-torch-8 bg-[var(--torch-bg)] px-torch-12 py-torch-4"><span aria-hidden="true" className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-weldoo-indigo text-size-badge font-bold text-white">{index + 1}</span><input aria-label={`Day ${index + 1} title`} aria-required="true" className={`${field} flex-1 border-transparent bg-transparent font-semibold`} maxLength={180} onChange={event => edit(row.key, { title: event.target.value })} placeholder={`Day title · e.g. Day ${index + 1} – Keynotes`} ref={input=>{if(input&&focusKey.current===row.key){input.focus();focusKey.current=null;}}} value={row.value.title}/><button aria-label={`Remove day ${index + 1}`} className={remove} onClick={() => update(rows.filter(item => item.key !== row.key))} type="button">×</button></div>
+      <div className="grid grid-cols-[minmax(0,1fr)_16px_minmax(0,1fr)] items-center gap-torch-8 px-torch-12 py-torch-8 torch-wide:grid-cols-[96px_16px_96px_minmax(0,1fr)]">
+        <input aria-label={`Day ${index+1} start time`} className={field} disabled={!detailsEnabled} type="time" value={agendaDayTimes(row.value).startTime} onChange={event=>{const times={...agendaDayTimes(row.value),startTime:event.target.value};edit(row.key,{...times,timeRange:[times.startTime,times.endTime].filter(Boolean).join(" – ")});}}/>
+        <span aria-hidden="true" className="text-center text-weldoo-muted">→</span>
+        <input aria-label={`Day ${index+1} end time`} className={field} disabled={!detailsEnabled} type="time" value={agendaDayTimes(row.value).endTime} onChange={event=>{const times={...agendaDayTimes(row.value),endTime:event.target.value};edit(row.key,{...times,timeRange:[times.startTime,times.endTime].filter(Boolean).join(" – ")});}}/>
+        <input aria-label={`Day ${index+1} session description`} className={field+" col-span-3 torch-wide:col-span-1"} disabled={!detailsEnabled} maxLength={2000} placeholder="Session description (optional)" value={row.value.description??""} onChange={event=>edit(row.key,{description:event.target.value})}/>
+      </div>
+      {row.value.timeRange && row.value.startTime===undefined && !agendaDayTimes(row.value).startTime ? <p className="px-torch-12 pb-torch-8 text-xs text-weldoo-muted [overflow-wrap:anywhere]">{row.value.timeRange}</p> : null}
+    </li>)}</ol>
+    <button className={add} disabled={rows.length >= EVENT_AGENDA_DAY_LIMIT} onClick={() => {const key=nextKey.current++;focusKey.current=key;update([...rows,{key,value:detailsEnabled?{title:"",timeRange:"09:00 – 17:00",startTime:"09:00",endTime:"17:00",description:""}:{title:"",timeRange:""}}]);}} type="button">+ Add day</button>
+    <p className="mt-torch-6 text-xs leading-torch-1-4 text-weldoo-muted" id="event-days-hint">{detailsEnabled ? "Up to 14 days. Times use UTC." : "Session start, end and description are not available yet."}</p>
+    {error ? <p className="mt-torch-8 text-xs text-red-700" id="event-days-error" role="alert">{error}</p> : null}
+  </fieldset>;
+}
+
+export function EventSpeakersField({ initialSpeakers = [], onChange, error, viewerId="", photosEnabled=false, onBlockedChange, photoUploadUrl }: { photoUploadUrl?:string;initialSpeakers?: EventSpeaker[]; onChange?: (value: string) => void; error?: string; viewerId?:string; photosEnabled?:boolean; onBlockedChange?:(value:boolean)=>void }) {
+  const nextKey = useRef(initialSpeakers.length), focusKey=useRef<number|null>(null), blocked=useRef(new Set<number>());
+  function block(key:number,value:boolean){if(value)blocked.current.add(key);else blocked.current.delete(key);onBlockedChange?.(blocked.current.size>0);}
+  const [rows, setRows] = useState(() => initialSpeakers.map((value, key) => ({ key, value })));
+  function update(next: typeof rows) { setRows(next); onChange?.(JSON.stringify(next.map(row => row.value))); }
+  function edit(key: number, patch: Partial<EventSpeaker>) { update(rows.map(row => row.key === key ? { ...row, value: { ...row.value, ...patch } } : row)); }
+  return <fieldset className="min-w-0" id="event-speakers" tabIndex={-1} aria-describedby={`event-speakers-hint${error ? " event-speakers-error" : ""}`}>
+    <legend className={legend}>Speakers <span className="font-normal">(optional)</span></legend>
+    <input name="speakers" type="hidden" value={JSON.stringify(rows.map(row => row.value))}/>
+    <ul className="mb-torch-8 space-y-torch-8" aria-label="Event speakers">{rows.map((row, index) => <li className="flex min-w-0 items-center gap-torch-10 rounded-lg border-[1.5px] border-[var(--torch-border)] py-torch-10 pl-torch-12 pr-torch-4" key={row.key}>
+      <EventSpeakerPhotoField uploadUrl={photoUploadUrl} path={row.value.photoPath} initials={speakerInitials(row.value.name)} index={index+1} viewerId={viewerId} disabled={!photosEnabled} onChange={photoPath=>edit(row.key,{photoPath})} onBlocked={value=>block(row.key,value)}/>
+      <div className="flex min-w-0 flex-1 flex-col gap-torch-6"><input aria-label={`Speaker ${index + 1} full name`} aria-required="true" className={`${field} font-semibold`} maxLength={120} onChange={event => edit(row.key, { name: event.target.value })} placeholder="Full name" ref={input=>{if(input&&focusKey.current===row.key){input.focus();focusKey.current=null;}}} value={row.value.name}/><input aria-label={`Speaker ${index + 1} role and company`} className={field} maxLength={180} onChange={event => edit(row.key, { role: event.target.value })} placeholder="Role · Company" value={row.value.role}/></div>
+      <button aria-label={`Remove speaker ${index + 1}`} className={remove} onClick={() => {block(row.key,false);update(rows.filter(item => item.key !== row.key));}} type="button">×</button>
+    </li>)}</ul>
+    <button className={add} disabled={rows.length >= EVENT_SPEAKER_LIMIT} onClick={() => {const key=nextKey.current++;focusKey.current=key;update([...rows, { key, value: { name: "", role: "" } }]);}} type="button">+ Add speaker</button>
+    <p className="mt-torch-6 text-xs leading-torch-1-4 text-weldoo-muted" id="event-speakers-hint">Up to 24 speakers. Each speaker needs a name; role and company are optional.</p>
+    {error ? <p className="mt-torch-8 text-xs text-red-700" id="event-speakers-error" role="alert">{error}</p> : null}
+  </fieldset>;
+}

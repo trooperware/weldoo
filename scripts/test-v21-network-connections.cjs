@@ -1,0 +1,62 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Actual routes and queries with controlled transport; SQL/RLS is tested separately. */
+const fs=require('node:fs'),Module=require('node:module'),assert=require('node:assert/strict'),ts=require('typescript');
+const root=process.cwd(),resolve=Module._resolveFilename,load=Module._load;
+Module._resolveFilename=function(name,...args){return resolve.call(this,name.startsWith('@/')?root+'/src/'+name.slice(2):name,...args)};
+for(const ext of ['.ts','.tsx'])require.extensions[ext]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,f);
+const fixture=require('./test-support/network-directory-client.cjs'),{id,owner}=fixture;
+let actor=owner,active=true,recipientActive=true,race=false,readFailure=false,writeFailure=false,rpcFailure=false;
+let row={id:id(901),requester_profile_id:owner,recipient_profile_id:id(2),status:'pending'},writes=0,rpcCalls=[],notifications=[];
+const apiClient={auth:{getUser:async()=>({data:{user:actor?{id:actor}:null}})},rpc:async(name,args)=>{rpcCalls.push({name,args});return rpcFailure?{error:{message:'private database details'}}:{data:{counts:args.target_profile_ids.map(profileId=>({profileId,count:2})),members:[]},error:null}},from(table){let checks=[],mutation=null;const q={select(){return q},eq(k,v){checks.push([k,v]);return q},insert(data){mutation=data[0];return q},update(data){mutation=data;return q},single(){return q},maybeSingle(){return q},then(resolve,reject){let result;if(readFailure&&!mutation)result={error:{message:'private load error'}};else if(mutation){writes++;if(writeFailure)result={error:{code:'23505',message:'private constraint'}};else if(race)result={data:null,error:null};else if(table==='connections'&&mutation.requester_profile_id){row={id:id(910),...mutation};result={data:{id:row.id},error:null}}else{row={...row,...mutation};result={data:{id:row.id},error:null}}}else if(table==='profiles'){const target=checks.find(([k])=>k==='id')?.[1];const valid=target===actor?active:recipientActive;result={data:valid?{id:target,status:'active',onboarding_completed:true}:null,error:null}}else result={data:row,error:null};return Promise.resolve(result).then(resolve,reject)}};return q}};
+let serverClient=apiClient;
+function AppShell(){}
+Module._load=function(name,...args){if(name==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>serverClient};if(name==='@/lib/notifications/events')return{publishNotificationEvent:async(data)=>notifications.push(data)};if(name==='@/lib/auth/session')return{get getAppShellIdentity(){return this.getAppShellAuth},getAppShellAuth:async()=>({profileId:owner,profileType:'professional'})};if(name==='@/components/app/app-shell')return{AppShell};return load.call(this,name,...args)};
+const {POST}=require('../src/app/api/network/connections/route.ts');
+const {PATCH}=require('../src/app/api/network/connections/[connectionId]/route.ts');
+const {GET}=require('../src/app/api/network/mutual-connections/route.ts');
+const bodyRequest=(method,data)=>new Request('http://local/api/network/connections',{method,body:typeof data==='string'?data:JSON.stringify(data),headers:{'Content-Type':'application/json'}});
+const patch=(data,connectionId=id(901))=>PATCH(bodyRequest('PATCH',data),{params:Promise.resolve({connectionId})});
+function find(tree,name){if(!tree||typeof tree!=='object')return[];if(Array.isArray(tree))return tree.flatMap(t=>find(t,name));return [...(typeof tree.type==='function'&&tree.type.name===name?[tree]:[]),...find(tree.props?.children,name)];}
+(async()=>{
+ actor=null;assert.equal((await POST(bodyRequest('POST',{}))).status,401);assert.equal((await patch({action:'accept'})).status,401);actor=owner;
+ for(const payload of ['{',null,{recipientProfileId:42},{recipientProfileId:id(2),message:{}},{recipientProfileId:id(2),message:'a'.repeat(301)},{recipientProfileId:owner}])assert.equal((await POST(bodyRequest('POST',payload))).status,400);
+ for(const payload of ['{',null,{action:'remove'},{action:[]}])assert.equal((await patch(payload)).status,400);
+ assert.equal((await patch({action:'cancel'},'not-a-uuid')).status,400);assert.equal(writes,0);
+ active=false;assert.equal((await POST(bodyRequest('POST',{recipientProfileId:id(2)}))).status,403);assert.equal((await patch({action:'cancel'})).status,403);active=true;
+ recipientActive=false;assert.equal((await POST(bodyRequest('POST',{recipientProfileId:id(2)}))).status,404);recipientActive=true;
+ readFailure=true;assert.equal((await patch({action:'cancel'})).status,503);readFailure=false;
+ assert.equal((await patch({action:'accept'})).status,403);actor=id(2);assert.equal((await patch({action:'cancel'})).status,403);actor=id(9);assert.equal((await patch({action:'reject'})).status,403);assert.equal(writes,0);
+ actor=owner;let response=await POST(bodyRequest('POST',{recipientProfileId:id(2),message:'  Hello  '}));assert.equal(response.status,200);assert.equal(row.message,'Hello');assert.equal(row.requester_profile_id,owner);assert.equal(notifications[0].targetPath,'/network/invitations');
+ writeFailure=true;response=await POST(bodyRequest('POST',{recipientProfileId:id(2)}));assert.equal(response.status,409);assert.ok(!(await response.text()).includes('private'));writeFailure=false;
+ actor=id(2);recipientActive=false;assert.equal((await patch({action:'accept'})).status,409);recipientActive=true;
+ race=true;assert.equal((await patch({action:'accept'})).status,409);race=false;
+ assert.equal((await patch({action:'accept'})).status,200);assert.equal(row.status,'accepted');assert.equal(notifications.at(-1).type,'connection_accepted');assert.equal((await patch({action:'reject'})).status,409);
+ actor=owner;row.status='pending';assert.equal((await patch({action:'cancel'})).status,200);assert.equal(row.status,'cancelled');
+ row.status='pending';actor=id(2);assert.equal((await patch({action:'reject'})).status,200);assert.equal(row.status,'rejected');
+ console.log('PASS connection routes: invalid JSON/types/UUID/note limits, 401/403/404, active-member checks, actor identity, conflicts, race, accept/reject/cancel and notification targets');
+ const get=(suffix='')=>GET(new Request('http://local/api/network/mutual-connections?profileId='+id(3)+suffix));
+ actor=null;assert.equal((await get()).status,401);actor=owner;process.env.WELDOO_NETWORK_MUTUALS_V21_ENABLED='false';assert.equal((await get()).status,503);assert.equal(rpcCalls.length,0);
+ process.env.WELDOO_NETWORK_MUTUALS_V21_ENABLED='true';assert.equal((await get('&page=0')).status,400);assert.equal((await get('&profileId='+id(4))).status,400);assert.equal((await GET(new Request('http://local/api/network/mutual-connections?profileId='+owner))).status,400);
+ response=await get('&page=2');assert.equal(response.status,200);assert.equal(response.headers.get('Cache-Control'),'private, no-store');assert.equal(rpcCalls[0].args.detail_page,2);assert.equal(rpcCalls[0].args.viewer_id,undefined);
+ rpcFailure=true;response=await get();assert.equal(response.status,503);assert.ok(!(await response.text()).includes('private'));rpcFailure=false;
+ console.log('PASS mutual API: session, rollout, bounded page/target, no caller-selected viewer, no-store response and recoverable failure');
+ process.env.WELDOO_NETWORK_MUTUALS_V21_ENABLED='false';
+ for(let i=0;i<43;i++){const profileId=id(500+i);fixture.tables.profiles.push({id:profileId,profile_type:'professional',status:i===42?'deactivated':'active',onboarding_completed:true,display_name:'Invitation '+i,avatar_url:null,headline:'Welder',location:null});fixture.tables.connections.push({id:id(700+i),requester_profile_id:profileId,recipient_profile_id:owner,status:'pending',message:'Local note',created_at:fixture.stamp});}
+ const {getNetworkInvitations,getNetworkDirectoryPage}=require('../src/lib/network/queries.ts');
+ const summary=await getNetworkInvitations(fixture.client(),owner,{summary:true});assert.equal(summary.received.length,3);assert.equal(summary.receivedCount,44);
+ const pages=await Promise.all([1,2,3].map(page=>getNetworkInvitations(fixture.client(),owner,{page})));
+ assert.deepEqual(pages.map(p=>p.received.length),[20,20,4]);assert.equal(new Set(pages.flatMap(p=>p.received).map(i=>i.connectionId)).size,44);
+ const unavailable=pages.flatMap(p=>p.received).find(i=>i.profileId===id(542));assert.equal(unavailable.canAccept,false);assert.equal(unavailable.href,null);assert.equal(unavailable.name,'Unavailable member');
+ process.env.WELDOO_NETWORK_MUTUALS_V21_ENABLED='true';const counted=fixture.client();counted.rpc=apiClient.rpc;
+ const countedPage=await getNetworkDirectoryPage(counted,1,{},owner);assert.ok(countedPage.items.every(i=>i.mutualCount===2));
+ rpcFailure=true;const degraded=await getNetworkDirectoryPage(counted,1,{},owner);assert.ok(degraded.items.every(i=>i.mutualCount===null));rpcFailure=false;
+ process.env.WELDOO_NETWORK_MUTUALS_V21_ENABLED='false';serverClient=fixture.client();
+ const page=require('../src/app/(community)/network/invitations/page.tsx').default;let tree=await page({searchParams:Promise.resolve({page:'3'})});assert.equal(find(tree,'NetworkInvitationsFeed')[0].props.invitations.length,4);
+ fixture.setFailure('invitations');tree=await page({searchParams:Promise.resolve({})});assert.equal(find(tree,'NetworkInvitationsError').length,1);assert.equal(find(tree,'NetworkInvitationsFeed').length,0);fixture.setFailure(null);
+ console.log('PASS invitation queries/pages: complete summary count, stable 20/20/4 pagination, unavailable member, mutual batch/fallback and recoverable page read error');
+ const {connectionRequest}=require('../src/lib/network/connection-request.ts');const realFetch=global.fetch;
+ global.fetch=async()=>{throw new Error('offline')};await assert.rejects(connectionRequest('/local','PATCH',{}),/Refresh/);
+ global.fetch=async()=>new Response('<html>bad gateway</html>',{status:502});await assert.rejects(connectionRequest('/local','PATCH',{}),/Refresh/);
+ global.fetch=async()=>Response.json({status:'success'});await assert.rejects(connectionRequest('/local','POST',{}),/Refresh/);
+ global.fetch=realFetch;
+ console.log('PASS shared client: offline, invalid JSON and unconfirmed creation never report success');
+})().catch(error=>{console.error(error);process.exitCode=1});

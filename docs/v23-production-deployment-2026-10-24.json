@@ -1,0 +1,161 @@
+{
+  "candidateSha256": "7cb7c6b7046c8cf2d994e22843b76ae3d18374230c5da10daef7f2fd24119e28",
+  "zod": "4.6.6",
+  "preview": "https://weldoo-8wkwgchny-jaumeescu-s-projects3.vercel.app",
+  "previewId": "dpl_J8TgiyEiVpZZAEaubaTscNbK5tT8",
+  "previousProductionId": "dpl_BiNgLUTGbgnW4iJ13UJcoyrfytYL",
+  "productionCandidateId": "dpl_EsovqYJ1NuiR3AMGVkP5psiw5n9H",
+  "productionAuthorizedByUser": true,
+  "authorization": "Podem fer un deploy a producció, la web encara no està operativa i de moment valido a producció",
+  "migrationWrites": false,
+  "database": "Existing Preview environment shares Supabase with Production; no member data created or changed in checks.",
+  "validation": "Zero audit vulnerabilities; clean build; 9 feed/availability checks, 120 profile page cases, 6 gate tests; live HTTP smoke checks all passed. Home and Events verified in production browser; Events at 390 px has no horizontal overflow. No authenticated writes or three-role acceptance performed.",
+  "productionUrl": "https://weldoo.vercel.app",
+  "productionState": "READY and promoted",
+  "completedAt": "2026-10-24T09:15:01Z",
+  "durationsSeconds": {
+    "D01": 70,
+    "D02": 299,
+    "D03": 196,
+    "D04": 216
+  },
+  "totalSeconds": 781,
+  "smoke": [
+    {
+      "check": "Private gate without cookie",
+      "status": 307,
+      "location": "/site-access?next=%2Fevents"
+    },
+    {
+      "check": "Wrong password rejected",
+      "passed": true
+    },
+    {
+      "check": "Existing password accepted with secure private session",
+      "status": 303
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "expected": 200,
+      "location": null,
+      "cache": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "applicationError": false
+    },
+    {
+      "path": "/auth/sign-in",
+      "status": 200,
+      "expected": 200,
+      "location": null,
+      "cache": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "applicationError": false
+    },
+    {
+      "path": "/auth/sign-up",
+      "status": 200,
+      "expected": 200,
+      "location": null,
+      "cache": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "applicationError": false
+    },
+    {
+      "path": "/network",
+      "status": 200,
+      "expected": 200,
+      "location": null,
+      "cache": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "applicationError": false
+    },
+    {
+      "path": "/events",
+      "status": 200,
+      "expected": 200,
+      "location": null,
+      "cache": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "applicationError": false
+    },
+    {
+      "path": "/events/b1318570-d028-4a71-a083-ba7f5a3ee5f4",
+      "status": 200,
+      "expected": 200,
+      "location": null,
+      "cache": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "applicationError": false
+    },
+    {
+      "path": "/jobs",
+      "status": 200,
+      "expected": 200,
+      "location": null,
+      "cache": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "applicationError": false
+    },
+    {
+      "path": "/academy",
+      "status": 200,
+      "expected": 200,
+      "location": null,
+      "cache": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "applicationError": false
+    },
+    {
+      "path": "/activity",
+      "status": 307,
+      "expected": 307,
+      "location": "/auth/sign-in?redirectTo=%2Factivity",
+      "cache": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "applicationError": false
+    },
+    {
+      "path": "/settings",
+      "status": 307,
+      "expected": 307,
+      "location": "/auth/sign-in?redirectTo=%2Fsettings",
+      "cache": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "applicationError": false
+    },
+    {
+      "path": "/api/dev/health",
+      "status": 404,
+      "expected": 404,
+      "location": null,
+      "cache": "private, no-store, max-age=0",
+      "applicationError": false
+    },
+    {
+      "path": "/api/events/b1318570-d028-4a71-a083-ba7f5a3ee5f4/edit",
+      "status": 401,
+      "expected": 401,
+      "location": null,
+      "cache": "private, no-store, max-age=0",
+      "applicationError": false
+    }
+  ],
+  "flags": {
+    "WELDOO_PROFILE_SKILLS_V21_ENABLED": "false",
+    "WELDOO_ORGANISATION_PROFILE_V21_ENABLED": "false",
+    "WELDOO_NETWORK_MUTUALS_V21_ENABLED": "false",
+    "WELDOO_EVENTS_DISCOVERY_V21_ENABLED": "true",
+    "WELDOO_EVENT_COVERS_V21_ENABLED": "true",
+    "WELDOO_EVENT_CONTENT_V21_ENABLED": "true",
+    "WELDOO_EVENT_PROGRAM_V21_ENABLED": "true",
+    "WELDOO_EVENT_LOCATION_V21_ENABLED": "true",
+    "WELDOO_EVENT_PLATFORM_V21_ENABLED": "true",
+    "WELDOO_JOBS_DISCOVERY_V21_ENABLED": "true",
+    "WELDOO_JOBS_TECHNICAL_V21_ENABLED": "true",
+    "WELDOO_JOBS_SALARY_V21_ENABLED": "true",
+    "WELDOO_ACADEMY_DISCOVERY_V21_ENABLED": "true",
+    "WELDOO_PROFILE_PHOTO_V23_ENABLED": "false",
+    "WELDOO_PROFILE_COVER_V23_ENABLED": "false",
+    "WELDOO_PROFILE_STATUS_V23_ENABLED": "false",
+    "WELDOO_PROFILE_EXPERIENCE_V23_ENABLED": "false",
+    "WELDOO_PROFILE_EDUCATION_V23_ENABLED": "false",
+    "WELDOO_ACTIVITY_REACTIONS_V23_ENABLED": "false",
+    "WELDOO_EVENT_FEED_SHARING_V23_ENABLED": "false",
+    "WELDOO_EVENT_AGENDA_V23_ENABLED": "false",
+    "WELDOO_EVENT_SPEAKER_PHOTOS_V23_ENABLED": "false",
+    "WELDOO_EVENT_VISIBILITY_V23_ENABLED": "false",
+    "WELDOO_FEED_REPOSTS_V23_ENABLED": "false"
+  },
+  "pending": "All new v23 data migrations/activation remain pending; this is a partial release for user validation, not complete prototype parity."
+}

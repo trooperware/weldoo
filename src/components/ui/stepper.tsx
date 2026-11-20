@@ -1,0 +1,3 @@
+export function Stepper({ steps, current }: { steps: readonly string[]; current: number }) {
+ return <ol className="torch-stepper" aria-label="Progress">{steps.map((label,index)=><li key={label} className={index === current ? "active" : index < current ? "done" : undefined} aria-current={index === current ? "step" : undefined}><span className="torch-step-disc" aria-hidden="true">{index < current ? "✓" : index + 1}</span><span className="torch-step-label">{label}</span><span className="sr-only">{index === current ? "Current step" : index < current ? "Completed" : "Not completed"}</span></li>)}</ol>;
+}

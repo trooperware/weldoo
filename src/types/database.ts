@@ -7,6 +7,9 @@ type Update<T> = Partial<T>;
 export type Database = {
   public: {
     Tables: {
+      marketplace_inquiries: {Row:{conversation_id:string;product_id:string|null;buyer_id:string;seller_id:string;request_id:string};Insert:never;Update:never;Relationships:[]};
+      marketplace_products: { Row: {id:string;owner_id:string;name:string;category:string;subcategory:string;brand:string;description:string;is_new:boolean;is_special_offer:boolean;status:'draft'|'published';specs:Json;images:string[];documents:string[];created_at:string;updated_at:string}; Insert: Partial<Database['public']['Tables']['marketplace_products']['Row']>; Update: Partial<Database['public']['Tables']['marketplace_products']['Row']>; Relationships:[] };
+      marketplace_assets: {Row:{id:string;owner_id:string;name:string;size:number;kind:'image'|'document';path:string;created_at:string};Insert:Partial<Database['public']['Tables']['marketplace_assets']['Row']>;Update:never;Relationships:[]};
       profiles: {
         Row: Row<{
           id: string;
@@ -19,6 +22,8 @@ export type Database = {
           website_url: string | null;
           avatar_url: string | null;
           cover_url: string | null;
+          cover_position_x: number;
+          cover_position_y: number;
           onboarding_completed: boolean;
           created_at: string;
           updated_at: string;
@@ -30,11 +35,16 @@ export type Database = {
       professional_profiles: {
         Row: Row<{
           profile_id: string;
+          education_entries: import("@/lib/profile/education").EducationEntry[];
+          experience_entries: import("@/lib/profile/experience").ExperienceEntry[];
           years_experience: number | null;
+          current_status: import("@/lib/profile/status").ProfileCurrentStatus;
           availability: Database["public"]["Enums"]["availability_status"];
           welding_processes: string[];
           materials: string[];
           positions: string[];
+          professional_roles: string[];
+          skill_declarations: import("@/lib/constants/profile-skills").SkillDeclaration[];
           certifications: string[];
           work_preferences: string[];
           travel_availability: boolean;
@@ -49,6 +59,8 @@ export type Database = {
         Row: Row<{
           id: string;
           owner_profile_id: string;
+          business_types: import("@/lib/constants/organisation-profile").BusinessType[];
+          current_status: import("@/lib/constants/organisation-profile").OrganisationStatus;
           name: string;
           sector: string | null;
           company_size: string | null;
@@ -58,6 +70,8 @@ export type Database = {
           contact_email: string | null;
           logo_url: string | null;
           cover_url: string | null;
+          cover_position_x: number;
+          cover_position_y: number;
           created_at: string;
           updated_at: string;
         }>;
@@ -69,7 +83,10 @@ export type Database = {
         Row: Row<{
           id: string;
           owner_profile_id: string;
+          business_types: import("@/lib/constants/organisation-profile").BusinessType[];
+          current_status: import("@/lib/constants/organisation-profile").OrganisationStatus;
           name: string;
+          sector: string | null;
           location: string | null;
           description: string | null;
           website_url: string | null;
@@ -77,12 +94,25 @@ export type Database = {
           training_types: string[];
           logo_url: string | null;
           cover_url: string | null;
+          cover_position_x: number;
+          cover_position_y: number;
           created_at: string;
           updated_at: string;
         }>;
         Insert: Insert<Database["public"]["Tables"]["training_providers"]["Row"]>;
         Update: Update<Database["public"]["Tables"]["training_providers"]["Row"]>;
         Relationships: [];
+      };
+      post_reposts: {
+        Row: Row<{ post_id: string; original_post_id: string | null }>;
+        Insert: { post_id: string; original_post_id: string };
+        Update: { post_id?: string; original_post_id?: string | null };
+        Relationships: [];
+      };
+      post_event_shares: {
+        Row: Row<{ post_id: string; event_id: string | null }>;
+        Insert: Insert<Database["public"]["Tables"]["post_event_shares"]["Row"]>;
+        Update: Update<Database["public"]["Tables"]["post_event_shares"]["Row"]>;
       };
       posts: {
         Row: Row<{
@@ -91,6 +121,7 @@ export type Database = {
           body: string;
           image_url: string | null;
           image_urls: string[];
+          video_path?: string | null;
           status: Database["public"]["Enums"]["publication_status"];
           tags: string[];
           created_at: string;
@@ -113,7 +144,7 @@ export type Database = {
         Update: Update<Database["public"]["Tables"]["comments"]["Row"]>;
       };
       likes: {
-        Row: Row<{ id: string; post_id: string; profile_id: string; created_at: string }>;
+        Row: Row<{ reaction_emoji: import("@/lib/activity/reactions").ActivityReactionEmoji; id: string; post_id: string; profile_id: string; created_at: string }>;
         Insert: Insert<Database["public"]["Tables"]["likes"]["Row"]>;
         Update: Update<Database["public"]["Tables"]["likes"]["Row"]>;
       };
@@ -195,11 +226,19 @@ export type Database = {
       };
       jobs: {
         Row: Row<{
+          attachments: import("@/lib/jobs/attachments").JobAttachment[];
+          display_company_name: string | null;
+          salary_text: string | null;
+          skill_requirements: import("@/lib/constants/profile-skills").SkillDeclaration[];
+          job_products: string[];
           application_deadline: string | null;
           application_mode: string;
           area: string | null;
           id: string;
-          company_id: string;
+          company_id: string | null;
+          training_provider_id: string | null;
+          hidden_previous_status: string | null;
+          announce_to_feed: boolean;
           created_by_profile_id: string;
           title: string;
           description: string;
@@ -208,11 +247,16 @@ export type Database = {
           location: string | null;
           work_mode: Database["public"]["Enums"]["work_mode"] | null;
           contract_type: Database["public"]["Enums"]["contract_type"] | null;
+          salary_period: "hour" | "month" | "year" | null;
           salary_min: number | null;
           salary_max: number | null;
           salary_currency: string;
           welding_processes: string[];
           materials: string[];
+          professional_roles: string[];
+          welder_types: string[];
+          welding_positions: string[];
+          inspection_methods: string[];
           required_certifications: string[];
           experience_level: string | null;
           external_apply_url: string | null;
@@ -248,6 +292,15 @@ export type Database = {
       };
       course_events: {
         Row: Row<{
+          course_roles: string[];
+          course_language: string | null;
+          event_platform: "zoom" | "meet" | "teams" | "other" | null;
+          event_address: string | null;
+          agenda_days: { title: string; timeRange: string }[];
+          speakers: { name: string; role: string }[];
+          cover_path: string | null;
+          audience_roles: string[];
+          expectations: string[];
           id: string;
           training_provider_id: string;
           created_by_profile_id: string;
@@ -258,6 +311,9 @@ export type Database = {
           agenda: string | null;
           topics: string[];
           welding_processes: string[];
+          event_country: string | null;
+          event_city: string | null;
+          event_language: string | null;
           location: string | null;
           online_url: string | null;
           external_registration_url: string | null;
@@ -326,7 +382,38 @@ export type Database = {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      send_marketplace_inquiry: {Args:{product:string;message_body:string;request:string};Returns:string};
+      create_feed_repost: { Args: { source_post_id: string; thoughts?: string }; Returns: string };
+      save_profile_education_v23: { Args: { entries: Json }; Returns: string };
+      save_profile_experience_v23: { Args: { entries: Json }; Returns: string };
+      save_profile_status_v23: { Args: { selected_status: string }; Returns: string };
+      save_profile_cover_v23: { Args: { image_url: string | null; position_x: number; position_y: number }; Returns: string };
+      save_profile_photo_v23: { Args: { photo_url: string }; Returns: string };
+      academy_discovery_page: { Args: { filters?: Json; page_number?: number }; Returns: Json };
+      jobs_discovery_salary_page: { Args: { filters?: Json; page_number?: number }; Returns: Json };
+      jobs_discovery_technical_page: {
+        Args: { filters?: Json; page_number?: number };
+        Returns: Json;
+      };
+      jobs_discovery_page: { Args: { filters?: Json; page_number?: number }; Returns: Json };
+      events_discovery_page: {
+        Args: { filter_query?: string; filter_mode?: string; filter_country?: string; filter_city?: string; filter_language?: string; filter_location?: string; filter_topic?: string; date_from?: string; date_to?: string; calendar_month?: string; calendar_view?: boolean; page_number?: number; };
+        Returns: Json;
+      };
+      network_mutual_connections_v21: {
+        Args: { target_profile_ids: string[]; detail_target_profile_id?: string; detail_page?: number };
+        Returns: Json;
+      };
+      save_organisation_profile_v21: {
+        Args: { entity_type: string; entity_data: Json };
+        Returns: string;
+      };
+      save_professional_profile_v21: {
+        Args: { base_data: Json; professional_data: Json };
+        Returns: undefined;
+      };
+    };
     Enums: {
       profile_type: "professional" | "company" | "training_provider" | "admin";
       profile_status: "onboarding" | "active" | "deactivated";
@@ -334,7 +421,7 @@ export type Database = {
       connection_status: "pending" | "accepted" | "rejected" | "cancelled";
       publication_status: "draft" | "published" | "closed" | "archived" | "removed";
       work_mode: "on_site" | "hybrid" | "remote";
-      contract_type: "full_time" | "part_time" | "contract" | "temporary" | "freelance";
+      contract_type: "full_time" | "part_time" | "contract" | "temporary" | "freelance" | "internship";
       application_status: "submitted" | "viewed" | "contacted" | "rejected";
       course_event_type:
         | "online_course"

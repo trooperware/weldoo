@@ -1,13 +1,19 @@
 "use client";
+import { useRouter } from "next/navigation";
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
+import { CatalogListField } from "@/components/profile/catalog-list-field";
+import { OrganisationDetailsEditor } from "@/components/profile/organisation-details-editor";
+import type { OrganisationStatus } from "@/lib/constants/organisation-profile";
 import { ProfileMediaUploadField } from "@/components/profile/profile-media-upload-field";
 import { AutoDismissNotice, Button, FormError, Input, Textarea } from "@/components/ui";
 import type { TrainingProviderProfileFieldErrors } from "@/lib/validators/training-provider-profile";
 
 type TrainingProviderProfileFormValues = {
+  businessTypes?: string[];
+  currentStatus?: OrganisationStatus;
   contactEmail?: string | null;
   coverUrl?: string | null;
   description?: string | null;
@@ -19,6 +25,7 @@ type TrainingProviderProfileFormValues = {
 };
 
 type TrainingProviderProfileFormProps = {
+  organisationDetailsEnabled?: boolean;
   defaultValues: TrainingProviderProfileFormValues;
   publicProfileUrl?: string | null;
 };
@@ -31,14 +38,12 @@ type SaveState = {
   trainingProviderId?: string;
 };
 
-function listToText(value?: string[] | null) {
-  return value?.join(", ") ?? "";
-}
-
 export function TrainingProviderProfileForm({
   defaultValues,
+  organisationDetailsEnabled = false,
   publicProfileUrl,
 }: TrainingProviderProfileFormProps) {
+  const router = useRouter();
   const [pending, setPending] = useState(false);
   const [state, setState] = useState<SaveState>({});
 
@@ -59,6 +64,7 @@ export function TrainingProviderProfileForm({
         return;
       }
 
+      router.refresh();
       setState({
         message: payload.message ?? "Training provider profile saved.",
         publicProfileUrl: payload.publicProfileUrl,
@@ -79,17 +85,20 @@ export function TrainingProviderProfileForm({
   const savedPublicUrl = state.publicProfileUrl ?? publicProfileUrl;
 
   return (
-    <form className="space-y-6" onSubmit={handleSubmit}>
+    <form className="space-y-torch-24" onSubmit={handleSubmit}>
       <FormError>{state.status === "error" ? state.message : null}</FormError>
       <AutoDismissNotice message={state.status === "success" ? state.message : null} />
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      {organisationDetailsEnabled ? <OrganisationDetailsEditor businessTypes={defaultValues.businessTypes} currentStatus={defaultValues.currentStatus} errors={state.errors} /> : null}
+
+      <section className="grid gap-torch-16 torch-wide:grid-cols-2">
         <Input
           defaultValue={defaultValues.name}
           error={state.errors?.name}
           id="name"
           label="Organisation name"
           name="name"
+          maxLength={160}
           placeholder="Welding Academy Barcelona"
         />
         <Input
@@ -120,25 +129,26 @@ export function TrainingProviderProfileForm({
         />
       </section>
 
-      <Input
-        defaultValue={listToText(defaultValues.trainingTypes)}
+      <CatalogListField
         error={state.errors?.trainingTypes}
-        id="trainingTypes"
         label="Training types offered"
         name="trainingTypes"
-        placeholder="TIG courses, MIG/MAG workshops, certification preparation"
+        suggestions={[]}
+        values={defaultValues.trainingTypes}
       />
 
       <Textarea
+        className="scroll-mt-32"
         defaultValue={defaultValues.description ?? ""}
         error={state.errors?.description}
         id="description"
         label="Training provider description"
         name="description"
+        maxLength={4000}
         placeholder="Describe your training offer, facilities, instructors, sectors, and certification focus."
       />
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="grid gap-torch-16 torch-wide:grid-cols-2">
         <ProfileMediaUploadField
           bucket="avatars"
           currentUrl={defaultValues.logoUrl}
@@ -155,13 +165,13 @@ export function TrainingProviderProfileForm({
         />
       </section>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-torch-12 torch-wide:flex-row">
         <Button disabled={pending} type="submit">
           {pending ? "Saving" : "Save training profile"}
         </Button>
         {savedPublicUrl ? (
           <Link
-            className="inline-flex h-11 items-center justify-center rounded-[var(--weldoo-radius-sm)] border border-[var(--weldoo-border-light)] bg-white px-5 text-sm font-semibold text-[var(--weldoo-slate)] transition hover:border-[var(--weldoo-indigo)] hover:text-[var(--weldoo-indigo)]"
+            className="inline-flex h-11 items-center justify-center rounded-torch-sm border border-[var(--torch-borderl)] bg-white px-torch-20 text-sm font-semibold text-torch-slate transition hover:border-[var(--torch-indigo)] hover:text-torch-indigo"
             href={savedPublicUrl}
           >
             View public profile

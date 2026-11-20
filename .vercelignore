@@ -1,0 +1,10 @@
+# Deploy application sources and config, excluding local credentials and artifacts.
+.env*
+!.env.example
+.git
+.next
+node_modules
+.tmp
+coverage
+*.tsbuildinfo
+.DS_Store

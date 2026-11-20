@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "../styles/torch-tokens.css";
+@import "../styles/torch-legacy-theme.css";
+@import "../styles/torch-theme.css";
+@import "../styles/torch-components.css";
 
 @font-face {
   font-family: "Albert Sans";
@@ -21,73 +25,47 @@
 }
 
 :root {
-  --background: #f5f5fb;
-  --foreground: #0c0c18;
-  --weldoo-indigo: #3d3db4;
-  --weldoo-indigo-dark: #2d2d9a;
-  --weldoo-peri: #7b7fe8;
-  --weldoo-sky: #42b8d4;
-  --weldoo-mint: #5ce8b4;
-  --weldoo-ink: #0c0c18;
-  --weldoo-slate: #44446a;
-  --weldoo-muted: #7a7a9a;
-  --weldoo-border: #e0e0ed;
-  --weldoo-border-light: #ebebf5;
-  --weldoo-bg: #f5f5fb;
-  --weldoo-bg-strong: #eeeef8;
-  --weldoo-white: #ffffff;
-  --weldoo-gradient: linear-gradient(135deg, #3d3db4 0%, #5558e8 100%);
-  --weldoo-gradient-full: linear-gradient(
-    90deg,
-    #3d3db4,
-    #7b7fe8,
-    #42b8d4,
-    #5ce8b4
-  );
-  --weldoo-shadow-sm: 0 1px 3px rgba(61, 61, 180, 0.06),
-    0 1px 2px rgba(12, 12, 24, 0.04);
-  --weldoo-shadow-md: 0 4px 16px rgba(61, 61, 180, 0.09),
-    0 2px 6px rgba(12, 12, 24, 0.05);
-  --weldoo-shadow-lg: 0 8px 32px rgba(61, 61, 180, 0.12),
-    0 3px 10px rgba(12, 12, 24, 0.06);
-  --weldoo-shadow-xl: 0 16px 48px rgba(61, 61, 180, 0.15),
-    0 6px 18px rgba(12, 12, 24, 0.07);
-  --weldoo-radius-sm: 8px;
-  --weldoo-radius-md: 12px;
-  --weldoo-radius-lg: 16px;
-  --weldoo-transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  --background: var(--torch-bg);
+  --foreground: var(--torch-ink);
+  --layout-header-height: var(--torch-h-topbar);
+  --layout-header-max-width: 1200px;
+  --layout-deploy-bar-height: 28px;
+  --layout-shell-header-height: calc(var(--layout-header-height) + var(--layout-deploy-bar-height) + 1px);
+  --layout-mobile-nav-height: calc(var(--torch-h-tabbar) + env(safe-area-inset-bottom, 0px));
 }
+
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-weldoo-indigo: var(--weldoo-indigo);
-  --color-weldoo-indigo-dark: var(--weldoo-indigo-dark);
-  --color-weldoo-peri: var(--weldoo-peri);
-  --color-weldoo-sky: var(--weldoo-sky);
-  --color-weldoo-mint: var(--weldoo-mint);
-  --color-weldoo-ink: var(--weldoo-ink);
-  --color-weldoo-slate: var(--weldoo-slate);
-  --color-weldoo-muted: var(--weldoo-muted);
-  --color-weldoo-border: var(--weldoo-border);
-  --color-weldoo-border-light: var(--weldoo-border-light);
-  --color-weldoo-bg: var(--weldoo-bg);
-  --color-weldoo-bg-strong: var(--weldoo-bg-strong);
-  --shadow-weldoo-sm: var(--weldoo-shadow-sm);
-  --shadow-weldoo-md: var(--weldoo-shadow-md);
-  --shadow-weldoo-lg: var(--weldoo-shadow-lg);
-  --shadow-weldoo-xl: var(--weldoo-shadow-xl);
-  --radius-weldoo-sm: var(--weldoo-radius-sm);
-  --radius-weldoo-md: var(--weldoo-radius-md);
-  --radius-weldoo-lg: var(--weldoo-radius-lg);
-  --font-sans: "Albert Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-weldoo-indigo: var(--torch-indigo);
+  --color-weldoo-indigo-dark: var(--torch-indigo-d);
+  --color-weldoo-peri: var(--torch-peri);
+  --color-weldoo-sky: var(--torch-sky);
+  --color-weldoo-mint: var(--torch-mint);
+  --color-weldoo-ink: var(--torch-ink);
+  --color-weldoo-slate: var(--torch-slate);
+  --color-weldoo-muted: var(--torch-muted);
+  --color-weldoo-border: var(--torch-border);
+  --color-weldoo-border-light: var(--torch-borderl);
+  --color-weldoo-bg: var(--torch-bg);
+  --color-weldoo-bg-strong: var(--torch-bg2);
+  --shadow-weldoo-sm: var(--torch-sh-sm);
+  --shadow-weldoo-md: var(--torch-sh-md);
+  --shadow-weldoo-lg: var(--torch-sh-lg);
+  --shadow-weldoo-xl: var(--torch-sh-xl);
+  --radius-weldoo-sm: var(--torch-radius-sm);
+  --radius-weldoo-md: var(--torch-radius-md);
+  --radius-weldoo-lg: var(--torch-radius-lg);
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
 body {
+  font-size: var(--torch-fs-body);
+  line-height: var(--torch-lh-body);
   background: var(--background);
   color: var(--foreground);
-  font-family: "Albert Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--torch-font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -118,3 +96,72 @@ textarea,
 select {
   font-family: inherit;
 }
+
+@layer base {
+  :where(a, button, summary, [role="button"], [role="link"]):focus-visible {
+    outline: 2px solid var(--torch-indigo);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .weldoo-header-action {
+    position: relative;
+    display: flex;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--torch-radius-round);
+    color: var(--torch-muted);
+    transition: background-color var(--torch-t),
+      color var(--torch-t);
+  }
+
+  .weldoo-header-action:hover {
+    background: var(--torch-bg2);
+    color: var(--torch-indigo);
+  }
+}
+
+@media (max-width: 760px) {
+  .weldoo-header-action {
+    width: 44px;
+    height: 44px;
+    color: var(--torch-slate);
+  }
+
+  .weldoo-header-action > svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .weldoo-header-badge {
+    top: 5px;
+    right: 4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 var(--torch-space-4);
+    font-size: var(--torch-fs-badge);
+  }
+}
+
+/* V23 Academy compact course rows, matching the prototype's 760px breakpoint. */
+@media (max-width: 760px) {
+  .v23-academy-grid { grid-template-columns: minmax(0, 1fr); gap: var(--torch-space-10); padding: var(--torch-space-12) var(--torch-space-16) 0; }
+  .v23-academy-card { flex-direction: row; gap: var(--torch-space-12); padding: var(--torch-space-12); border: 0; border-radius: var(--torch-radius-lg); }
+  .v23-academy-cover { width: 96px; height: 96px; border-radius: var(--torch-radius-md); aspect-ratio: auto; }
+  .v23-academy-badges { top: auto; bottom: 6px; left: 6px; right: 6px; }
+  .v23-academy-type { display: none; }
+  .v23-academy-level { width: 100%; justify-content: center; min-height: 20px; padding: 0 var(--torch-space-6); font-size: var(--torch-fs-badge); }
+  .v23-academy-body { min-width: 0; justify-content: center; gap: var(--torch-space-4); padding: 0; }
+  .v23-academy-body h2 { font-size: var(--torch-fs-body); line-height: var(--torch-leading-1-2); }
+  .v23-academy-body > p, .v23-academy-body > a { display: none; }
+  .v23-academy-body > div:last-of-type { border: 0; padding-top: 0; margin-top: 0; }
+}
+
+/* The course preview occupies the same full-width stage as the learner player. */
+.academy-create-layout:has([data-course-preview]) { grid-template-columns: minmax(0,1fr); max-width:1128px; }
+.academy-create-layout:has([data-course-preview]) > .academy-create-sidebar { display:none; }
+.academy-create-layout:has([data-course-preview]) > .academy-create-main { max-width:none; }

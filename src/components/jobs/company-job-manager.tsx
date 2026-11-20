@@ -1,10 +1,14 @@
 "use client";
 
+import { CatalogListField } from "@/components/profile/catalog-list-field";
+import { PROFESSIONAL_ROLES, SKILL_CATALOG } from "@/lib/constants/profile-skills";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 
 import { AutoDismissNotice, Button, FormError, Input, Modal, Select, Textarea } from "@/components/ui";
+import { companyJobHref } from "@/lib/jobs/presentation";
 import type { CompanyForJobs, CompanyJob } from "@/lib/jobs/company-management";
 import type { JobFieldErrors } from "@/lib/validators/job";
 
@@ -16,6 +20,13 @@ type SaveState = {
 };
 
 type CompanyJobManagerProps = {
+  salaryEnabled?: boolean;
+  technicalEnabled?: boolean;
+  viewerId: string;
+  initialJobId?: string | null;
+  initialJob?: CompanyJob | null;
+  page?: number;
+  returnHref?: string | null;
   company: CompanyForJobs;
   jobs: CompanyJob[];
 };
@@ -30,6 +41,11 @@ type ConfirmationState = {
 } | null;
 
 const emptyJob = {
+  salary_period: null,
+  professional_roles: [],
+  welder_types: [],
+  welding_positions: [],
+  inspection_methods: [],
   application_deadline: null,
   application_mode: "weldoo",
   area: null,
@@ -76,22 +92,25 @@ function formatDate(value?: string | null) {
   }).format(new Date(value));
 }
 
-export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
+export function CompanyJobManager({ company, jobs, viewerId, initialJobId = null, initialJob, returnHref, page = 1, technicalEnabled = false, salaryEnabled = false }: CompanyJobManagerProps) {
   const router = useRouter();
+  const inFlight=useRef(false),createRequestId=useRef<string|null>(null);
   const formPanelRef = useRef<HTMLElement | null>(null);
-  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+  const [selectedJobId, setSelectedJobId] = useState<string | null>(initialJobId);
   const [confirmation, setConfirmation] = useState<ConfirmationState>(null);
   const [pending, setPending] = useState(false);
   const [state, setState] = useState<SaveState>({});
 
   const selectedJob = useMemo(
-    () => jobs.find((job) => job.id === selectedJobId) ?? emptyJob,
-    [jobs, selectedJobId],
+    () => jobs.find((job) => job.id === selectedJobId) ?? (initialJob?.id === selectedJobId ? initialJob : emptyJob),
+    [jobs, selectedJobId, initialJob],
   );
   const isEditing = Boolean(selectedJobId);
 
   function startNewJob() {
+    createRequestId.current=null;
     setSelectedJobId(null);
+    router.replace(companyJobHref(null, returnHref, page), { scroll: false });
     setState({});
     requestAnimationFrame(() => {
       formPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -100,6 +119,7 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if(inFlight.current)return;inFlight.current=true;
     setPending(true);
     setState({});
 
@@ -110,7 +130,9 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
       if (submitter instanceof HTMLButtonElement && submitter.name) {
         formData.set(submitter.name, submitter.value);
       }
+      if(!selectedJobId)createRequestId.current??=crypto.randomUUID();
       const response = await fetch("/api/company/jobs", {
+        headers:{"X-Weldoo-Viewer":viewerId,...(!selectedJobId?{"X-Weldoo-Job-Request":createRequestId.current!}:{})},
         body: formData,
         method: "POST",
       });
@@ -127,6 +149,7 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
         status: "success",
       });
       setSelectedJobId(payload.jobId ?? null);
+      router.replace(companyJobHref(payload.jobId, returnHref, page), { scroll: false });
       router.refresh();
     } catch (error) {
       setState({
@@ -134,18 +157,20 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
         status: "error",
       });
     } finally {
+      inFlight.current=false;
       setPending(false);
     }
   }
 
   async function updateStatus(jobId: string, action: JobStatusAction) {
+    if(inFlight.current)return;inFlight.current=true;
     setPending(true);
     setState({});
 
     try {
       const response = await fetch(`/api/company/jobs/${jobId}/status`, {
-        body: JSON.stringify({ action }),
-        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action,expectedStatus:(jobs.find(job=>job.id===jobId) ?? initialJob)?.status }),
+        headers: { "Content-Type": "application/json", "X-Weldoo-Viewer":viewerId },
         method: "PATCH",
       });
       const payload = (await response.json()) as SaveState;
@@ -167,6 +192,7 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
         status: "error",
       });
     } finally {
+      inFlight.current=false;
       setPending(false);
     }
   }
@@ -175,7 +201,7 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
     jobId: string,
     action: Exclude<JobStatusAction, "publish" | "reopen">,
   ) {
-    const job = jobs.find((item) => item.id === jobId);
+    const job = jobs.find((item) => item.id === jobId) ?? initialJob;
     const jobTitle = job?.title ?? "this job";
 
     setConfirmation({
@@ -227,16 +253,16 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
         open={Boolean(confirmation)}
         title={confirmation?.title ?? "Confirm job status change"}
       >
-        <div className="rounded-weldoo-sm border border-red-200 bg-red-50 px-3 py-2 text-[13px] font-medium leading-5 text-red-700">
+        <div className="rounded-weldoo-sm border border-red-200 bg-red-50 px-torch-12 py-torch-8 text-size-meta font-medium leading-torch-1-4 text-red-700">
           This action affects the public job posting. Review it carefully before continuing.
         </div>
       </Modal>
 
-      <div className="mb-4 flex justify-end">
+      <div className="mb-torch-16 flex justify-end">
         <Button
-          className="h-10 rounded-full px-4 text-[12px]"
+          className="min-h-11 rounded-full px-torch-16 text-size-caption"
           onClick={startNewJob}
-          size="sm"
+          size="md"
           type="button"
         >
           <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24">
@@ -246,58 +272,61 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
         </Button>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <aside className="rounded-[16px] border border-weldoo-border-light bg-white shadow-weldoo-sm">
-        <div className="border-b border-weldoo-border-light px-5 py-4">
-          <h2 className="text-[15px] font-bold text-weldoo-ink">Company jobs</h2>
-          <p className="mt-1 text-[12.5px] text-weldoo-muted">
-            {company.name} · {jobs.length} jobs
+      <div className="grid gap-torch-20 torch-desktop:grid-cols-[360px_minmax(0,1fr)]">
+        <aside className="rounded-torch-lg border border-weldoo-border-light bg-white shadow-weldoo-sm">
+        <div className="border-b border-weldoo-border-light px-torch-20 py-torch-16">
+          <h2 className="text-size-body font-bold text-weldoo-ink">Company jobs</h2>
+          <p className="mt-torch-4 text-size-meta text-weldoo-muted">
+            {company.name} · Page {page} · {jobs.length} jobs on this page
           </p>
         </div>
         <div className="divide-y divide-weldoo-border-light">
           <button
             className={[
-              "flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-weldoo-bg",
+              "flex w-full items-center justify-between gap-torch-12 px-torch-20 py-torch-16 text-left transition hover:bg-weldoo-bg",
               !selectedJobId ? "bg-weldoo-indigo/[0.06]" : "",
             ].join(" ")}
               onClick={startNewJob}
               type="button"
             >
             <span>
-              <span className="block text-[13.5px] font-bold text-weldoo-ink">
+              <span className="block text-size-ui font-bold text-weldoo-ink">
                 New job
               </span>
-              <span className="mt-0.5 block text-[12px] text-weldoo-muted">
+              <span className="mt-torch-2 block text-size-caption text-weldoo-muted">
                 Create a draft or publish directly
               </span>
             </span>
             <span className="text-lg font-semibold text-weldoo-indigo">+</span>
           </button>
+          {!jobs.length ? <p className="px-torch-20 py-torch-16 text-sm text-weldoo-muted">{page > 1 ? "No jobs on this page. Try the previous page." : "No jobs created yet."}</p> : null}
           {jobs.map((job) => (
             <button
               className={[
-                "flex w-full items-start justify-between gap-3 px-5 py-4 text-left transition hover:bg-weldoo-bg",
+                "flex w-full items-start justify-between gap-torch-12 px-torch-20 py-torch-16 text-left transition hover:bg-weldoo-bg",
                 selectedJobId === job.id ? "bg-weldoo-indigo/[0.06]" : "",
               ].join(" ")}
               key={job.id}
               onClick={() => {
                 setSelectedJobId(job.id);
+                router.replace(companyJobHref(job.id, returnHref, page), { scroll: false });
                 setState({});
+                requestAnimationFrame(() => formPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
               }}
               type="button"
             >
               <span className="min-w-0">
-                <span className="block truncate text-[13.5px] font-bold text-weldoo-ink">
+                <span className="block truncate text-size-ui font-bold text-weldoo-ink">
                   {job.title}
                 </span>
-                <span className="mt-0.5 block text-[12px] text-weldoo-muted">
+                <span className="mt-torch-2 block text-size-caption text-weldoo-muted">
                   {statusLabel(job.status)}
                   {job.published_at ? ` · Published ${formatDate(job.published_at)}` : ""}
                 </span>
               </span>
               <span
                 className={[
-                  "shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold",
+                  "shrink-0 rounded-full px-torch-10 py-torch-4 text-size-badge font-bold",
                   job.status === "published"
                     ? "bg-emerald-50 text-emerald-700"
                     : job.status === "closed"
@@ -313,24 +342,25 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
         </aside>
 
         <section
-          className="rounded-[16px] border border-weldoo-border-light bg-white p-5 shadow-weldoo-sm scroll-mt-24 sm:p-6"
+          className="rounded-torch-lg border border-weldoo-border-light bg-white p-torch-20 shadow-weldoo-sm scroll-mt-24 torch-wide:p-torch-24"
+          id="job-editor"
           ref={formPanelRef}
         >
-        <div className="mb-5 flex flex-col gap-3 border-b border-weldoo-border-light pb-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="mb-torch-20 flex flex-col gap-torch-12 border-b border-weldoo-border-light pb-torch-16 torch-wide:flex-row torch-wide:items-start torch-wide:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-weldoo-indigo">
               {isEditing ? "Edit job" : "New job"}
             </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.02em] text-weldoo-ink">
+            <h2 className="mt-torch-8 text-2xl [overflow-wrap:anywhere] font-extrabold tracking-[-0.02em] text-weldoo-ink">
               {isEditing ? selectedJob.title : "Create job posting"}
             </h2>
-            <p className="mt-1 text-sm text-weldoo-muted">
+            <p className="mt-torch-4 text-sm text-weldoo-muted">
               Save as draft while preparing, or publish when the offer is ready.
             </p>
           </div>
           {selectedJobId && selectedJob.status === "published" ? (
-            <Link
-              className="inline-flex h-9 items-center justify-center rounded-full border border-weldoo-border-light px-4 text-[12px] font-semibold text-weldoo-slate transition hover:border-weldoo-indigo hover:text-weldoo-indigo"
+            <Link prefetch={false}
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-weldoo-border-light px-torch-16 text-size-caption font-semibold text-weldoo-slate transition hover:border-weldoo-indigo hover:text-weldoo-indigo"
               href={`/jobs/${selectedJobId}`}
             >
               View public job
@@ -340,17 +370,18 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
 
         <FormError>{state.status === "error" ? state.message : null}</FormError>
         <AutoDismissNotice
-          className="mb-4"
+          className="mb-torch-16"
           message={state.status === "success" ? state.message : null}
         />
 
         <form
-          className="space-y-5"
+          className="space-y-torch-20"
           key={selectedJob.id || "new-job"}
           noValidate
           onSubmit={handleSubmit}
         >
-          <input name="jobId" type="hidden" value={selectedJob.id} />
+          {isEditing ? <input name="expectedStatus" type="hidden" value={selectedJob.status}/> : null}
+            <input name="jobId" type="hidden" value={selectedJob.id} />
 
           <Input
             defaultValue={selectedJob.title ?? ""}
@@ -361,7 +392,7 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
             placeholder="Senior Product Designer"
           />
 
-          <section className="grid gap-4 sm:grid-cols-2">
+          <section className="grid gap-torch-16 torch-wide:grid-cols-2">
             <Input
               defaultValue={selectedJob.location ?? company.location ?? ""}
               error={state.errors?.location}
@@ -422,7 +453,7 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
             </Select>
           </section>
 
-          <section className="grid gap-4 sm:grid-cols-3">
+          <section className="grid gap-torch-16 torch-wide:grid-cols-3">
             <Input
               defaultValue={selectedJob.salary_min ?? ""}
               error={state.errors?.salaryMin}
@@ -454,7 +485,11 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
             />
           </section>
 
-          <label className="flex items-center gap-2 text-[13px] font-semibold text-weldoo-ink">
+          {salaryEnabled ? <div>
+            <Select defaultValue={selectedJob.salary_period ?? ""} error={state.errors?.salaryPeriod} id="salaryPeriod" label="Salary period" name="salaryPeriod"><option value="">Not specified</option><option value="hour">Per hour</option><option value="month">Per month</option><option value="year">Per year</option></Select>
+            <p className="mt-torch-8 text-xs leading-torch-1-4 text-weldoo-muted">Choose the period for these amounts. Annual salary filters only include visible annual amounts in EUR.</p>
+          </div> : null}
+          <label className="flex items-center gap-torch-8 text-size-meta font-semibold text-weldoo-ink">
             <input
               className="h-4 w-4 rounded border-weldoo-border-light accent-weldoo-indigo"
               defaultChecked={selectedJob.salary_visible ?? true}
@@ -474,7 +509,7 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
             placeholder="Describe the role, product or industrial context, and why the opportunity matters."
             rows={5}
           />
-          <section className="grid gap-4 sm:grid-cols-2">
+          <section className="grid gap-torch-16 torch-wide:grid-cols-2">
             <Textarea
               defaultValue={selectedJob.responsibilities ?? ""}
               error={state.errors?.responsibilities}
@@ -495,9 +530,17 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
             />
           </section>
 
-          <section className="grid gap-4 sm:grid-cols-2">
+          {technicalEnabled ? <section className="grid gap-torch-16 torch-wide:grid-cols-2">
+            <CatalogListField name="professionalRoles" label="Professional roles" allowCustom={false} labels={Object.fromEntries(PROFESSIONAL_ROLES.map(role => [role.value,role.label]))} values={selectedJob.professional_roles} suggestions={PROFESSIONAL_ROLES.map(role => role.value)} error={state.errors?.professionalRoles}/>
+            <CatalogListField name="welderTypes" label="Type of Welder" values={selectedJob.welder_types} suggestions={SKILL_CATALOG.welder_type.values} error={state.errors?.welderTypes}/>
+            <CatalogListField name="weldingPositions" label="Welding positions" values={selectedJob.welding_positions} suggestions={SKILL_CATALOG.welding_position.values} error={state.errors?.weldingPositions}/>
+            <CatalogListField name="inspectionMethods" label="Inspection methods" values={selectedJob.inspection_methods} suggestions={SKILL_CATALOG.inspection_method.values} error={state.errors?.inspectionMethods}/>
+          </section> : null}
+          <section className="grid gap-torch-16 torch-wide:grid-cols-2">
+            <Textarea defaultValue={listToText(selectedJob.welding_processes)} error={state.errors?.weldingProcesses} id="weldingProcesses" label="Welding processes" name="weldingProcesses" rows={3} placeholder="One process per line"/>
+            <Textarea defaultValue={listToText(selectedJob.materials)} error={state.errors?.materials} id="materials" label="Materials" name="materials" rows={3} placeholder="One material per line"/>
             <Textarea
-              defaultValue={listToText(selectedJob.skills.length ? selectedJob.skills : selectedJob.welding_processes)}
+              defaultValue={listToText(selectedJob.skills)}
               error={state.errors?.skills}
               id="skills"
               label="Primary skills"
@@ -506,7 +549,7 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
               rows={3}
             />
             <Textarea
-              defaultValue={listToText(selectedJob.tools.length ? selectedJob.tools : selectedJob.materials)}
+              defaultValue={listToText(selectedJob.tools)}
               error={state.errors?.tools}
               id="tools"
               label="Tools / secondary skills"
@@ -534,7 +577,7 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
             />
           </section>
 
-          <label className="flex items-center gap-2 text-[13px] font-semibold text-weldoo-ink">
+          <label className="flex items-center gap-torch-8 text-size-meta font-semibold text-weldoo-ink">
             <input
               className="h-4 w-4 rounded border-weldoo-border-light accent-weldoo-indigo"
               defaultChecked={selectedJob.travel_required ?? false}
@@ -544,7 +587,7 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
             Travel required
           </label>
 
-          <section className="grid gap-4 border-t border-weldoo-border-light pt-5 sm:grid-cols-2">
+          <section className="grid gap-torch-16 border-t border-weldoo-border-light pt-torch-20 torch-wide:grid-cols-2">
             <Select
               defaultValue={selectedJob.application_mode ?? "weldoo"}
               error={state.errors?.applicationMode}
@@ -575,18 +618,18 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
             />
           </section>
 
-          <div className="flex flex-wrap items-center gap-2 border-t border-weldoo-border-light pt-5">
-            <Button disabled={pending} name="status" size="sm" type="submit" value="draft" variant="ghost">
+          <div className="flex flex-wrap items-center gap-torch-8 border-t border-weldoo-border-light pt-torch-20">
+            <Button disabled={pending} name="status" size="md" type="submit" value="draft" variant="ghost">
               Save draft
             </Button>
-            <Button disabled={pending} name="status" size="sm" type="submit" value="published">
+            <Button disabled={pending} name="status" size="md" type="submit" value="published">
               Publish
             </Button>
             {selectedJobId && selectedJob.status === "published" ? (
               <Button
                 disabled={pending}
                 onClick={() => requestStatusConfirmation(selectedJobId, "close")}
-                size="sm"
+                size="md"
                 type="button"
                 variant="secondary"
               >
@@ -597,7 +640,7 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
               <Button
                 disabled={pending}
                 onClick={() => updateStatus(selectedJobId, "reopen")}
-                size="sm"
+                size="md"
                 type="button"
                 variant="secondary"
               >
@@ -608,7 +651,7 @@ export function CompanyJobManager({ company, jobs }: CompanyJobManagerProps) {
               <Button
                 disabled={pending}
                 onClick={() => requestStatusConfirmation(selectedJobId, "draft")}
-                size="sm"
+                size="md"
                 type="button"
                 variant="ghost"
               >

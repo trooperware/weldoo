@@ -1,33 +1,17 @@
-import type { TextareaHTMLAttributes } from "react";
+"use client";
 
+import { useId, useState, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
-type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
-  label?: string;
-  error?: string;
-};
-
-export function Textarea({
-  className,
-  error,
-  id,
-  label,
-  ...props
-}: TextareaProps) {
-  return (
-    <label className="block space-y-1.5" htmlFor={id}>
-      {label ? <span className="text-[13.5px] font-bold">{label}</span> : null}
-      <textarea
-        aria-invalid={Boolean(error)}
-        className={cn(
-          "min-h-24 w-full rounded-weldoo-sm border border-weldoo-border-light bg-weldoo-bg px-3 py-3 text-sm outline-none transition placeholder:text-weldoo-muted/60 focus:border-weldoo-indigo focus:bg-white focus:ring-4 focus:ring-weldoo-indigo/10",
-          error && "border-red-300 focus:border-red-500 focus:ring-red-500/10",
-          className,
-        )}
-        id={id}
-        {...props}
-      />
-      {error ? <p className="text-xs font-medium text-red-600">{error}</p> : null}
-    </label>
-  );
+type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & { label?: string; error?: string; helper?: string; variant?: "field" | "composer" };
+export function Textarea({ className, error, id, label, helper, variant = "field", required, maxLength, value, defaultValue, onChange, "aria-describedby": describedBy, ...props }: TextareaProps) {
+  const generatedId = useId(); const fieldId = id ?? generatedId;
+  const [length, setLength] = useState(String(defaultValue ?? "").length);
+  const count = value === undefined ? length : String(value).length;
+  return <div className="torch-field-group">
+    {label ? <label className="torch-field-label" htmlFor={fieldId}>{label}{required && !label.endsWith("*") ? " *" : ""}</label> : null}
+    <textarea {...props} aria-invalid={Boolean(error)} aria-describedby={[describedBy, error && `${fieldId}-error`, helper && `${fieldId}-helper`].filter(Boolean).join(" ") || undefined} className={cn("torch-field torch-textarea", variant === "composer" && "torch-textarea-composer", className)} id={fieldId} required={required} maxLength={maxLength} value={value} defaultValue={defaultValue} onChange={event => { setLength(event.target.value.length); onChange?.(event); }} />
+    {error ? <p className="torch-field-error" id={`${fieldId}-error`}>{error}</p> : null}
+    {helper || maxLength !== undefined ? <div className="torch-field-help"><span id={`${fieldId}-helper`}>{helper}</span>{maxLength !== undefined ? <span>{count} / {maxLength}</span> : null}</div> : null}
+  </div>;
 }

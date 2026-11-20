@@ -6,7 +6,7 @@ export function getSafeRedirectPath(value: FormDataEntryValue | string | null | 
     return DEFAULT_AUTH_REDIRECT;
   }
 
-  if (!value.startsWith("/") || value.startsWith("//")) {
+  if (!value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(value)) {
     return DEFAULT_AUTH_REDIRECT;
   }
 

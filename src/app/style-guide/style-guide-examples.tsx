@@ -21,10 +21,10 @@ export function StyleGuideExamples() {
   const [modalOpen, setModalOpen] = useState(false);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <div className="rounded-weldoo-lg border border-weldoo-border-light bg-white p-6 shadow-weldoo-md">
+    <div className="grid gap-torch-24 torch-desktop:grid-cols-2">
+      <div className="rounded-weldoo-lg border border-weldoo-border-light bg-white p-torch-24 shadow-weldoo-md">
         <h2 className="text-lg font-semibold">Interactive components</h2>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-torch-24 flex flex-wrap items-center gap-torch-12">
           <Button onClick={() => setModalOpen(true)}>Open modal</Button>
           <Dropdown
             items={[
@@ -37,7 +37,7 @@ export function StyleGuideExamples() {
           <IconButton icon={<DotsIcon />} label="More actions" />
         </div>
 
-        <div className="mt-8">
+        <div className="mt-torch-32">
           <Tabs
             items={[
               {
@@ -68,15 +68,15 @@ export function StyleGuideExamples() {
           open={modalOpen}
           title="Confirm action"
         >
-          <p className="text-sm leading-6 text-weldoo-muted">
+          <p className="text-sm leading-torch-1-4 text-weldoo-muted">
             Modal content should stay focused, accessible, and easy to close.
           </p>
         </Modal>
       </div>
 
-      <div className="rounded-weldoo-lg border border-weldoo-border-light bg-white p-6 shadow-weldoo-md">
+      <div className="rounded-weldoo-lg border border-weldoo-border-light bg-white p-torch-24 shadow-weldoo-md">
         <h2 className="text-lg font-semibold">States</h2>
-        <div className="mt-5 grid gap-5">
+        <div className="mt-torch-20 grid gap-torch-20">
           <FormError>
             This is how form-level validation errors are displayed.
           </FormError>

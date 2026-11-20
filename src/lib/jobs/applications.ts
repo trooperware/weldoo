@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { COMPANY_JOBS_PAGE_SIZE, companyJobsPage } from "@/lib/jobs/company-management";
 import type { Database, Enums, Tables } from "@/types/database";
 
 export type JobApplicationSummary = Pick<
@@ -32,18 +33,21 @@ export async function getApplicationForCurrentUser(
 export async function getCompanyJobApplications(
   supabase: SupabaseClient<Database>,
   companyId: string,
+  page = 1,
+  ownerColumn: "company_id" | "training_provider_id" = "company_id",
 ) {
+  const offset = (companyJobsPage(String(page)) - 1) * COMPANY_JOBS_PAGE_SIZE;
   const { data, error } = await supabase
     .from("job_applications")
     .select(
-      "id, message, external_cv_url, status, viewed_at, created_at, profiles(id, display_name, headline, location), jobs!inner(id, title, company_id)",
+      `id, message, external_cv_url, status, viewed_at, created_at, profiles(id, display_name, headline, location), jobs!inner(id, title, ${ownerColumn})`,
     )
-    .eq("jobs.company_id", companyId)
-    .order("created_at", { ascending: false });
+    .eq(`jobs.${ownerColumn}`, companyId)
+    .order("created_at", { ascending: false }).order("id", { ascending: false }).range(offset, offset + COMPANY_JOBS_PAGE_SIZE);
 
   if (error) throw new Error(error.message);
 
-  return ((data ?? []) as Array<{
+  const items = ((data ?? []) as Array<{
     created_at: string;
     external_cv_url: string | null;
     id: string;
@@ -62,6 +66,7 @@ export async function getCompanyJobApplications(
     status: row.status,
     viewed_at: row.viewed_at,
   }));
+  return { items: items.slice(0, COMPANY_JOBS_PAGE_SIZE), hasMore: items.length > COMPANY_JOBS_PAGE_SIZE };
 }
 
 export async function getSavedJobForCurrentUser(

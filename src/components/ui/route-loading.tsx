@@ -1,0 +1,2 @@
+import {LoadingState} from './loading-state';
+export function RouteLoading(){return <main className="mx-auto min-h-screen max-w-[1128px] px-torch-16 pt-torch-24" aria-label="Loading page"><div className="mb-torch-24"><LoadingState label="Loading page"/></div><div className="grid gap-torch-16 torch-wide:grid-cols-2"><LoadingState label="Loading content"/><LoadingState label="Loading content"/></div></main>;}

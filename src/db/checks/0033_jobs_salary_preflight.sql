@@ -1,0 +1,1 @@
+select 'rpc' as check_name,to_regprocedure('public.jobs_discovery_salary_page(jsonb,integer)') is not null as passed union all select 'salary_index',to_regclass('public.jobs_annual_eur_salary_idx') is not null;

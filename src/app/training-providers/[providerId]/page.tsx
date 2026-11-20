@@ -1,20 +1,34 @@
+import {z} from "zod";
+import {organisationPublicJobs,OrganisationPublicJobs} from "@/components/profile/organisation-public-jobs";
+import { OrganisationSectionEditor } from "@/components/profile/organisation-section-editor";
+import { organisationSectionsEnabled } from "@/lib/profile/organisation-sections";
+import { ProfileActivityContent } from "@/components/profile/profile-activity-content";
+import { ProfileOwnerSidebar } from "@/components/profile/profile-owner-sidebar";
+import { ProfilePeopleSidebar } from "@/components/profile/profile-people-sidebar";
+import { ProfileConnectionSummary } from "@/components/profile/profile-connection-summary";
+import { ProfileStatusSelector } from "@/components/profile/profile-status-selector";
+import { profileStatusColumns, profileStatusEnabled, savedProfileStatus } from "@/lib/profile/status";
+import { ProfileCoverEditor } from "@/components/profile/profile-cover-editor";
+import { profileCoverColumns, profileCoverEnabled, savedCoverPosition } from "@/lib/profile/cover";
+import { ProfilePhotoEditor } from "@/components/profile/profile-photo-editor";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { OwnProfileTabs, PublicProfileTabs } from "@/components/profile/own-profile-tabs";
+import { OwnProfileTabContent } from "@/components/profile/own-profile-tab-content";
+import { parseProfileTabSelection, type ProfileTabSearchParams } from "@/lib/profile/tabs";
 import { AppShell } from "@/components/app/app-shell";
 import { ProfileMessageButton } from "@/components/messages/profile-message-button";
 import { ConnectionActionButton } from "@/components/network/connection-action-button";
-import { PublicProfileBackLink } from "@/components/profile/public-profile-back-link";
-import { PublicProfileEmptySection } from "@/components/profile/public-profile-empty-section";
 import {
+  PublicProfileAboutCard,
   PublicProfileHeaderCard,
-  PublicProfileSectionCard,
-  PublicProfileStatsCard,
 } from "@/components/profile/public-profile-layout";
-import { Badge } from "@/components/ui";
-import { getAppShellAuthForUser } from "@/lib/auth/session";
+import { OrganisationBusinessTypes } from "@/components/profile/organisation-profile-badges";
+import { organisationDetailsColumns, organisationDetailsEnabled } from "@/lib/profile/organisation";
+import { getAppShellAuth } from "@/lib/auth/session";
 import { getConnectionActionState } from "@/lib/network/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Tables } from "@/types/database";
@@ -22,6 +36,7 @@ import type { Tables } from "@/types/database";
 type TrainingProviderRow = Tables<"training_providers">;
 
 type TrainingProviderPublicPageProps = {
+  searchParams: Promise<ProfileTabSearchParams>;
   params: Promise<{
     providerId: string;
   }>;
@@ -31,6 +46,7 @@ export async function generateMetadata({
   params,
 }: TrainingProviderPublicPageProps): Promise<Metadata> {
   const { providerId } = await params;
+  if(!z.string().uuid().safeParse(providerId).success)notFound();
   const supabase = await createSupabaseServerClient();
   const { data: providerData } = await supabase
     .from("training_providers")
@@ -60,16 +76,22 @@ export async function generateMetadata({
 
 export default async function TrainingProviderPublicPage({
   params,
+  searchParams,
 }: TrainingProviderPublicPageProps) {
   const { providerId } = await params;
+  if(!z.string().uuid().safeParse(providerId).success)notFound();
+  const query = await searchParams;
+  const requestedSelection = parseProfileTabSelection(query);
   const supabase = await createSupabaseServerClient();
-  const { data: providerData } = await supabase
+  const { data: providerData, error: entityReadError } = await supabase
     .from("training_providers")
     .select(
-      "id, owner_profile_id, name, location, description, website_url, contact_email, training_types, logo_url, cover_url",
+      profileCoverColumns(profileStatusColumns(organisationDetailsColumns("id, owner_profile_id, name, location, description, website_url, contact_email, training_types, logo_url, cover_url" + (organisationSectionsEnabled() ? ", sector" : "")))),
     )
     .eq("id", providerId)
     .maybeSingle();
+
+  if (entityReadError) throw new Error("Could not load this organisation profile. Please retry.");
 
   if (!providerData) {
     notFound();
@@ -80,68 +102,46 @@ export default async function TrainingProviderPublicPage({
     data: { user },
   } = await supabase.auth.getUser();
   const isOwner = user?.id === provider.owner_profile_id;
+  const publicJobs = await organisationPublicJobs(supabase,provider.id,true,requestedSelection.pages.createdJobs??1);
+  const selection = isOwner || requestedSelection.tab === "activity" || (requestedSelection.tab === "jobs" && publicJobs.count>0) ? requestedSelection : {tab:"about" as const,pages:{}};
   const [appShellAuth, connectionAction] = await Promise.all([
-    user ? getAppShellAuthForUser(user, undefined, supabase) : undefined,
+    getAppShellAuth(),
     getConnectionActionState(supabase, user?.id, provider.owner_profile_id),
   ]);
   const canMessageProfile =
     Boolean(user && !isOwner) && connectionAction.connectionStatus === "accepted";
+  const editorValues = {name:provider.name, sector:(organisationSectionsEnabled() ? provider.sector : undefined) ?? "", location:provider.location ?? "", website:provider.website_url ?? "", description:provider.description ?? "", businessTypes: (organisationDetailsEnabled() || organisationSectionsEnabled()) ? provider.business_types ?? [] : []};
   const providerDetails = [
-    provider.website_url
-      ? {
-          label: "Website",
-          value: (
-            <a
-              className="break-words text-[var(--weldoo-indigo)] hover:underline"
-              href={provider.website_url}
-              rel="noreferrer"
-              target="_blank"
-            >
-              {provider.website_url}
-            </a>
-          ),
-        }
-      : null,
-    provider.contact_email
-      ? {
-          label: "Contact",
-          value: (
-            <a
-              className="break-words text-[var(--weldoo-indigo)] hover:underline"
-              href={`mailto:${provider.contact_email}`}
-            >
-              {provider.contact_email}
-            </a>
-          ),
-        }
-      : null,
-    provider.training_types.length
-      ? { label: "Training types", value: provider.training_types.join(", ") }
-      : null,
-  ].filter(Boolean) as { label: string; value: ReactNode }[];
+    provider.website_url ? {label:"Website",value:<a href={/^https?:\/\//i.test(provider.website_url) ? provider.website_url : undefined} className="text-weldoo-indigo" target="_blank" rel="noreferrer">{provider.website_url}</a>} : null,
+    editorValues.sector ? {label:"Sector",value:editorValues.sector} : null,
+    editorValues.businessTypes.length ? {label:"Type of business",value:<OrganisationBusinessTypes businessTypes={editorValues.businessTypes} />} : null,
+  ].filter(Boolean) as {label:string;value:ReactNode}[];
 
   return (
     <AppShell auth={appShellAuth}>
-      <main className="px-4 pb-20 pt-7 sm:px-6">
-        <PublicProfileBackLink />
-        <div className="mx-auto flex max-w-[780px] flex-col gap-[18px]">
+      <main className="mx-auto max-w-[1128px] px-0 pb-20 pt-torch-24 torch-under-desktop:max-w-[600px] torch-mobile:px-0 torch-mobile:pt-0">
+        <div className="grid grid-cols-1 gap-torch-24 torch-desktop:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="flex min-w-0 flex-col gap-torch-16 torch-mobile:gap-torch-8">
           <PublicProfileHeaderCard
+            connectionSummary={<ProfileConnectionSummary supabase={supabase} viewerId={user?.id} targetId={provider.owner_profile_id} name={provider.name} />}
+            coverPosition={savedCoverPosition(provider)}
+            coverAction={isOwner ? <ProfileCoverEditor enabled={profileCoverEnabled()} currentUrl={provider.cover_url} currentPosition={savedCoverPosition(provider)} /> : undefined}
+            photoAction={isOwner ? <ProfilePhotoEditor enabled={process.env.WELDOO_PROFILE_PHOTO_V23_ENABLED === "true"} currentUrl={provider.logo_url} initial={provider.name.slice(0, 1).toUpperCase()} square /> : undefined}
             actions={
               <>
                 {isOwner ? (
                   <>
+                    {organisationSectionsEnabled() ? <OrganisationSectionEditor values={editorValues} legacyOpen={query.edit === "legacy"} /> : (
                     <Link
-                      className="inline-flex h-11 items-center justify-center rounded-[var(--weldoo-radius-sm)] border border-[var(--weldoo-border-light)] bg-white px-5 text-sm font-semibold text-[var(--weldoo-slate)] transition hover:border-[var(--weldoo-indigo)] hover:text-[var(--weldoo-indigo)]"
+                      aria-label="Edit profile"
+                      title="Edit"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-weldoo-border-light bg-white text-weldoo-muted hover:text-weldoo-indigo"
                       href="/training-provider/edit"
                     >
-                      Edit profile
+                      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18 2l4 4-12 12-5 1 1-5Z"/></svg>
                     </Link>
-                    <Link
-                      className="inline-flex h-11 items-center justify-center rounded-[var(--weldoo-radius-sm)] bg-[var(--weldoo-indigo)] px-5 text-sm font-semibold text-white shadow-weldoo-md transition hover:brightness-105"
-                      href="/settings/linkedin-import"
-                    >
-                      Import linkedin profile
-                    </Link>
+                    )}
+
                   </>
                 ) : null}
                 <ConnectionActionButton
@@ -152,11 +152,12 @@ export default async function TrainingProviderPublicPage({
                   recipientRole={
                     provider.training_types.length
                       ? provider.training_types.join(", ")
-                      : "Training provider"
+                      : "School"
                   }
                   size="profile"
                 />
                 <ProfileMessageButton
+                  showUnavailable={!isOwner}
                   canMessage={canMessageProfile}
                   recipientName={provider.name}
                   recipientProfileId={provider.owner_profile_id}
@@ -165,62 +166,48 @@ export default async function TrainingProviderPublicPage({
             }
             avatarShape="square"
             avatarUrl={provider.logo_url}
-            badges={
-              <>
-                {provider.training_types.map((trainingType) => (
-                  <Badge key={trainingType} variant="info">
-                    {trainingType}
-                  </Badge>
-                ))}
-              </>
-            }
-            bio={provider.description}
+            badges={<><ProfileStatusSelector enabled={profileStatusEnabled()} isOwner={isOwner} currentStatus={savedProfileStatus((profileStatusEnabled() || organisationDetailsEnabled() || organisationSectionsEnabled()) ? provider.current_status : undefined)} /><OrganisationBusinessTypes businessTypes={editorValues.businessTypes} /></>}
             coverUrl={provider.cover_url}
-            headline={provider.training_types[0] ?? "Training provider"}
+            headline={editorValues.sector || provider.training_types[0] || null}
             initials={provider.name.slice(0, 1).toUpperCase()}
             metaItems={[
               ...(provider.location
                 ? [{ label: provider.location, type: "location" as const }]
                 : []),
-              { label: "Training provider", type: "role" as const },
-              ...(provider.website_url ? [{ label: "Website", type: "link" as const }] : []),
+              { label: "School", type: "role" as const },
+              ...(provider.website_url ? [{ label: "Website", type: "link" as const, href: provider.website_url }] : []),
             ]}
             name={provider.name}
             tone="training"
+            tabs={isOwner ? <OwnProfileTabs baseHref={`/training-providers/${provider.id}`} selection={selection} /> : <PublicProfileTabs showJobs={publicJobs.count>0} baseHref={`/training-providers/${provider.id}`} selection={selection} />}
             typeLabel="School"
           />
 
-          <PublicProfileStatsCard
-            stats={[
-              { label: "Profile views", value: "—" },
-              { label: "Mutual connections", value: "—" },
-              { label: "Courses", value: "—" },
-              {
-                label: "Training types",
-                value: provider.training_types.length
-                  ? String(provider.training_types.length)
-                  : "—",
-              },
-            ]}
-          />
 
-          {providerDetails.length ? (
-            <PublicProfileSectionCard title="Training provider details">
-              <div className="grid gap-4 text-sm sm:grid-cols-2">
-                {providerDetails.map((detail) => (
-                  <div key={detail.label}>
-                    <p className="font-semibold text-[var(--weldoo-ink)]">{detail.label}</p>
-                    <div className="mt-1 text-[var(--weldoo-muted)]">{detail.value}</div>
+
+          <div className="flex min-w-0 flex-col gap-torch-16" id="profile-tab-content">
+            {!isOwner&&selection.tab === "jobs" ? <OrganisationPublicJobs db={supabase} listing={publicJobs} baseHref={`/training-providers/${provider.id}?tab=jobs`} selectedId={typeof query.job==="string"?query.job:undefined} auth={appShellAuth}/> : selection.tab === "activity" ? <ProfileActivityContent supabase={supabase} targetId={provider.owner_profile_id} baseHref={`/training-providers/${provider.id}`} selection={selection} isOwner={isOwner} actor={{name:provider.name,avatarUrl:provider.logo_url,href:`/training-providers/${provider.id}`}} viewer={appShellAuth?{name:appShellAuth.displayName,avatarUrl:appShellAuth.avatarUrl,href:appShellAuth.publicProfileHref??"/",headline:appShellAuth.headline}:undefined} /> : !isOwner || selection.tab === "about" ? <>
+              <PublicProfileAboutCard description={provider.description} organisation editAction={isOwner && organisationSectionsEnabled() ? <OrganisationSectionEditor values={editorValues} section="about" legacyOpen={query.edit === "legacy"} /> : undefined} editHref={isOwner && !organisationSectionsEnabled() ? "/training-provider/edit#description" : undefined}>
+                {providerDetails.length ? (
+                  <div className="grid grid-cols-2 gap-torch-16 text-size-ui">
+                    {providerDetails.map((detail) => (
+                      <div key={detail.label}>
+                        <p className="mb-torch-4 text-size-badge font-bold uppercase tracking-[.04em] text-weldoo-muted">{detail.label}</p>
+                        <div className="text-weldoo-ink [overflow-wrap:anywhere]">{detail.value}</div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </PublicProfileSectionCard>
-          ) : null}
+                ) : null}
+              </PublicProfileAboutCard>
 
-          <PublicProfileEmptySection
-            description="Published courses and events from this provider will appear here once course management is implemented."
-            title="No public courses or events yet"
-          />
+            </> : <OwnProfileTabContent
+              supabase={supabase} ownerId={provider.owner_profile_id} profileType="training_provider"
+              baseHref={`/training-providers/${provider.id}`} selection={selection}
+            />}
+          </div>
+
+        </div>
+        {isOwner ? <ProfileOwnerSidebar supabase={supabase} profileId={provider.owner_profile_id} completeness={{photo:Boolean(provider.logo_url),experience:Boolean(provider.description?.trim()),certifications:false,availability:(profileStatusEnabled() || organisationDetailsEnabled() || organisationSectionsEnabled()) && provider.current_status==="hiring"}} /> : <ProfilePeopleSidebar supabase={supabase} viewerId={user?.id} targetId={provider.owner_profile_id} />}
         </div>
       </main>
     </AppShell>

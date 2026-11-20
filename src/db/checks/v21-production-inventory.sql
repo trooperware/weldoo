@@ -1,0 +1,220 @@
+-- Producción v21 · 20/10/2026. Solo lectura; no consulta datos de miembros.
+-- Ejecutar como administrador en SQL Editor y exportar TODOS los resultados.
+-- Presencia NO demuestra aplicación íntegra. Revisar definición/ACL/RLS e historial.
+-- 0020 y 0021 sustituyen funciones: requieren contraste semántico con los archivos.
+BEGIN TRANSACTION READ ONLY;
+SELECT current_database() AS database_name, current_timestamp AS checked_at,
+       to_regclass('supabase_migrations.schema_migrations') IS NOT NULL AS cli_history_exists;
+WITH expected(migration,kind,name) AS (VALUES
+('0001_initial_schema.sql','function','set_updated_at'),
+('0001_initial_schema.sql','index','profiles_profile_type_idx'),
+('0001_initial_schema.sql','index','profiles_status_idx'),
+('0001_initial_schema.sql','index','profiles_location_idx'),
+('0001_initial_schema.sql','index','profiles_display_name_trgm_idx'),
+('0001_initial_schema.sql','index','professional_profiles_availability_idx'),
+('0001_initial_schema.sql','index','professional_profiles_welding_processes_idx'),
+('0001_initial_schema.sql','index','professional_profiles_materials_idx'),
+('0001_initial_schema.sql','index','professional_profiles_positions_idx'),
+('0001_initial_schema.sql','index','companies_owner_profile_id_idx'),
+('0001_initial_schema.sql','index','companies_name_idx'),
+('0001_initial_schema.sql','index','training_providers_owner_profile_id_idx'),
+('0001_initial_schema.sql','index','training_providers_name_idx'),
+('0001_initial_schema.sql','index','posts_author_profile_id_created_at_idx'),
+('0001_initial_schema.sql','index','posts_status_created_at_idx'),
+('0001_initial_schema.sql','index','posts_tags_idx'),
+('0001_initial_schema.sql','index','comments_post_id_created_at_idx'),
+('0001_initial_schema.sql','index','comments_author_profile_id_idx'),
+('0001_initial_schema.sql','index','likes_profile_id_idx'),
+('0001_initial_schema.sql','index','saved_items_unique_post_idx'),
+('0001_initial_schema.sql','index','saved_items_unique_job_idx'),
+('0001_initial_schema.sql','index','saved_items_unique_course_event_idx'),
+('0001_initial_schema.sql','index','connections_requester_profile_id_idx'),
+('0001_initial_schema.sql','index','connections_recipient_profile_id_idx'),
+('0001_initial_schema.sql','index','connections_status_idx'),
+('0001_initial_schema.sql','index','connections_unique_active_pair_idx'),
+('0001_initial_schema.sql','index','contact_requests_sender_profile_id_idx'),
+('0001_initial_schema.sql','index','contact_requests_recipient_profile_id_created_at_idx'),
+('0001_initial_schema.sql','index','contact_requests_unique_open_pair_idx'),
+('0001_initial_schema.sql','index','jobs_company_id_idx'),
+('0001_initial_schema.sql','index','jobs_status_created_at_idx'),
+('0001_initial_schema.sql','index','jobs_location_idx'),
+('0001_initial_schema.sql','index','jobs_work_mode_idx'),
+('0001_initial_schema.sql','index','jobs_contract_type_idx'),
+('0001_initial_schema.sql','index','jobs_welding_processes_idx'),
+('0001_initial_schema.sql','index','jobs_materials_idx'),
+('0001_initial_schema.sql','index','jobs_required_certifications_idx'),
+('0001_initial_schema.sql','index','job_applications_job_id_created_at_idx'),
+('0001_initial_schema.sql','index','job_applications_applicant_profile_id_idx'),
+('0001_initial_schema.sql','index','job_applications_status_idx'),
+('0001_initial_schema.sql','index','course_events_training_provider_id_idx'),
+('0001_initial_schema.sql','index','course_events_status_starts_at_idx'),
+('0001_initial_schema.sql','index','course_events_type_idx'),
+('0001_initial_schema.sql','index','course_events_level_idx'),
+('0001_initial_schema.sql','index','course_events_topics_idx'),
+('0001_initial_schema.sql','index','course_events_welding_processes_idx'),
+('0001_initial_schema.sql','index','course_event_interests_event_id_created_at_idx'),
+('0001_initial_schema.sql','index','course_event_interests_profile_id_idx'),
+('0001_initial_schema.sql','index','notifications_recipient_read_created_idx'),
+('0001_initial_schema.sql','index','reports_status_created_at_idx'),
+('0001_initial_schema.sql','index','reports_reporter_profile_id_idx'),
+('0001_initial_schema.sql','index','reports_unique_open_post_idx'),
+('0001_initial_schema.sql','index','reports_unique_open_comment_idx'),
+('0001_initial_schema.sql','index','reports_unique_open_profile_idx'),
+('0001_initial_schema.sql','index','reports_unique_open_job_idx'),
+('0001_initial_schema.sql','index','reports_unique_open_course_event_idx'),
+('0001_initial_schema.sql','trigger','profiles_set_updated_at'),
+('0001_initial_schema.sql','trigger','professional_profiles_set_updated_at'),
+('0001_initial_schema.sql','trigger','companies_set_updated_at'),
+('0001_initial_schema.sql','trigger','training_providers_set_updated_at'),
+('0001_initial_schema.sql','trigger','posts_set_updated_at'),
+('0001_initial_schema.sql','trigger','comments_set_updated_at'),
+('0001_initial_schema.sql','trigger','connections_set_updated_at'),
+('0001_initial_schema.sql','trigger','jobs_set_updated_at'),
+('0001_initial_schema.sql','trigger','job_applications_set_updated_at'),
+('0001_initial_schema.sql','trigger','course_events_set_updated_at'),
+('0001_initial_schema.sql','trigger','reports_set_updated_at'),
+('0002_row_level_security.sql','function','current_profile_is_admin'),
+('0002_row_level_security.sql','function','current_profile_owns_company'),
+('0002_row_level_security.sql','function','current_profile_owns_training_provider'),
+('0002_row_level_security.sql','function','profile_is_active'),
+('0002_row_level_security.sql','function','post_is_visible'),
+('0002_row_level_security.sql','function','job_is_visible'),
+('0002_row_level_security.sql','function','course_event_is_visible'),
+('0002_row_level_security.sql','function','comment_is_visible'),
+('0002_row_level_security.sql','function','prevent_connection_participants_change'),
+('0002_row_level_security.sql','function','prevent_contact_request_participants_change'),
+('0002_row_level_security.sql','function','prevent_job_application_relationship_change'),
+('0002_row_level_security.sql','function','prevent_course_event_interest_relationship_change'),
+('0002_row_level_security.sql','trigger','connections_prevent_participants_change'),
+('0002_row_level_security.sql','trigger','contact_requests_prevent_participants_change'),
+('0002_row_level_security.sql','trigger','job_applications_prevent_relationship_change'),
+('0002_row_level_security.sql','trigger','course_event_interests_prevent_relationship_change'),
+('0005_fix_connections_rls.sql','function','enforce_connection_update_rules'),
+('0005_fix_connections_rls.sql','trigger','connections_enforce_update_rules'),
+('0006_feed_comment_summaries.sql','function','feed_comment_preview'),
+('0006_feed_comment_summaries.sql','function','feed_comment_counts'),
+('0007_feed_recent_comment_preview.sql','function','feed_comment_preview'),
+('0009_jobs_structured_fields.sql','index','jobs_area_idx'),
+('0009_jobs_structured_fields.sql','index','jobs_skills_gin_idx'),
+('0009_jobs_structured_fields.sql','index','jobs_tools_gin_idx'),
+('0010_messages_phase2.sql','function','current_profile_participates_in_conversation'),
+('0010_messages_phase2.sql','function','profiles_have_accepted_connection'),
+('0010_messages_phase2.sql','function','message_sender_is_conversation_participant'),
+('0010_messages_phase2.sql','function','sync_conversation_last_message_at'),
+('0010_messages_phase2.sql','function','send_direct_message'),
+('0010_messages_phase2.sql','index','message_conversations_last_message_at_idx'),
+('0010_messages_phase2.sql','index','message_conversation_participants_profile_id_idx'),
+('0010_messages_phase2.sql','index','message_conversation_participants_conversation_id_idx'),
+('0010_messages_phase2.sql','index','messages_conversation_id_created_at_idx'),
+('0010_messages_phase2.sql','index','messages_sender_profile_id_idx'),
+('0010_messages_phase2.sql','trigger','message_conversations_set_updated_at'),
+('0010_messages_phase2.sql','trigger','messages_sender_is_participant'),
+('0010_messages_phase2.sql','trigger','messages_sync_conversation_last_message_at'),
+('0011_messages_send_direct_message_rls.sql','function','profiles_have_accepted_connection'),
+('0011_messages_send_direct_message_rls.sql','function','send_direct_message'),
+('0012_messages_require_accepted_connection.sql','function','profiles_have_accepted_connection'),
+('0012_messages_require_accepted_connection.sql','function','message_sender_is_conversation_participant'),
+('0012_messages_require_accepted_connection.sql','function','send_direct_message'),
+('0013_messages_unread_count_rpc.sql','function','get_unread_message_count'),
+('0017_professional_roles_skills.sql','function','valid_professional_skill_declarations'),
+('0017_professional_roles_skills.sql','function','valid_professional_roles'),
+('0017_professional_roles_skills.sql','function','save_professional_profile_v21'),
+('0018_organisation_status_business_types.sql','function','valid_organisation_business_types'),
+('0018_organisation_status_business_types.sql','function','save_organisation_profile_v21'),
+('0019_network_mutual_connections.sql','function','network_mutual_connections_v21'),
+('0019_network_mutual_connections.sql','index','connections_accepted_requester_recipient_idx'),
+('0019_network_mutual_connections.sql','index','connections_accepted_recipient_requester_idx'),
+('0020_direct_message_continuity.sql','function','enforce_direct_message_participants'),
+('0020_direct_message_continuity.sql','function','message_sender_is_conversation_participant'),
+('0020_direct_message_continuity.sql','function','send_direct_message'),
+('0020_direct_message_continuity.sql','trigger','message_participants_direct_identity'),
+('0021_network_mutual_member_identity.sql','function','network_mutual_connections_v21'),
+('0022_events_discovery.sql','function','events_discovery_page'),
+('0022_events_discovery.sql','index','course_events_discovery_order_idx'),
+('0022_events_discovery.sql','index','course_events_discovery_country_idx'),
+('0022_events_discovery.sql','index','course_events_discovery_city_idx'),
+('0022_events_discovery.sql','index','course_events_discovery_language_idx'),
+('0022_events_discovery.sql','index','course_events_discovery_search_idx'),
+('0023_academy_management_access.sql','function','can_manage_academy'),
+('0023_academy_management_access.sql','function','protect_academy_organizer'),
+('0023_academy_management_access.sql','trigger','course_events_protect_organizer'),
+('0024_event_covers.sql','function','check_event_cover_asset'),
+('0024_event_covers.sql','index','course_events_cover_path_idx'),
+('0024_event_covers.sql','trigger','course_events_check_cover'),
+('0025_event_audience_expectations.sql','function','valid_event_expectations'),
+('0025_event_audience_expectations.sql','function','unique_event_roles'),
+('0026_event_agenda_speakers.sql','function','valid_event_program'),
+('0029_jobs_discovery.sql','function','jobs_discovery_text'),
+('0029_jobs_discovery.sql','function','jobs_like_pattern'),
+('0029_jobs_discovery.sql','function','jobs_discovery_page'),
+('0029_jobs_discovery.sql','index','jobs_discovery_text_idx'),
+('0029_jobs_discovery.sql','index','jobs_published_order_idx'),
+('0029_jobs_discovery.sql','index','companies_discovery_name_idx'),
+('0030_jobs_management_access.sql','function','can_manage_jobs'),
+('0030_jobs_management_access.sql','function','can_apply_jobs'),
+('0030_jobs_management_access.sql','function','protect_job_identity'),
+('0030_jobs_management_access.sql','function','protect_application_content'),
+('0030_jobs_management_access.sql','trigger','jobs_protect_identity'),
+('0030_jobs_management_access.sql','trigger','job_applications_protect_content'),
+('0031_jobs_management_pagination.sql','index','jobs_company_created_id_idx'),
+('0031_jobs_management_pagination.sql','index','job_applications_created_id_idx'),
+('0031_jobs_management_pagination.sql','index','job_applications_job_created_id_idx'),
+('0032_jobs_technical_requirements.sql','function','jobs_technical_list_valid'),
+('0032_jobs_technical_requirements.sql','function','jobs_technical_text'),
+('0032_jobs_technical_requirements.sql','function','jobs_discovery_technical_page'),
+('0032_jobs_technical_requirements.sql','index','jobs_professional_roles_published_idx'),
+('0032_jobs_technical_requirements.sql','index','jobs_welder_types_published_idx'),
+('0032_jobs_technical_requirements.sql','index','jobs_welding_positions_published_idx'),
+('0032_jobs_technical_requirements.sql','index','jobs_inspection_methods_published_idx'),
+('0032_jobs_technical_requirements.sql','index','jobs_technical_text_published_idx'),
+('0033_jobs_salary_period.sql','function','jobs_discovery_salary_page'),
+('0033_jobs_salary_period.sql','index','jobs_annual_eur_salary_idx'),
+('0034_academy_discovery.sql','function','academy_search_text'),
+('0034_academy_discovery.sql','function','academy_like_pattern'),
+('0034_academy_discovery.sql','function','academy_discovery_page'),
+('0034_academy_discovery.sql','index','academy_published_order_idx'),
+('0034_academy_discovery.sql','index','academy_search_idx'),
+('0034_academy_discovery.sql','index','academy_location_idx'),
+('0034_academy_discovery.sql','index','academy_type_level_language_idx'),
+('0034_academy_discovery.sql','index','academy_roles_idx'),
+('0034_academy_discovery.sql','index','academy_topics_idx'),
+('0034_academy_discovery.sql','index','academy_processes_idx'),
+('0034_academy_discovery.sql','index','training_providers_academy_name_idx'),
+('0035_academy_management_pagination.sql','index','course_events_provider_management_order_idx'),
+('0035_academy_management_pagination.sql','index','course_event_interests_management_order_idx')
+)
+SELECT e.*, CASE e.kind
+ WHEN 'function' THEN EXISTS(SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname=e.name)
+ WHEN 'index' THEN EXISTS(SELECT 1 FROM pg_indexes i WHERE i.schemaname='public' AND i.indexname=e.name)
+ WHEN 'trigger' THEN EXISTS(SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND NOT t.tgisinternal AND t.tgname=e.name)
+ END AS object_present
+FROM expected e ORDER BY migration,kind,name;
+SELECT table_name,column_name,data_type,is_nullable,column_default
+FROM information_schema.columns WHERE table_schema='public'
+AND table_name IN ('profiles','professional_profiles','companies','training_providers','course_events','jobs','job_applications','messages','message_conversations','message_conversation_participants')
+ORDER BY table_name,ordinal_position;
+SELECT p.proname,pg_get_function_identity_arguments(p.oid) AS arguments,
+ p.prosecdef AS security_definer,p.proacl,p.proconfig,pg_get_functiondef(p.oid) AS definition
+FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+WHERE n.nspname='public' AND p.prokind='f' ORDER BY p.proname,p.oid;
+SELECT n.nspname,c.relname,c.relrowsecurity,c.relforcerowsecurity
+FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+WHERE n.nspname IN ('public','storage') AND c.relkind='r' ORDER BY 1,2;
+SELECT schemaname,tablename,policyname,roles,cmd,qual,with_check
+FROM pg_policies WHERE schemaname IN ('public','storage') ORDER BY 1,2,3;
+SELECT schemaname,tablename,indexname,indexdef FROM pg_indexes
+WHERE schemaname='public' ORDER BY tablename,indexname;
+SELECT conrelid::regclass::text AS relation,conname,convalidated,pg_get_constraintdef(oid) AS definition
+FROM pg_constraint WHERE connamespace='public'::regnamespace ORDER BY 1,2;
+SELECT n.nspname,c.relname,t.tgname,pg_get_triggerdef(t.oid) AS definition,t.tgenabled
+FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace
+WHERE NOT t.tgisinternal AND n.nspname IN ('public','storage') ORDER BY 1,2,3;
+SELECT table_schema,table_name,grantee,privilege_type FROM information_schema.role_table_grants
+WHERE table_schema IN ('public','storage') AND grantee IN ('anon','authenticated','service_role') ORDER BY 1,2,3,4;
+SELECT extname,extversion FROM pg_extension ORDER BY extname;
+SELECT pubname,schemaname,tablename FROM pg_publication_tables ORDER BY 1,2,3;
+COMMIT;
+-- Si cli_history_exists=true, ejecutar APARTE:
+-- SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version;
+-- Supabase Storage, ejecutar APARTE si existe storage.buckets:
+-- SELECT id,public,file_size_limit,allowed_mime_types FROM storage.buckets WHERE id='event-covers';

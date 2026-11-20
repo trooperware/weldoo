@@ -3,13 +3,14 @@ import { redirect } from "next/navigation";
 
 import { AuthCard } from "@/components/auth/auth-card";
 import { SignUpForm } from "@/components/auth/sign-up-form";
-import { getPostAuthRedirectPath } from "@/lib/auth/redirects";
+import { getPostAuthRedirectPath, getSafeRedirectPath } from "@/lib/auth/redirects";
 import { getCurrentProfile, getCurrentUser } from "@/lib/auth/session";
 
 type SignUpPageProps = {
   searchParams: Promise<{
     error?: string;
     message?: string;
+    redirectTo?: string;
   }>;
 };
 
@@ -24,7 +25,7 @@ function getOAuthErrorMessage(error?: string, message?: string) {
 }
 
 export default async function SignUpPage({ searchParams }: SignUpPageProps) {
-  const [{ error, message }, user, profile] = await Promise.all([
+  const [{ error, message, redirectTo }, user, profile] = await Promise.all([
     searchParams,
     getCurrentUser(),
     getCurrentProfile(),
@@ -34,18 +35,21 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
     redirect(
       getPostAuthRedirectPath({
         onboardingCompleted: Boolean(profile?.onboarding_completed),
-        redirectTo: "/",
+        redirectTo,
       }),
     );
   }
 
+  const safeRedirectTo = redirectTo ? getSafeRedirectPath(redirectTo) : undefined;
+
   return (
     <AuthCard
       activeTab="sign-up"
+      redirectTo={safeRedirectTo}
       description={
         <>
           Already have an account?{" "}
-          <Link className="font-medium text-weldoo-indigo" href="/auth/sign-in">
+          <Link className="font-medium text-weldoo-indigo" href={safeRedirectTo ? { pathname: "/auth/sign-in", query: { redirectTo: safeRedirectTo } } : "/auth/sign-in"}>
             Sign in
           </Link>
         </>
@@ -58,7 +62,7 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
       }
       title="Join Weldoo"
     >
-      <SignUpForm oauthError={getOAuthErrorMessage(error, message)} />
+      <SignUpForm oauthError={getOAuthErrorMessage(error, message)} redirectTo={safeRedirectTo} />
     </AuthCard>
   );
 }

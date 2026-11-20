@@ -1,5 +1,6 @@
 "use client";
 
+import { NavigationPending } from "./navigation-pending";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -7,18 +8,30 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 type MessagesNavLinkProps = {
   initialUnreadCount: number;
+  initialCountKnown?: boolean;
   profileId?: string | null;
 };
 
 export function MessagesNavLink({
   initialUnreadCount,
+  initialCountKnown = true,
   profileId,
 }: MessagesNavLinkProps) {
+  const [countKnown, setCountKnown] = useState(initialCountKnown);
+  const [serverCountKnown, setServerCountKnown] = useState(initialCountKnown);
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
+  const [serverUnreadCount, setServerUnreadCount] = useState(initialUnreadCount);
+  if (serverUnreadCount !== initialUnreadCount || serverCountKnown !== initialCountKnown) {
+    setServerCountKnown(initialCountKnown);
+    setCountKnown(initialCountKnown);
+    setServerUnreadCount(initialUnreadCount);
+    setUnreadCount(initialUnreadCount);
+  }
   const unreadMessageBadge =
     unreadCount > 99 ? "99+" : String(unreadCount);
   const messagesLabel =
-    unreadCount > 0 ? `Messages, ${unreadCount} unread` : "Messages";
+    !countKnown ? "Messages, unread count unavailable"
+      : unreadCount > 0 ? `Messages, ${unreadCount} unread` : "Messages";
 
   const refreshUnreadCount = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -34,11 +47,12 @@ export function MessagesNavLink({
         status?: string;
       };
 
-      if (payload.status !== "success" || typeof payload.count !== "number") {
+      if (payload.status !== "success" || typeof payload.count !== "number" || !Number.isInteger(payload.count) || payload.count < 0) {
         return;
       }
 
       setUnreadCount(payload.count);
+      setCountKnown(true);
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
     }
@@ -68,7 +82,7 @@ export function MessagesNavLink({
 
     const supabase = createSupabaseBrowserClient();
     const messagesChannel = supabase
-      .channel(`messages-unread:${profileId}`)
+      .channel(`messages-unread:${profileId}:${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         {
@@ -112,20 +126,20 @@ export function MessagesNavLink({
   }, [profileId, refreshUnreadCount]);
 
   return (
-    <Link
+    <Link prefetch={false}
       aria-label={messagesLabel}
-      className="relative flex h-[38px] w-[38px] items-center justify-center rounded-full text-weldoo-muted transition hover:bg-weldoo-bg-strong hover:text-weldoo-indigo"
+      className="weldoo-header-action"
       href="/messages"
       title={messagesLabel}
     >
       <svg aria-hidden="true" className="h-[19px] w-[19px]" fill="none" viewBox="0 0 24 24">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
       </svg>
-      {unreadCount > 0 ? (
-        <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-weldoo-indigo px-[3px] text-[9px] font-bold leading-none text-white">
+      {countKnown && unreadCount > 0 ? (
+        <span className="weldoo-header-badge absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-weldoo-indigo px-torch-2 text-size-badge font-bold leading-none text-white">
           {unreadMessageBadge}
         </span>
       ) : null}
-    </Link>
+    <NavigationPending href="/messages"/></Link>
   );
 }

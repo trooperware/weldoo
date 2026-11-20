@@ -1,0 +1,36 @@
+import { CalendarSyncButton } from "@/components/events/calendar-sync-button";
+import Link from "next/link";
+import { eventDetailHref, eventDiscoveryHref, shiftMonth, type EventSelection } from "@/lib/events/filters";
+import type { EventDiscoveryResult } from "@/lib/events/queries";
+
+export function EventsCalendar({selection,result}:{selection:EventSelection;result:EventDiscoveryResult}) {
+  const start = new Date(`${selection.month}-01T00:00:00Z`);
+  const year=start.getUTCFullYear(),month=start.getUTCMonth();
+  const count=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+  const offset=(start.getUTCDay()+6)%7;
+  const label=new Intl.DateTimeFormat('en',{month:'long',year:'numeric',timeZone:'UTC'}).format(start);
+  const days=new Map(result.days.map(day=>[day.day,day]));
+  const today=new Date().toISOString().slice(0,10);
+  return <section aria-label="Events calendar" className="min-w-0 space-y-torch-16">
+    <div className="flex flex-wrap items-center justify-center gap-x-torch-16 gap-y-torch-8">
+      <nav aria-label="Calendar month" className="flex flex-1 items-center justify-center gap-torch-12">
+        {selection.month>'1900-01'?<Link aria-label="Previous month" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-torch-sm border border-weldoo-border bg-white text-weldoo-slate" href={eventDiscoveryHref({...selection,month:shiftMonth(selection.month,-1),page:1})} prefetch={false}>‹</Link>:null}
+        <h2 className="whitespace-nowrap text-base font-bold text-weldoo-ink">{label}</h2>
+        {selection.month<'2100-12'?<Link aria-label="Next month" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-torch-sm border border-weldoo-border bg-white text-weldoo-slate" href={eventDiscoveryHref({...selection,month:shiftMonth(selection.month,1),page:1})} prefetch={false}>›</Link>:null}
+      </nav>
+      <CalendarSyncButton/>
+    </div>
+    <div>
+
+      <div className="mb-torch-4 grid grid-cols-7 gap-torch-4" aria-hidden="true">{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(day=><span className="py-torch-8 text-center text-xs font-semibold text-weldoo-muted" key={day}>{day}</span>)}</div>
+      <ol aria-label={label} className="grid grid-cols-7 gap-torch-4">
+        {Array.from({length:offset},(_,i)=><li aria-hidden="true" className="min-h-[100px] rounded-lg border border-weldoo-border-light bg-weldoo-bg-strong/40" key={`blank-${i}`}/>)}
+        {Array.from({length:count},(_,i)=>{const day=`${selection.month}-${String(i+1).padStart(2,'0')}`,data=days.get(day);return <li aria-label={day} className={"min-w-0 min-h-[100px] rounded-lg border p-torch-4 "+(day===today?"border-weldoo-indigo bg-[var(--torch-bg)]":"border-weldoo-border-light bg-white")} key={day}>
+          <p className={"p-torch-4 text-xs font-bold "+(day===today?"text-weldoo-indigo":"text-weldoo-ink")}>{i+1}</p>
+          {data?.events.map(event=><Link className="mb-torch-4 flex min-h-6 min-w-0 items-center rounded bg-weldoo-indigo px-torch-6 text-size-badge font-semibold leading-torch-1-4 text-white" href={eventDetailHref(event.id,eventDiscoveryHref(selection))} key={event.id} prefetch={false}><span className="truncate">{event.title}</span></Link>)}
+          {data&&data.count>data.events.length?<p className="p-torch-2 text-size-badge text-weldoo-muted">+{data.count-data.events.length} more</p>:null}
+        </li>})}
+      </ol>
+    </div>
+  </section>;
+}

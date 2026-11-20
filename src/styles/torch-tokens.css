@@ -1,0 +1,159 @@
+/* Imported from the client Torch export; namespaced to isolate Tailwind defaults. */
+/* Torch — Weldoo design system tokens. Generated from tokens.json. */
+:root {
+  /* colour */
+  --torch-indigo: #3d3db4;
+  --torch-indigo-d: #2d2d9a;
+  --torch-indigo-bright: #5558e8;
+  --torch-peri: #7b7fe8;
+  --torch-sky: #42b8d4;
+  --torch-sky-d: #2a9ab8;
+  --torch-mint: #5ce8b4;
+  --torch-ink: #0c0c18;
+  --torch-slate: #44446a;
+  --torch-muted: #66668a;
+  --torch-m-muted: var(--torch-muted);
+  --torch-placeholder: #b0b0cc;
+  --torch-border: #e0e0ed;
+  --torch-border-strong: #d6d6e8;
+  --torch-border-focus: #c7c7e8;
+  --torch-borderl: #ebebf5;
+  --torch-bg: #f5f5fb;
+  --torch-bg2: #eeeef8;
+  --torch-white: #ffffff;
+  --torch-indigo-tint: #e4e4f7;
+  --torch-indigo-wash: rgba(61,61,180,.08);
+  --torch-grip: var(--torch-border-strong);
+  --torch-scrim: rgba(12,12,24,.4);
+  --torch-danger: #d1342f;
+  --torch-danger-bg: #fff3f3;
+  --torch-success: #16a34a;
+  --torch-success-ink: #276749;
+  --torch-success-bg: #f0faf5;
+  --torch-offer: #e05c7e;
+  --torch-star: #f5a623;
+  --torch-night: #1e1e4a;
+  /* type */
+  --torch-font-sans: 'Albert Sans', system-ui, sans-serif;
+  --torch-fs-display: 48px; --torch-lh-display: 1.2; --torch-fw-display: 800; --torch-ls-display: -0.02em;
+  --torch-fs-number: 40px; --torch-lh-number: 1.2; --torch-fw-number: 800; --torch-ls-number: -0.02em;
+  --torch-fs-auth-title-m: 32px; --torch-lh-auth-title-m: 1.2; --torch-fw-auth-title-m: 800; --torch-ls-auth-title-m: -0.02em;
+  --torch-fs-title: 26px; --torch-lh-title: 1.2; --torch-fw-title: 800; --torch-ls-title: -0.02em;
+  --torch-fs-auth-title: 22px; --torch-lh-auth-title: 1.2; --torch-fw-auth-title: 800; --torch-ls-auth-title: -0.02em;
+  --torch-fs-section-title: 18px; --torch-lh-section-title: 1.2; --torch-fw-section-title: 800; --torch-ls-section-title: -0.02em;
+  --torch-fs-lead: 16.5px; --torch-lh-lead: 1.4; --torch-fw-lead: 600;
+  --torch-fs-name: 15px; --torch-lh-name: 1.2; --torch-fw-name: 700; --torch-ls-name: -0.01em;
+  --torch-fs-body: 15px; --torch-lh-body: 1.2; --torch-fw-body: 400;
+  --torch-fs-group-label: 15px; --torch-lh-group-label: 1.4; --torch-fw-group-label: 700;
+  --torch-fs-body-long: 14px; --torch-lh-body-long: 1.75; --torch-fw-body-long: 400;
+  --torch-fs-card-title: 14px; --torch-lh-card-title: 1.4; --torch-fw-card-title: 700;
+  --torch-fs-ui: 13.5px; --torch-lh-ui: 1.4; --torch-fw-ui: 600;
+  --torch-fs-meta: 12.5px; --torch-lh-meta: 1.4; --torch-fw-meta: 400;
+  --torch-fs-caption: 11.5px; --torch-lh-caption: 1.4; --torch-fw-caption: 400;
+  --torch-fs-badge: 10.5px; --torch-lh-badge: 1; --torch-fw-badge: 700; --torch-ls-badge: 0.05em;
+  --torch-fs-cta-m: 16.5px; --torch-lh-cta-m: 1; --torch-fw-cta-m: 700;
+  --torch-fs-cta: 15px; --torch-lh-cta: 1; --torch-fw-cta: 700; --torch-ls-cta: -0.01em;
+  --torch-fs-button: 13.5px; --torch-lh-button: 1; --torch-fw-button: 700; --torch-ls-button: -0.01em;
+  /* spacing */
+  --torch-space-2: 2px;
+  --torch-space-4: 4px;
+  --torch-space-6: 6px;
+  --torch-space-8: 8px;
+  --torch-space-10: 10px;
+  --torch-space-12: 12px;
+  --torch-space-14: 14px;
+  --torch-space-16: 16px;
+  --torch-space-20: 20px;
+  --torch-space-24: 24px;
+  --torch-space-32: 32px;
+  --torch-space-40: 40px;
+  --torch-space-48: 48px;
+  /* radius */
+  --torch-radius-xs: 4px;
+  --torch-radius-sm: 8px;
+  --torch-radius-input: 10px;
+  --torch-radius-md: 12px;
+  --torch-radius-cta: 14px;
+  --torch-radius-lg: 16px;
+  --torch-radius-chip: 17px;
+  --torch-radius-fab: 18px;
+  --torch-radius-sheet: 22px;
+  --torch-radius-pill: 100px;
+  --torch-radius-round: 50%;
+  /* shadow */
+  --torch-sh-sm: 0 1px 3px rgba(61,61,180,.06), 0 1px 2px rgba(12,12,24,.04);
+  --torch-sh-md: 0 4px 16px rgba(61,61,180,.09), 0 2px 6px rgba(12,12,24,.05);
+  --torch-sh-lg: 0 8px 32px rgba(61,61,180,.12), 0 3px 10px rgba(12,12,24,.06);
+  --torch-sh-xl: 0 16px 48px rgba(61,61,180,.15), 0 6px 18px rgba(12,12,24,.07);
+  --torch-sh-cta: 0 2px 8px rgba(61,61,180,.25);
+  --torch-sh-cta-hover: 0 4px 14px rgba(61,61,180,.32);
+  --torch-sh-fab: 0 8px 24px rgba(61,61,180,.35);
+  --torch-sh-sheet: 0 -8px 32px rgba(12,12,24,.18);
+  --torch-ring: 0 0 0 3px rgba(61,61,180,.1);
+  /* size */
+  --torch-h-chip: 32px;
+  --torch-h-chip-m: 34px;
+  --torch-h-control: 36px;
+  --torch-h-button: 40px;
+  --torch-h-field-m: 42px;
+  --torch-h-touch: 44px;
+  --torch-h-cta: 48px;
+  --torch-h-cta-m: 54px;
+  --torch-h-fab: 56px;
+  --torch-h-tabbar: 58px;
+  --torch-h-topbar: 60px;
+  /* iconSize */
+  --torch-icon-sm: 14px;
+  --torch-icon-md: 16px;
+  --torch-icon-lg: 20px;
+  --torch-icon-xl: 24px;
+  /* strokeWidth */
+  --torch-stroke-regular: 1.8;
+  --torch-stroke-strong: 2;
+  --torch-stroke-bold: 2.5;
+  /* borderWidth */
+  --torch-bw-hair: 1px;
+  --torch-bw-control: 1.5px;
+  --torch-bw-active: 2px;
+  /* transition */
+  --torch-dur-fast: .15s;
+  --torch-dur-base: .18s;
+  --torch-dur-slow: .3s;
+  --torch-ease: cubic-bezier(.22,1,.36,1);
+  --torch-ease-pop: cubic-bezier(.34,1.56,.64,1);
+  /* zIndex */
+  --torch-z-raised: 20;
+  --torch-z-dropdown: 50;
+  --torch-z-sticky: 100;
+  --torch-z-topbar: 200;
+  --torch-z-overlay: 300;
+  --torch-z-cta: 380;
+  --torch-z-fab: 390;
+  --torch-z-tabbar: 400;
+  --torch-z-scrim: 440;
+  --torch-z-sheet: 450;
+  --torch-z-sheet-cta: 460;
+  --torch-z-drawer: 500;
+  --torch-z-modal: 600;
+  --torch-z-modal-top: 700;
+  --torch-z-action: 720;
+  --torch-z-toast: 9999;
+  --torch-z-top: 10000;
+  /* gradient */
+  --torch-g-indigo: linear-gradient(135deg,#3d3db4,#5558e8);
+  --torch-g-sky: linear-gradient(135deg,#42b8d4,#2a9ab8);
+  --torch-g-mint: linear-gradient(135deg,#5ce8b4,#3ac898);
+  --torch-g-ocean: linear-gradient(135deg,#42b8d4,#3d3db4);
+  --torch-g-rose: linear-gradient(135deg,#e05c7e,#7b7fe8);
+  --torch-g-sunset: linear-gradient(135deg,#f5a623,#e05c7e);
+  --torch-g-ember: linear-gradient(135deg,#8e2828,#d1342f);
+  --torch-g-night: linear-gradient(135deg,#1e1e4a,#3d3db4);
+  --torch-g-deep: linear-gradient(135deg,#0a2a3a,#0e4a5a);
+  --torch-g-forest: linear-gradient(135deg,#0a2a1a,#0e3a2a);
+  /* legacy aliases used by weldoo-v23.html */
+  --torch-grad: var(--torch-g-indigo);
+  --torch-gradfull: linear-gradient(90deg,#3d3db4,#7b7fe8,#42b8d4,#5ce8b4);
+  --torch-t: var(--torch-dur-base) var(--torch-ease);
+}
+/* breakpoints (custom properties cannot be used in media queries): bp-mobile 760px, bp-tablet 960px, bp-desktop 961px */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

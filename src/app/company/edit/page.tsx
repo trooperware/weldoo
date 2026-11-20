@@ -1,9 +1,11 @@
+import { organisationSectionsEnabled } from "@/lib/profile/organisation-sections";
 import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/app/app-shell";
 import { CompanyProfileForm } from "@/components/profile/company-profile-form";
 import { requireCompletedOnboarding } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { organisationDetailsColumns, organisationDetailsEnabled } from "@/lib/profile/organisation";
 import type { Tables } from "@/types/database";
 
 type CompanyRow = Tables<"companies">;
@@ -16,35 +18,41 @@ export default async function EditCompanyProfilePage() {
   }
 
   const supabase = await createSupabaseServerClient();
-  const { data: companyProfile } = await supabase
+  const { data: companyProfile, error: entityReadError } = await supabase
     .from("companies")
     .select(
-      "id, name, sector, company_size, location, description, website_url, contact_email, logo_url, cover_url",
+      organisationDetailsColumns("id, name, sector, company_size, location, description, website_url, contact_email, logo_url, cover_url"),
     )
     .eq("owner_profile_id", user.id)
     .maybeSingle();
 
+  if (entityReadError) throw new Error("Could not load your organisation profile. Please retry.");
+
   const company = companyProfile as CompanyRow | null;
+  if (organisationSectionsEnabled() && company?.id) redirect(`/companies/${company.id}?edit=legacy`);
 
   return (
     <AppShell auth={{ email: user.email, profileType: profile.profile_type }}>
-      <main className="px-4 py-8 sm:px-6 lg:px-8">
+      <main className="px-torch-16 py-torch-32 torch-wide:px-torch-24 torch-desktop:px-torch-32">
         <section className="mx-auto max-w-5xl">
-          <div className="mb-6">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--weldoo-indigo)]">
+          <div className="mb-torch-24">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-torch-indigo">
               Company profile
             </p>
-            <h1 className="mt-3 text-3xl font-bold tracking-normal text-[var(--weldoo-ink)]">
+            <h1 className="mt-torch-12 text-3xl font-bold tracking-normal text-torch-ink">
               Edit company profile
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--weldoo-muted)]">
+            <p className="mt-torch-12 max-w-2xl text-sm leading-torch-1-4 text-torch-muted">
               Keep your company profile structured so welders can understand your sector, location, and future opportunities.
             </p>
           </div>
 
-          <div className="rounded-[var(--weldoo-radius-md)] border border-[var(--weldoo-border)] bg-white p-5 shadow-weldoo-sm sm:p-6">
+          <div className="rounded-torch-md border border-[var(--torch-border)] bg-white p-torch-20 shadow-weldoo-sm torch-wide:p-torch-24">
             <CompanyProfileForm
+              organisationDetailsEnabled={organisationDetailsEnabled()}
               defaultValues={{
+                businessTypes: company?.business_types ?? [],
+                currentStatus: company?.current_status ?? "none",
                 companySize: company?.company_size,
                 contactEmail: company?.contact_email,
                 coverUrl: company?.cover_url,

@@ -16,25 +16,25 @@ import {
 import { StyleGuideExamples } from "./style-guide-examples";
 
 const colorTokens = [
-  ["Indigo", "var(--weldoo-indigo)", "#3d3db4"],
-  ["Indigo dark", "var(--weldoo-indigo-dark)", "#2d2d9a"],
-  ["Periwinkle", "var(--weldoo-peri)", "#7b7fe8"],
-  ["Sky", "var(--weldoo-sky)", "#42b8d4"],
-  ["Mint", "var(--weldoo-mint)", "#5ce8b4"],
-  ["Ink", "var(--weldoo-ink)", "#0c0c18"],
-  ["Slate", "var(--weldoo-slate)", "#44446a"],
-  ["Muted", "var(--weldoo-muted)", "#7a7a9a"],
-  ["Border", "var(--weldoo-border)", "#e0e0ed"],
-  ["Background", "var(--weldoo-bg)", "#f5f5fb"],
+  ["Indigo", "var(--torch-indigo)", "var(--torch-indigo)"],
+  ["Indigo dark", "var(--torch-indigo-d)", "var(--torch-indigo-d)"],
+  ["Periwinkle", "var(--torch-peri)", "var(--torch-peri)"],
+  ["Sky", "var(--torch-sky)", "var(--torch-sky)"],
+  ["Mint", "var(--torch-mint)", "var(--torch-mint)"],
+  ["Ink", "var(--torch-ink)", "var(--torch-ink)"],
+  ["Slate", "var(--torch-slate)", "var(--torch-slate)"],
+  ["Muted", "var(--torch-muted)", "var(--torch-muted)"],
+  ["Border", "var(--torch-border)", "var(--torch-border)"],
+  ["Background", "var(--torch-bg)", "var(--torch-bg)"],
 ];
 
 const navItems = ["Feed", "Network", "Jobs", "Academy"];
 
 export default function StyleGuidePage() {
   return (
-    <main className="min-h-screen bg-weldoo-bg px-6 py-10 text-weldoo-ink">
-      <div className="mx-auto flex max-w-6xl flex-col gap-10">
-        <header className="space-y-3">
+    <main className="min-h-screen bg-weldoo-bg px-torch-24 py-torch-40 text-weldoo-ink">
+      <div className="mx-auto flex max-w-6xl flex-col gap-torch-40">
+        <header className="space-y-torch-12">
           <Link className="text-sm font-semibold text-weldoo-indigo" href="/">
             Back to project home
           </Link>
@@ -42,10 +42,10 @@ export default function StyleGuidePage() {
             <p className="text-sm font-semibold uppercase tracking-[0.14em] text-weldoo-indigo">
               Sprint 0.1.3
             </p>
-            <h1 className="mt-2 text-4xl font-bold tracking-tight">
+            <h1 className="mt-torch-8 text-4xl font-bold tracking-tight">
               Weldoo UI foundation
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-weldoo-muted">
+            <p className="mt-torch-12 max-w-2xl text-sm leading-torch-1-4 text-weldoo-muted">
               Design tokens and base UI components for building the Weldoo MVP
               sprint by sprint.
             </p>
@@ -57,7 +57,7 @@ export default function StyleGuidePage() {
             <CardTitle>Color tokens</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid gap-torch-16 torch-wide:grid-cols-2 torch-desktop:grid-cols-5">
               {colorTokens.map(([name, variable, hex]) => (
                 <div
                   className="overflow-hidden rounded-weldoo-md border border-weldoo-border-light bg-white shadow-weldoo-sm"
@@ -67,7 +67,7 @@ export default function StyleGuidePage() {
                     className="h-20"
                     style={{ backgroundColor: variable }}
                   />
-                  <div className="space-y-1 p-3">
+                  <div className="space-y-torch-4 p-torch-12">
                     <p className="text-sm font-semibold">{name}</p>
                     <p className="font-mono text-xs text-weldoo-muted">
                       {hex}
@@ -79,20 +79,20 @@ export default function StyleGuidePage() {
           </CardContent>
         </Card>
 
-        <section className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <section className="grid gap-torch-24 torch-desktop:grid-cols-[1fr_360px]">
           <Card className="shadow-weldoo-md">
             <CardHeader>
               <CardTitle>Actions and forms</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-torch-12">
                 <Button>Primary action</Button>
                 <Button variant="secondary">Secondary action</Button>
                 <Button variant="ghost">Neutral action</Button>
                 <Button variant="danger">Danger action</Button>
               </div>
 
-              <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              <div className="mt-torch-32 grid gap-torch-16 torch-wide:grid-cols-2">
                 <Input
                   label="Professional title"
                   placeholder="TIG Welder · Stainless Steel"
@@ -105,7 +105,7 @@ export default function StyleGuidePage() {
                   <option>Open to opportunities</option>
                   <option>Not available</option>
                 </Select>
-                <div className="sm:col-span-2">
+                <div className="torch-wide:col-span-2">
                   <Textarea
                     label="Bio"
                     placeholder="Describe welding experience, processes, materials, and availability."
@@ -116,14 +116,14 @@ export default function StyleGuidePage() {
           </Card>
 
           <Card className="overflow-hidden shadow-weldoo-md">
-            <div className="h-20 bg-[linear-gradient(135deg,#2a2a8a_0%,#3d3db4_35%,#42b8d4_70%,#5ce8b4_100%)]" />
+            <div className="h-20 bg-torch-gradient-ocean" />
             <CardContent className="pt-0">
-              <Avatar className="-mt-6 rounded-weldoo-md" initials="DW" />
-              <h2 className="mt-3 text-base font-bold">Demo Welder</h2>
-              <p className="mt-1 text-sm leading-5 text-weldoo-slate">
+              <Avatar className="-mt-torch-24 rounded-weldoo-md" initials="DW" />
+              <h2 className="mt-torch-12 text-base font-bold">Demo Welder</h2>
+              <p className="mt-torch-4 text-sm leading-torch-1-4 text-weldoo-slate">
                 Senior TIG Welder · Pressure vessels
               </p>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-torch-16 flex flex-wrap gap-torch-8">
                 {["TIG", "316L", "6G", "EN ISO 9606-1"].map((tag) => (
                   <Badge key={tag} variant="neutral">
                     {tag}
@@ -139,13 +139,13 @@ export default function StyleGuidePage() {
             <CardTitle>Navigation states</CardTitle>
           </CardHeader>
           <CardContent>
-            <nav className="flex flex-wrap gap-2">
+            <nav className="flex flex-wrap gap-torch-8">
               {navItems.map((item, index) => (
                 <button
                   className={
                     index === 0
-                      ? "rounded-full bg-weldoo-indigo/10 px-4 py-2 text-sm font-semibold text-weldoo-indigo"
-                      : "rounded-full px-4 py-2 text-sm font-medium text-weldoo-muted transition hover:bg-weldoo-bg-strong hover:text-weldoo-ink"
+                      ? "rounded-full bg-weldoo-indigo/10 px-torch-16 py-torch-8 text-sm font-semibold text-weldoo-indigo"
+                      : "rounded-full px-torch-16 py-torch-8 text-sm font-medium text-weldoo-muted transition hover:bg-weldoo-bg-strong hover:text-weldoo-ink"
                   }
                   key={item}
                 >

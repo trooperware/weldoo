@@ -1,0 +1,36 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+const fs=require('node:fs'),ts=require('typescript'),Module=require('node:module'),assert=require('node:assert/strict'),root=process.cwd(),resolve=Module._resolveFilename,load=Module._load;
+Module._resolveFilename=function(n,...a){return resolve.call(this,n.startsWith('@/')?root+'/src/'+n.slice(2):n,...a)};
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{esModuleInterop:true,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+let user='company',writes=[],fail=false,uploadBytes=Buffer.from('%PDF-1.7\nTest document');
+const db={storage:{from(bucket){return{createSignedUploadUrl:async path=>({data:{token:'local-token',path},error:null}),download:async()=>({data:new Blob([uploadBytes]),error:null}),upload:async(path,bytes,options)=>{writes.push({bucket,path,bytes,options});return{error:null}},remove:async()=>({error:null})}}},from(table){const query={select(){return query},eq(){return query},maybeSingle:async()=>({data:table==='marketplace_assets'?null:{id:'id'},error:null}),insert:async row=>{writes.push({table,row});return{error:null}},upsert:async row=>{writes.push({table,row});return{error:fail?new Error('offline'):null}},delete(){return query}};return query},rpc:async(name,args)=>{writes.push({name,args});return {data:'thread',error:fail?new Error('offline'):null}}};
+Module._load=function(n,...a){if(n==='@/lib/marketplace/server')return{marketplaceActor:async company=>{const {MessageAccessError}=require('../src/lib/messages/access.ts');if(!user)throw new MessageAccessError('Sign in',401);if(company&&user!=='company')throw new MessageAccessError('Company required',403);return{db,actor:'11000000-0000-4000-8000-000000000002'}}};return load.call(this,n,...a)};
+(async()=>{
+ const products=require('../src/app/api/marketplace/products/route.ts'),inquiries=require('../src/app/api/marketplace/inquiries/route.ts');
+ const p={id:'99000000-0000-4000-8000-000000000001',name:'Welder',category:'welding-eq',subcategory:'MIG/MAG welding machines',brand:'Brand',description:'Description',isNew:true,isSpecialOffer:false,status:'draft',specs:[],images:[],documents:[]};
+ const req=(body,origin='http://localhost')=>new Request('http://localhost/api/marketplace/products',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ assert.equal((await products.POST(req(p,'http://foreign'))).status,403);assert.equal(writes.length,0);
+ user=null;assert.equal((await products.POST(req(p))).status,401);
+ user='professional';assert.equal((await products.POST(req(p))).status,403);
+ user='company';assert.equal((await products.POST(req({...p,owner_id:'foreign'}))).status,400);
+ assert.equal((await products.POST(req({...p,subcategory:'wrong'}))).status,400);
+ assert.equal((await products.POST(req(p))).status,200);assert.equal(writes.at(-1).row.owner_id,'11000000-0000-4000-8000-000000000002');
+ assert.equal((await products.POST(req({...p,status:'published'}))).status,200);assert.deepEqual(writes.at(-1).row.images,[]);assert.equal(writes.at(-1).row.status,'published');
+ fail=true;assert.equal((await products.POST(req(p))).status,503);fail=false;
+ user='professional';const inquiry={product:p.id,message:'Details please',request:crypto.randomUUID()};assert.equal((await inquiries.POST(req(inquiry))).status,200);assert.equal(writes.at(-1).args.product,p.id);
+ assert.equal((await inquiries.POST(req({...inquiry,message:' '}))).status,400);
+ user='company';const assets=require('../src/app/api/marketplace/assets/route.ts');
+ assert.equal((await assets.POST(req({action:'prepare',type:'application/pdf',size:10485760}))).status,200);
+ assert.equal((await assets.POST(req({action:'prepare',type:'application/pdf',size:10485761}))).status,400);
+ assert.equal((await assets.POST(req({action:'prepare',type:'text/html',size:10}))).status,400);
+ assert.equal((await assets.POST(req({action:'complete',id:p.id,name:'test.pdf'}))).status,200);
+ assert.equal(writes.findLast(w=>w.table==='marketplace_assets').row.kind,'document');
+ uploadBytes=await require('sharp')({create:{width:2,height:2,channels:3,background:'red'}}).png().toBuffer();
+ assert.equal((await assets.POST(req({action:'complete',id:p.id,name:'test.png'}))).status,200);
+ assert.equal(writes.findLast(w=>w.table==='marketplace_assets').row.kind,'image');
+ assert.equal(writes.findLast(w=>w.bucket==='marketplace').options.contentType,'image/webp');
+ uploadBytes=Buffer.from('<html>not an image</html>');
+ assert.equal((await assets.POST(req({action:'complete',id:p.id,name:'fake.png'}))).status,400);
+ console.log('PASS private upload prepare/complete, 10 MB boundary, rejected MIME, PDF detection, image sanitation/WebP, forged-image rejection.');
+ console.log('PASS API origin/auth/role guards, taxonomy and strict input, server-owned identity, draft/publish mapping, clearing collections, failure reporting, inquiry payload.');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -2,12 +2,8 @@ import { NextResponse } from "next/server";
 
 import { publishNotificationEvent } from "@/lib/notifications/events";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createConnectionSchema } from "@/lib/validators/connection";
 import type { TablesInsert, Tables } from "@/types/database";
-
-type CreateConnectionPayload = {
-  message?: string;
-  recipientProfileId?: string;
-};
 
 export async function POST(request: Request) {
   const supabase = await createSupabaseServerClient();
@@ -19,16 +15,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Sign in to connect.", status: "error" }, { status: 401 });
   }
 
-  const payload = (await request.json()) as CreateConnectionPayload;
-  const recipientProfileId = payload.recipientProfileId?.trim();
-  const message = payload.message?.trim() || null;
-
-  if (!recipientProfileId) {
+  const payload = createConnectionSchema.safeParse(await request.json().catch(() => null));
+  if (!payload.success) {
     return NextResponse.json(
-      { message: "Missing recipient profile.", status: "error" },
+      { message: "Choose a valid member and a note of up to 300 characters.", status: "error" },
       { status: 400 },
     );
   }
+  const { recipientProfileId } = payload.data;
+  const message = payload.data.message || null;
 
   if (recipientProfileId === user.id) {
     return NextResponse.json(
@@ -37,18 +32,12 @@ export async function POST(request: Request) {
     );
   }
 
-  if (message && message.length > 1000) {
-    return NextResponse.json(
-      { message: "Connection note is too long.", status: "error" },
-      { status: 400 },
-    );
-  }
-
-  const { data: currentProfile } = await supabase
+  const { data: currentProfile, error: profileError } = await supabase
     .from("profiles")
     .select("id, status, onboarding_completed")
     .eq("id", user.id)
     .maybeSingle();
+  if (profileError) return NextResponse.json({ message: "Could not verify your profile. Try again.", status: "error" }, { status: 503 });
   const profile = currentProfile as Pick<
     Tables<"profiles">,
     "id" | "onboarding_completed" | "status"
@@ -60,6 +49,11 @@ export async function POST(request: Request) {
       { status: 403 },
     );
   }
+
+  const { data: recipient, error: recipientError } = await supabase.from("profiles")
+    .select("id").eq("id", recipientProfileId).eq("status", "active").eq("onboarding_completed", true).maybeSingle();
+  if (recipientError) return NextResponse.json({ message: "Could not verify this member. Try again.", status: "error" }, { status: 503 });
+  if (!recipient) return NextResponse.json({ message: "This member is not available to connect.", status: "error" }, { status: 404 });
 
   const insertPayload: TablesInsert<"connections"> = {
     message,
@@ -80,7 +74,7 @@ export async function POST(request: Request) {
       {
         message: duplicate
           ? "There is already an active connection request with this profile."
-          : error.message,
+          : "Could not send the connection request. Please try again.",
         status: "error",
       },
       { status: duplicate ? 409 : 400 },
@@ -92,7 +86,7 @@ export async function POST(request: Request) {
     actorProfileId: user.id,
     body: message,
     recipientProfileId,
-    targetPath: "/network",
+    targetPath: "/network/invitations",
     type: "connection_request",
   });
 

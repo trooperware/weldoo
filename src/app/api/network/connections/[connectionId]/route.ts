@@ -2,13 +2,8 @@ import { NextResponse } from "next/server";
 
 import { publishNotificationEvent } from "@/lib/notifications/events";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { connectionIdSchema, updateConnectionSchema } from "@/lib/validators/connection";
 import type { Tables, TablesUpdate } from "@/types/database";
-
-type ConnectionAction = "accept" | "cancel" | "reject";
-
-type UpdateConnectionPayload = {
-  action?: ConnectionAction;
-};
 
 type ConnectionRouteProps = {
   params: Promise<{
@@ -27,14 +22,18 @@ export async function PATCH(request: Request, { params }: ConnectionRouteProps) 
     return NextResponse.json({ message: "Sign in to continue.", status: "error" }, { status: 401 });
   }
 
-  const payload = (await request.json()) as UpdateConnectionPayload;
-
-  if (!payload.action || !["accept", "cancel", "reject"].includes(payload.action)) {
+  const parsed = updateConnectionSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success || !connectionIdSchema.safeParse(connectionId).success) {
     return NextResponse.json(
       { message: "Invalid connection action.", status: "error" },
       { status: 400 },
     );
   }
+  const payload = parsed.data;
+  const { data: profile, error: profileError } = await supabase.from("profiles")
+    .select("id").eq("id", user.id).eq("status", "active").eq("onboarding_completed", true).maybeSingle();
+  if (profileError) return NextResponse.json({ message: "Could not verify your profile. Try again.", status: "error" }, { status: 503 });
+  if (!profile) return NextResponse.json({ message: "An active, complete profile is required.", status: "error" }, { status: 403 });
 
   const { data: connection, error: loadError } = await supabase
     .from("connections")
@@ -42,7 +41,8 @@ export async function PATCH(request: Request, { params }: ConnectionRouteProps) 
     .eq("id", connectionId)
     .maybeSingle();
 
-  if (loadError || !connection) {
+  if (loadError) return NextResponse.json({ message: "Could not load this request. Try again.", status: "error" }, { status: 503 });
+  if (!connection) {
     return NextResponse.json(
       { message: "Connection request not found.", status: "error" },
       { status: 404 },
@@ -78,8 +78,15 @@ export async function PATCH(request: Request, { params }: ConnectionRouteProps) 
   if (connectionRow.status !== "pending") {
     return NextResponse.json(
       { message: "Only pending requests can be changed here.", status: "error" },
-      { status: 400 },
+      { status: 409 },
     );
+  }
+
+  if (payload.action === "accept") {
+    const { data: requester, error: requesterError } = await supabase.from("profiles")
+      .select("id").eq("id", connectionRow.requester_profile_id).eq("status", "active").eq("onboarding_completed", true).maybeSingle();
+    if (requesterError) return NextResponse.json({ message: "Could not verify this member. Try again.", status: "error" }, { status: 503 });
+    if (!requester) return NextResponse.json({ message: "This member is no longer available. You can ignore this invitation.", status: "error" }, { status: 409 });
   }
 
   const nextStatus =
@@ -106,7 +113,7 @@ export async function PATCH(request: Request, { params }: ConnectionRouteProps) 
     .maybeSingle();
 
   if (error) {
-    return NextResponse.json({ message: error.message, status: "error" }, { status: 400 });
+    return NextResponse.json({ message: "Could not update this request. Please refresh and try again.", status: "error" }, { status: 409 });
   }
 
   if (!updatedConnection) {
@@ -134,4 +141,21 @@ export async function PATCH(request: Request, { params }: ConnectionRouteProps) 
           : "Connection request cancelled.",
     status: "success",
   });
+}
+
+export async function DELETE(_request: Request, { params }: ConnectionRouteProps) {
+  const { connectionId } = await params;
+  const supabase = await createSupabaseServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ message: "Sign in to continue.", status: "error" }, { status: 401 });
+  if (!connectionIdSchema.safeParse(connectionId).success) return NextResponse.json({ message: "Invalid connection.", status: "error" }, { status: 400 });
+  const { data: profile, error: profileError } = await supabase.from("profiles").select("id").eq("id", user.id).eq("status", "active").eq("onboarding_completed", true).maybeSingle();
+  if (profileError) return NextResponse.json({ message: "Could not verify your profile. Try again.", status: "error" }, { status: 503 });
+  if (!profile) return NextResponse.json({ message: "An active, complete profile is required.", status: "error" }, { status: 403 });
+  // CAS and participant conditions apply to the deletion itself, as well as RLS.
+  const { data, error } = await supabase.from("connections").delete().eq("id", connectionId).eq("status", "accepted")
+    .or(`requester_profile_id.eq.${user.id},recipient_profile_id.eq.${user.id}`).select("id").maybeSingle();
+  if (error) return NextResponse.json({ message: "Could not remove this connection. Please try again.", status: "error" }, { status: 503 });
+  if (!data) return NextResponse.json({ message: "This accepted connection is no longer available. Refresh to check its status.", status: "error" }, { status: 409 });
+  return NextResponse.json({ message: "Connection removed. Conversation history has been kept.", status: "success" });
 }

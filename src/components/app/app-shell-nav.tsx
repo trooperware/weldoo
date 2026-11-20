@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NavigationPending } from "./navigation-pending";
 import { usePathname } from "next/navigation";
 
 type MainNavItem = {
@@ -17,12 +18,14 @@ function isActivePath(pathname: string, href: string) {
     return pathname === "/";
   }
 
+  if(href === "/academy" && (pathname === "/training-provider/academy" || pathname.startsWith("/training-provider/academy/"))) return true;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function NavIcon({ className = "h-4 w-4", label }: { className?: string; label: string }) {
   const pathClass = "stroke-current";
 
+  if(label === "Marketplace") return <svg aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16M9 12a3 3 0 0 0 6 0M8 5V3h8v2"/></svg>;
   if (label === "Home") {
     return (
       <svg
@@ -51,13 +54,9 @@ function NavIcon({ className = "h-4 w-4", label }: { className?: string; label: 
         strokeWidth="1.8"
         viewBox="0 0 24 24"
       >
-        <circle className={pathClass} cx="12" cy="5" r="2" />
-        <circle className={pathClass} cx="5" cy="19" r="2" />
-        <circle className={pathClass} cx="19" cy="19" r="2" />
-        <path className={pathClass} d="M12 7v4" />
-        <line className={pathClass} x1="9" x2="15" y1="14" y2="14" />
-        <path className={pathClass} d="M9.5 13.5 6.5 17" />
-        <path className={pathClass} d="M14.5 13.5 17.5 17" />
+        <path className={pathClass} d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+        <circle className={pathClass} cx="9" cy="7" r="4" />
+        <path className={pathClass} d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
       </svg>
     );
   }
@@ -118,23 +117,23 @@ export function MainNavigation({ items }: MainNavigationProps) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Main navigation" className="hidden overflow-x-auto md:block">
-      <ul className="flex min-w-max items-center gap-0.5">
+    <nav aria-label="Main navigation" className="hidden min-w-0 overflow-x-auto torch-wide:block">
+      <ul className="flex min-w-max items-center justify-center gap-torch-2 p-torch-4">
         {items.map((item) => {
           const active = isActivePath(pathname, item.href);
 
           return (
             <li key={item.label}>
-              <Link
+              <Link prefetch={false}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex items-center gap-[7px] rounded-full px-[18px] py-2 text-[13.5px] tracking-[-0.01em] transition ${
+                className={`has-[[data-navigation-pending]]:bg-[var(--torch-indigo-wash)] has-[[data-navigation-pending]]:text-weldoo-indigo inline-flex items-center gap-torch-6 whitespace-nowrap rounded-full px-torch-10 py-torch-8 text-size-ui leading-torch-1-4 tracking-[-0.01em] transition-[color,background-color] duration-torch-base torch-desktop:px-torch-16 ${
                   active
-                    ? "bg-[rgba(61,61,180,0.09)] font-semibold text-weldoo-indigo"
+                    ? "bg-[var(--torch-indigo-wash)] font-semibold text-weldoo-indigo"
                     : "font-medium text-weldoo-ink hover:bg-weldoo-bg-strong"
                 }`}
                 href={item.href}
               >
-                <NavIcon label={item.label} />
+                <NavigationPending href={item.href}/><NavIcon label={item.label} />
                 {item.label}
               </Link>
             </li>
@@ -151,8 +150,8 @@ export function MobileBottomNavigation({ items }: MainNavigationProps) {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-[400] flex items-center justify-around border-t border-weldoo-border-light bg-white shadow-[0_-2px_12px_rgba(61,61,180,0.06)] md:hidden"
-      style={{ paddingBottom: "max(6px, env(safe-area-inset-bottom))", paddingTop: 6 }}
+      className="fixed inset-x-0 bottom-0 z-torch-tabbar flex h-[var(--layout-mobile-nav-height)] items-start justify-around border-t border-weldoo-border bg-white torch-wide:hidden"
+      style={{ padding: "4px 6px env(safe-area-inset-bottom, 0px)" }}
     >
       <ul className="grid w-full grid-cols-5">
         {items.map((item) => {
@@ -160,15 +159,16 @@ export function MobileBottomNavigation({ items }: MainNavigationProps) {
 
           return (
             <li key={item.label} className="min-w-0">
-              <Link
+              <Link prefetch={false}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-w-0 flex-1 flex-col items-center gap-[3px] px-1 py-1.5 text-[10px] font-medium leading-none transition ${
-                  active ? "text-weldoo-indigo" : "text-weldoo-muted hover:text-weldoo-indigo"
+                className={`has-[[data-navigation-pending]]:text-weldoo-indigo flex h-[50px] min-w-0 flex-1 flex-col items-center justify-center gap-torch-4 rounded-md text-size-badge font-semibold leading-none transition focus-visible:outline-offset-[-3px] ${
+                  active ? "text-weldoo-indigo [&_svg]:fill-[var(--torch-indigo-tint)]" : "text-torch-muted hover:text-weldoo-indigo"
                 }`}
                 href={item.href}
               >
-                <NavIcon className="h-[22px] w-[22px] shrink-0" label={item.label} />
+                <NavIcon className="h-6 w-6 shrink-0" label={item.label} />
                 <span className="truncate leading-none">{item.label}</span>
+                <NavigationPending href={item.href}/>
               </Link>
             </li>
           );

@@ -1,0 +1,7 @@
+# V23 E07 — Acciones Register now y Save event del detalle
+
+Save event verificado: PostgreSQL real con los tres roles, idempotencia/concurrencia, persistencia propia y privacidad, cambio de sesión, borradores, permisos y errores. Navegador aislado con el componente real: error 503 conserva Save event sin marcar; reintento devuelve Saved; recarga conserva Saved y retirada devuelve Save event. No se escriben guardados reales.
+
+Register now/Join event pendiente: confirmRegisterEvent del prototipo cambia directamente _attendingEvents y Registered; el sistema actual solo tiene course_event_interests y no registra una inscripción equivalente. No se renombra Express interest a Registered. El detalle muestra la acción exacta desactivada con explicación accesible, hasta implementar la inscripción real/Attending y sus permisos. Se retiran Express interest, el acceso adicional al sitio del organizador y la descarga individual ICS del panel porque no son las acciones de esa referencia; APIs y datos existentes se conservan. La exportación global sigue en el calendario.
+
+Compilación y TypeScript, lint/diff check correctos. Prueba de acciones vuelve a pasar y conserva verificación de datos/privacidad; se ajusta la expectativa de interfaz al botón Register now pendiente. Navegador real confirma Register now desactivado, Save event y Share event. Evidencia assets/v23-e07-event-actions.jpg. No se declara la tarea completamente entregada.

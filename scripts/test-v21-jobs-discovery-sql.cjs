@@ -1,0 +1,14 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Real disposable SQL/RLS discovery; no network. */
+const fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{const r=await require('./test-support/profile-tabs-db.cjs').createReviewDb();try{
+ for(const f of ['0009_jobs_structured_fields.sql','0029_jobs_discovery.sql'])await r.db.exec(fs.readFileSync('src/db/migrations/'+f,'utf8'));
+ await r.db.query("insert into public.jobs(id,company_id,created_by_profile_id,title,description,location,status,work_mode,contract_type,welding_processes,materials,published_at) select ('aa000000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,$1,$2,'Welding job '||i,'A real published job description for pagination and filtering.',case when i%2=0 then 'Girona' else 'Barcelona' end,'published',case when i%2=0 then 'remote'::public.work_mode else 'on_site'::public.work_mode end,'full_time',array['TIG'],array['Steel'],now() from generate_series(1,125)i",[r.ids.companyEntity,r.ids.company]);
+ const query=async(filters={},page=1,actor=null)=>(await r.as(actor,'select public.jobs_discovery_page($1::jsonb,$2) as result',[JSON.stringify(filters),page])).rows[0].result;
+ let first=await query({query:'Welding job'}),second=await query({query:'Welding job'},2);assert.equal(first.totalCount,126);assert.equal(first.items.length,20);assert.equal(second.items.length,20);assert.ok(first.locations.includes('Girona'));assert.deepEqual(first.locations,second.locations);assert.ok(!second.items.some(x=>first.items.some(y=>x.id===y.id)));assert.ok(first.items.every(x=>!('created_by_profile_id' in x)&&!('owner_profile_id' in x.company)));
+ assert.equal((await query({query:'125'})).totalCount,1);assert.equal((await query({processes:['TIG'],materials:['Steel'],workModes:['remote']})).totalCount,62);assert.equal((await query({processes:['MIG'],materials:['Steel']})).totalCount,0);
+ assert.equal((await query({query:'%'})).totalCount,0);assert.equal((await query({query:'_'})).totalCount,0);assert.equal((await query({query:'Private draft'})).totalCount,0);
+ for(const actor of [r.ids.professional,r.ids.company,r.ids.training_provider])assert.equal((await query({query:'Welding job'},1,actor)).totalCount,126);
+ await assert.rejects(query({untrusted:'x'}),/Unsupported/);await assert.rejects(query({processes:Array(25).fill('TIG')}),/Invalid/);await assert.rejects(query({query:'x'.repeat(121)}),/Invalid/);await assert.rejects(query({locations:[1]}),/Invalid/);
+ assert.equal((await query({},9999)).items.length,0);assert.equal((await query({},-1)).page,1);
+ console.log('PASS J02 real totals beyond 100, deterministic disjoint pages, SQL filters, OR/AND, anonymous/member RLS, literal wildcard search, public field projection, bounded RPC input and empty pages');
+}finally{await r.idle();await r.db.close()}})().catch(e=>{console.error(e);process.exitCode=1});

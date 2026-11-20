@@ -1,6 +1,14 @@
+import { messagePreferencesEnabled, messagesAfterDeletion } from "./preferences";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { acceptedMembersPage, acceptedTargetIds, loadMemberIdentities } from "@/lib/network/accepted-members";
+import { MessageAccessError, requireDirectConversation, requireMessageRecipient } from "@/lib/messages/access";
+
 import type { Database, Tables, TablesInsert } from "@/types/database";
+
+import { sharedPostId } from "@/lib/messages/shared-post";
+import { loadSharedPostPreviews } from "@/lib/messages/shared-post-preview";
+import type { RepostOriginal } from "@/components/feed/post-repost";
 
 type MessageConversationRow = Tables<"message_conversations">;
 type MessageParticipantRow = Tables<"message_conversation_participants">;
@@ -10,17 +18,19 @@ type ProfileRow = Tables<"profiles">;
 export type MessageProfileSummary = Pick<
   ProfileRow,
   "avatar_url" | "display_name" | "headline" | "id" | "profile_type"
->;
+> & { href: string | null };
 
 export type MessageItem = Pick<
   MessageRow,
   "body" | "conversation_id" | "created_at" | "deleted_at" | "id" | "sender_profile_id"
->;
+> & { sharedPost?: RepostOriginal | null };
 
 export type MessageConversationListItem = Pick<
   MessageConversationRow,
   "created_at" | "id" | "last_message_at" | "updated_at"
 > & {
+  starred?: boolean;
+  canReply: boolean;
   archivedAt: string | null;
   lastMessage: MessageItem | null;
   lastReadAt: string | null;
@@ -48,18 +58,7 @@ async function loadProfileMap(
   supabase: SupabaseClient<Database>,
   profileIds: string[],
 ) {
-  if (!profileIds.length) return new Map<string, MessageProfileSummary>();
-
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("id, display_name, headline, avatar_url, profile_type")
-    .in("id", [...new Set(profileIds)]);
-
-  if (error) throw new Error(error.message);
-
-  return new Map(
-    ((data ?? []) as MessageProfileSummary[]).map((profile) => [profile.id, profile]),
-  );
+  return loadMemberIdentities(supabase, profileIds);
 }
 
 export async function getMessagesInbox(
@@ -68,13 +67,13 @@ export async function getMessagesInbox(
 ) {
   const { data: currentParticipantRows, error: participantError } = await supabase
     .from("message_conversation_participants")
-    .select("id, conversation_id, profile_id, last_read_at, archived_at, created_at")
+    .select("id, conversation_id, profile_id, last_read_at, archived_at, created_at" + (messagePreferencesEnabled() ? ", starred, inbox_deleted_at" : ""))
     .eq("profile_id", currentProfileId)
     .order("created_at", { ascending: false });
 
   if (participantError) throw new Error(participantError.message);
 
-  const currentParticipants = (currentParticipantRows ?? []) as MessageParticipantRow[];
+  const currentParticipants = (currentParticipantRows ?? []) as (MessageParticipantRow & {starred?:boolean;inbox_deleted_at?:string|null})[];
   const conversationIds = currentParticipants.map((participant) => participant.conversation_id);
 
   if (!conversationIds.length) {
@@ -107,25 +106,34 @@ export async function getMessagesInbox(
   const conversations = (conversationsResult.data ?? []) as MessageConversationRow[];
   const allParticipants = (allParticipantsResult.data ?? []) as MessageParticipantRow[];
   const messages = (messagesResult.data ?? []) as MessageItem[];
-  const profileMap = await loadProfileMap(
-    supabase,
-    allParticipants.map((participant) => participant.profile_id),
-  );
-  const currentParticipantByConversationId = new Map(
-    currentParticipants.map((participant) => [participant.conversation_id, participant]),
-  );
-
+  const [shared, profileMap, acceptedIds, inquiryResult] = await Promise.all([
+    loadSharedPostPreviews(supabase, messages.filter(message => !message.deleted_at).flatMap(message => { const id = sharedPostId(message.body); return id ? [id] : []; })),
+    loadProfileMap(supabase, allParticipants.map(participant => participant.profile_id)),
+    acceptedTargetIds(supabase, currentProfileId, allParticipants.map(p => p.profile_id)),
+    process.env.WELDOO_MARKETPLACE_V23_ENABLED === 'true'
+      ? supabase.from('marketplace_inquiries').select('conversation_id').in('conversation_id', conversationIds)
+      : Promise.resolve({data: [], error: null}),
+  ]);
+  if (inquiryResult.error) throw inquiryResult.error;
+  const inquiryIds = new Set(((inquiryResult.data ?? []) as {conversation_id:string}[]).map(row => row.conversation_id));
+  for (const message of messages) { const id = sharedPostId(message.body); if (id && !message.deleted_at) message.sharedPost = shared.get(id) ?? null; }
+  const currentParticipantByConversationId = new Map(currentParticipants.map(participant => [participant.conversation_id, participant]));
   return conversations.map<MessageConversationListItem>((conversation) => {
     const participants = allParticipants
       .filter((participant) => participant.conversation_id === conversation.id)
       .map((participant) => profileMap.get(participant.profile_id))
-      .filter((profile): profile is MessageProfileSummary => Boolean(profile));
-    const threadMessages = messages.filter(
-      (message) => message.conversation_id === conversation.id,
-    );
+      .filter((profile): profile is NonNullable<typeof profile> => Boolean(profile));
     const currentParticipant = currentParticipantByConversationId.get(conversation.id);
+    const threadMessages = messagesAfterDeletion(messages.filter(
+      (message) => message.conversation_id === conversation.id,
+    ), currentParticipant?.inbox_deleted_at);
 
+    const rawParticipants = allParticipants.filter((p) => p.conversation_id === conversation.id);
+    const peerId = rawParticipants.find((p) => p.profile_id !== currentProfileId)?.profile_id;
+    const peer = peerId ? profileMap.get(peerId) ?? null : null;
     return {
+      starred: currentParticipant?.starred ?? false,
+      canReply: rawParticipants.length === 2 && Boolean(peer && (acceptedIds.has(peer.id) || inquiryIds.has(conversation.id))),
       created_at: conversation.created_at,
       id: conversation.id,
       last_message_at: conversation.last_message_at,
@@ -134,10 +142,7 @@ export async function getMessagesInbox(
       lastMessage: threadMessages.at(-1) ?? null,
       lastReadAt: currentParticipant?.last_read_at ?? null,
       messages: threadMessages,
-      otherParticipant:
-        participants.find((participant) => participant.id !== currentProfileId) ??
-        participants[0] ??
-        null,
+      otherParticipant: peer,
       participants,
       unreadCount: getUnreadCount(
         threadMessages,
@@ -145,7 +150,7 @@ export async function getMessagesInbox(
         currentParticipant?.last_read_at ?? null,
       ),
     };
-  });
+  }).filter(conversation => !currentParticipantByConversationId.get(conversation.id)?.inbox_deleted_at || conversation.messages.length > 0);
 }
 
 export async function getUnreadMessageCount(
@@ -169,14 +174,14 @@ export async function getUnreadMessageCount(
         countResult.error.message.includes("get_unread_message_count"),
     );
 
-  if (!isMissingCountRpc) return 0;
+  if (!isMissingCountRpc) throw new Error(countResult.error.message);
 
   const { data: participantRows, error: participantError } = await supabase
     .from("message_conversation_participants")
     .select("conversation_id, last_read_at")
     .eq("profile_id", currentProfileId);
 
-  if (participantError) return 0;
+  if (participantError) throw new Error(participantError.message);
 
   const participants = (participantRows ?? []) as Pick<
     MessageParticipantRow,
@@ -193,7 +198,7 @@ export async function getUnreadMessageCount(
     .neq("sender_profile_id", currentProfileId)
     .is("deleted_at", null);
 
-  if (messagesError) return 0;
+  if (messagesError) throw new Error(messagesError.message);
 
   const lastReadByConversationId = new Map(
     participants.map((participant) => [
@@ -215,144 +220,17 @@ export async function searchMessageRecipients(
   currentProfileId: string,
   query = "",
 ) {
-  const { data: connectionRows, error: connectionError } = await supabase
-    .from("connections")
-    .select("requester_profile_id, recipient_profile_id")
-    .eq("status", "accepted")
-    .or(
-      `requester_profile_id.eq.${currentProfileId},recipient_profile_id.eq.${currentProfileId}`,
-    );
-
-  if (connectionError) throw new Error(connectionError.message);
-
-  const acceptedProfileIds = [
-    ...new Set(
-      ((connectionRows ?? []) as Array<{
-        recipient_profile_id: string;
-        requester_profile_id: string;
-      }>).map((connection) =>
-        connection.requester_profile_id === currentProfileId
-          ? connection.recipient_profile_id
-          : connection.requester_profile_id,
-      ),
-    ),
-  ];
-
-  if (!acceptedProfileIds.length) return [];
-
-  const normalizedQuery = query.trim().slice(0, 80);
-  let profilesQuery = supabase
-    .from("profiles")
-    .select("id, display_name, headline, avatar_url, profile_type")
-    .in("id", acceptedProfileIds)
-    .eq("status", "active")
-    .eq("onboarding_completed", true)
-    .order("display_name", { ascending: true })
-    .limit(8);
-
-  if (normalizedQuery) {
-    const like = `%${normalizedQuery.replaceAll("%", "\\%").replaceAll("_", "\\_")}%`;
-    profilesQuery = profilesQuery.or(
-      `display_name.ilike.${like},headline.ilike.${like}`,
-    );
-  }
-
-  const { data, error } = await profilesQuery;
-
-  if (error) throw new Error(error.message);
-
-  return ((data ?? []) as MessageProfileSummary[]).map<MessageRecipientSuggestion>(
-    (profile) => ({
-      ...profile,
-      href:
-        profile.profile_type === "professional"
-          ? `/professionals/${profile.id}`
-          : null,
-    }),
-  );
-}
-
-export async function findDirectConversation(
-  supabase: SupabaseClient<Database>,
-  currentProfileId: string,
-  recipientProfileId: string,
-) {
-  const { data: currentRows, error: currentError } = await supabase
-    .from("message_conversation_participants")
-    .select("conversation_id")
-    .eq("profile_id", currentProfileId);
-
-  if (currentError) throw new Error(currentError.message);
-
-  const conversationIds = ((currentRows ?? []) as Array<{ conversation_id: string }>).map(
-    (row) => row.conversation_id,
-  );
-
-  if (!conversationIds.length) return null;
-
-  const { data: recipientRows, error: recipientError } = await supabase
-    .from("message_conversation_participants")
-    .select("conversation_id")
-    .eq("profile_id", recipientProfileId)
-    .in("conversation_id", conversationIds)
-    .limit(1)
-    .maybeSingle();
-
-  if (recipientError) throw new Error(recipientError.message);
-
-  return (recipientRows as { conversation_id: string } | null)?.conversation_id ?? null;
-}
-
-export async function createOrReuseConversation(
-  supabase: SupabaseClient<Database>,
-  currentProfileId: string,
-  recipientProfileId: string,
-) {
-  const existingConversationId = await findDirectConversation(
-    supabase,
-    currentProfileId,
-    recipientProfileId,
-  );
-
-  if (existingConversationId) return existingConversationId;
-
-  const { data: conversationData, error: conversationError } = await supabase
-    .from("message_conversations")
-    .insert([
-      {
-        created_by_profile_id: currentProfileId,
-      } satisfies TablesInsert<"message_conversations">,
-    ] as never)
-    .select("id")
-    .single();
-
-  if (conversationError) throw new Error(conversationError.message);
-
-  const conversation = conversationData as Pick<MessageConversationRow, "id">;
-  const { error: participantsError } = await supabase
-    .from("message_conversation_participants")
-    .insert([
-      {
-        conversation_id: conversation.id,
-        last_read_at: new Date().toISOString(),
-        profile_id: currentProfileId,
-      },
-      {
-        conversation_id: conversation.id,
-        profile_id: recipientProfileId,
-      },
-    ] as never);
-
-  if (participantsError) throw new Error(participantsError.message);
-
-  return conversation.id;
+  const { members } = await acceptedMembersPage(supabase, currentProfileId, 1, 8, query.trim().slice(0, 80));
+  return members.map<MessageRecipientSuggestion>((profile) => ({ ...profile }));
 }
 
 export async function sendDirectMessage(
   supabase: SupabaseClient<Database>,
   recipientProfileId: string,
   body: string,
+  senderProfileId: string,
 ) {
+  await requireMessageRecipient(supabase, senderProfileId, recipientProfileId);
   const normalizedBody = body.trim();
 
   if (normalizedBody.length < 1 || normalizedBody.length > 4000) {
@@ -366,7 +244,7 @@ export async function sendDirectMessage(
     } as never)
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new MessageAccessError(error.code === "42501" ? "This connection is no longer available for messaging. Refresh to check its status." : "Could not confirm the message. Check the conversation before trying again.", error.code === "42501" ? 403 : 503);
 
   const row = data as {
     body: string;
@@ -396,6 +274,13 @@ export async function sendMessage(
   senderProfileId: string,
   body: string,
 ) {
+  const recipient = await requireDirectConversation(supabase, senderProfileId, conversationId);
+  let inquiry=false;
+  if(process.env.WELDOO_MARKETPLACE_V23_ENABLED==='true') {
+    const {data,error}=await supabase.from('marketplace_inquiries').select('conversation_id').eq('conversation_id',conversationId).maybeSingle();
+    if(error)throw error; inquiry=Boolean(data);
+  }
+  if(!inquiry) await requireMessageRecipient(supabase, senderProfileId, recipient);
   const normalizedBody = body.trim();
 
   if (normalizedBody.length < 1 || normalizedBody.length > 4000) {
@@ -414,9 +299,11 @@ export async function sendMessage(
     .select("id, conversation_id, sender_profile_id, body, created_at, deleted_at")
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new MessageAccessError(error.code === "42501" ? "Messaging is no longer available for this connection. Refresh to check its status." : "Could not confirm delivery. Refresh the conversation before trying again.", error.code === "42501" ? 403 : 503);
 
-  await markConversationRead(supabase, conversationId, senderProfileId);
+  // The insert is already committed. A read-marker failure must not report a
+  // failed send and encourage a duplicate retry. The inbox retries read marking.
+  try { await markConversationRead(supabase, conversationId, senderProfileId); } catch {}
 
   return data as MessageItem;
 }
@@ -426,11 +313,12 @@ export async function markConversationRead(
   conversationId: string,
   profileId: string,
 ) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("message_conversation_participants")
     .update({ last_read_at: new Date().toISOString() } as never)
     .eq("conversation_id", conversationId)
-    .eq("profile_id", profileId);
+    .eq("profile_id", profileId).select("id").maybeSingle();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new MessageAccessError("Could not mark the conversation as read.", 503);
+  if (!data) throw new MessageAccessError("This conversation is not available.", 404);
 }

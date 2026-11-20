@@ -1,3 +1,4 @@
+import { getSupabaseDiagnosticFetch } from "@/lib/supabase/performance";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -9,6 +10,7 @@ export async function createSupabaseServerClient() {
   const { url, anonKey } = getPublicSupabaseEnv();
 
   return createServerClient<Database>(url, anonKey, {
+    global: { fetch: getSupabaseDiagnosticFetch() },
     cookies: {
       getAll() {
         return cookieStore.getAll();

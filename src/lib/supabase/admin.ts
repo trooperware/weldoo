@@ -1,3 +1,4 @@
+import { getSupabaseDiagnosticFetch } from "@/lib/supabase/performance";
 import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
@@ -13,6 +14,7 @@ export function createSupabaseAdminClient() {
   }
 
   return createClient<Database>(url, serviceRoleKey, {
+    global: { fetch: getSupabaseDiagnosticFetch() },
     auth: {
       autoRefreshToken: false,
       persistSession: false,

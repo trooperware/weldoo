@@ -1,68 +1,22 @@
 import { NextResponse } from "next/server";
+import { academyActionFailure, AcademyActionError, requireAcademyAction } from "@/lib/academy/action-access";
 
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-type SaveCourseRouteContext = {
-  params: Promise<{
-    courseEventId: string;
-  }>;
-};
-
-async function getUserAndCourseEvent(context: SaveCourseRouteContext) {
-  const { courseEventId } = await context.params;
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError || !user) {
-    return {
-      courseEventId,
-      error: NextResponse.json(
-        { message: "You must be signed in to save academy items.", status: "error" },
-        { status: 401 },
-      ),
-      supabase,
-      user: null,
-    };
-  }
-
-  return { courseEventId, error: null, supabase, user };
-}
-
-export async function POST(_request: Request, context: SaveCourseRouteContext) {
+type Context = { params: Promise<{ courseEventId: string }> };
+export async function POST(request: Request, context: Context) {
   try {
-    const { courseEventId, error, supabase, user } = await getUserAndCourseEvent(context);
-
-    if (error) return error;
-
-    const { error: insertError } = await supabase.from("saved_items").insert([
-      {
-        course_event_id: courseEventId,
-        item_type: "course_event",
-        profile_id: user.id,
-      },
-    ] as never[]);
-
-    if (insertError && insertError.code !== "23505") {
-      return NextResponse.json(
-        {
-          message: `Could not save academy item: ${insertError.message}`,
-          status: "error",
-        },
-        { status: 400 },
-      );
-    }
-
-    return NextResponse.json({ message: "Academy item saved.", status: "success" });
-  } catch (error) {
-    return NextResponse.json(
-      {
-        message: error instanceof Error ? error.message : "Could not save academy item.",
-        status: "error",
-      },
-      { status: 500 },
-    );
-  }
+    const {courseEventId}=await context.params;
+    const {supabase,user}=await requireAcademyAction(request,courseEventId,true);
+    const {error}=await supabase.from("saved_items").insert([{course_event_id:courseEventId,item_type:"course_event",profile_id:user.id}] as never[]);
+    if(error && error.code!=="23505") throw new AcademyActionError(error.code==="42501"?409:503,error.code==="42501"?"This item may no longer be available. Reload this page.":"Could not save this item. Please try again.");
+    return NextResponse.json({message:"Item saved.",saved:true,status:"success"});
+  } catch(error) { return academyActionFailure(error); }
+}
+export async function DELETE(request: Request, context: Context) {
+  try {
+    const {courseEventId}=await context.params;
+    const {supabase,user}=await requireAcademyAction(request,courseEventId,false);
+    const {error}=await supabase.from("saved_items").delete().eq("profile_id",user.id).eq("item_type","course_event").eq("course_event_id",courseEventId);
+    if(error) throw new AcademyActionError(503,"Could not remove this saved item. Please try again.");
+    return NextResponse.json({message:"Saved item removed.",saved:false,status:"success"});
+  } catch(error) { return academyActionFailure(error); }
 }

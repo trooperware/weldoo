@@ -1,0 +1,3 @@
+import type {LessonBlock} from './curriculum';
+export const COURSE_BLOCK_TYPES=[{type:'text',label:'Text',icon:'T'},{type:'video',label:'Video',icon:'▷'},{type:'video_text',label:'Video + Text',icon:'▷ T'},{type:'image',label:'Image',icon:'▧'},{type:'img_left',label:'Image left + Text',icon:'▧ T'},{type:'img_right',label:'Image right + Text',icon:'T ▧'},{type:'quiz',label:'Quiz',icon:'?'}] as const;
+export function newLessonBlock(type:LessonBlock['type']):LessonBlock{switch(type){case'text':return{type,text:''};case'video':return{type,url:''};case'video_text':return{type,url:'',text:''};case'image':return{type,img:'',alt:''};case'img_left':case'img_right':return{type,img:'',alt:'',text:''};case'quiz':return{type,questions:[]};}}

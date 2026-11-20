@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { AuthCard } from "@/components/auth/auth-card";
 import { SignInForm } from "@/components/auth/sign-in-form";
-import { getPostAuthRedirectPath } from "@/lib/auth/redirects";
+import { getPostAuthRedirectPath, getSafeRedirectPath } from "@/lib/auth/redirects";
 import { getCurrentProfile, getCurrentUser } from "@/lib/auth/session";
 
 type SignInPageProps = {
@@ -42,13 +42,16 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
     );
   }
 
+  const safeRedirectTo = redirectTo ? getSafeRedirectPath(redirectTo) : undefined;
+
   return (
     <AuthCard
       activeTab="sign-in"
+      redirectTo={safeRedirectTo}
       description={
         <>
           No account yet?{" "}
-          <Link className="font-medium text-weldoo-indigo" href="/auth/sign-up">
+          <Link className="font-medium text-weldoo-indigo" href={safeRedirectTo ? { pathname: "/auth/sign-up", query: { redirectTo: safeRedirectTo } } : "/auth/sign-up"}>
             Create one free
           </Link>
         </>
@@ -63,7 +66,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
     >
       <SignInForm
         oauthError={getOAuthErrorMessage(error, message)}
-        redirectTo={redirectTo}
+        redirectTo={safeRedirectTo}
         successMessage={
           emailConfirmed === "1"
             ? "Email confirmed. Sign in to continue."

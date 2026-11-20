@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 type PostTextProps = {
   body: string;
@@ -11,13 +11,15 @@ function shouldShowToggle(body: string) {
 }
 
 export function PostText({ body }: PostTextProps) {
+  const textId = useId();
   const [expanded, setExpanded] = useState(false);
   const canToggle = shouldShowToggle(body);
 
   return (
     <div>
       <p
-        className="whitespace-pre-line text-[15px] font-normal leading-[1.6] text-weldoo-ink"
+        id={textId}
+        className="whitespace-pre-line text-size-body font-normal leading-torch-1-2 torch-mobile:leading-torch-1-2 [overflow-wrap:anywhere] text-weldoo-ink"
         style={
           canToggle && !expanded
             ? {
@@ -33,7 +35,9 @@ export function PostText({ body }: PostTextProps) {
       </p>
       {canToggle ? (
         <button
-          className="mt-1 cursor-pointer border-0 bg-transparent p-0 text-[13.5px] font-semibold tracking-[-0.01em] text-weldoo-muted transition hover:text-weldoo-indigo"
+          aria-expanded={expanded}
+          aria-controls={textId}
+          className="mt-torch-4 cursor-pointer border-0 bg-transparent p-0 text-size-ui font-semibold tracking-[-0.01em] text-weldoo-muted transition hover:text-weldoo-indigo"
           onClick={() => setExpanded((current) => !current)}
           type="button"
         >

@@ -1,0 +1,50 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {createMessagesDb}=require('./test-support/messages-db.cjs');
+(async()=>{const r=await createMessagesDb(),{db,ids}=r;try{
+ await db.exec(fs.readFileSync('src/db/migrations/0020_direct_message_continuity.sql','utf8'));
+ await db.exec("create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security;create function storage.foldername(text) returns text[] language sql as $$select string_to_array($1,'/')$$;grant usage on schema storage to authenticated;grant select,insert on storage.objects to authenticated;");
+ await db.exec('alter default privileges in schema public grant all on tables to anon,authenticated;alter default privileges in schema public grant all on functions to anon,authenticated');
+ for(const n of ['0069_marketplace_v23.sql','0070_marketplace_inquiries.sql'])await db.exec(fs.readFileSync('src/db/migrations/'+n,'utf8'));
+ const p='99000000-0000-4000-8000-000000000001',req='99000000-0000-4000-8000-000000000002';
+ const reject=async fn=>{await assert.rejects(fn)};
+ const insert=(actor)=>r.as(actor,"insert into marketplace_products(id,owner_id,name,category,subcategory,description,status)values($1,$2,'Welder','welding-eq','MIG/MAG welding machines','Description','draft')",[p,actor]);
+ await reject(()=>insert(ids.professional));await reject(()=>insert(ids.training_provider));await reject(()=>insert(ids.inactive));
+ await reject(()=>r.as(ids.company,"insert into marketplace_categories values('tampered','tampered')"));
+ await reject(()=>r.as(ids.other,'select marketplace_conversation_pair($1,$2,$3)',[p,ids.other,ids.company]));
+ await insert(ids.company);
+ const asset='99000000-0000-4000-8000-000000000003',assetPath=ids.company+'/'+asset;
+ await r.as(ids.company,"insert into marketplace_assets(id,owner_id,name,size,kind,path)values($1,$2,'Image.webp',100,'image',$3)",[asset,ids.company,assetPath]);
+ await r.as(ids.company,"insert into storage.objects(bucket_id,name)values('marketplace',$1)",[assetPath]);
+ await r.as(ids.company,"update marketplace_products set images=array[$2::uuid] where id=$1",[p,asset]);
+ assert.equal((await r.as(ids.other,'select * from marketplace_assets')).rows.length,0);
+ assert.equal((await r.as(ids.other,"select * from storage.objects where bucket_id='marketplace'")).rows.length,0);
+ await reject(()=>r.as(ids.company,"update marketplace_products set documents=array[$2::uuid] where id=$1",[p,asset]));
+
+ assert.equal((await r.as(ids.company,'select * from marketplace_products')).rows.length,1);
+ assert.equal((await r.as(ids.other,'select * from marketplace_products')).rows.length,0);
+ await reject(()=>r.as(ids.other,'select send_marketplace_inquiry($1,$2,$3)',[p,'Inquiry',req]));
+ await r.as(ids.company,"update marketplace_products set status='published' where id=$1",[p]);
+ assert.equal((await r.as(ids.other,'select * from marketplace_products')).rows.length,1);
+ assert.equal((await r.as(ids.other,'select * from marketplace_assets')).rows.length,1);
+ assert.equal((await r.as(ids.other,"select * from storage.objects where bucket_id='marketplace'")).rows.length,1);
+
+ assert.equal((await r.as(ids.other,"update marketplace_products set name='Hacked' where id=$1 returning id",[p])).rows.length,0);
+ await reject(()=>r.as(ids.company,"update marketplace_products set category='fake' where id=$1",[p]));
+ await reject(()=>r.as(ids.company,"update marketplace_products set images=array[$2::uuid] where id=$1",[p,req]));
+ await reject(()=>r.as(ids.company,"update marketplace_products set specs='[[\"\",\"x\"]]'::jsonb where id=$1",[p]));
+ const thread=(await r.as(ids.other,'select send_marketplace_inquiry($1,$2,$3) as id',[p,'Product inquiry',req])).rows[0].id;
+ assert.equal((await r.as(ids.other,'select send_marketplace_inquiry($1,$2,$3) as id',[p,'Product inquiry',req])).rows[0].id,thread);
+ assert.equal((await r.as(ids.company,'select * from messages where conversation_id=$1',[thread])).rows.length,1);
+ await r.as(ids.company,"insert into messages(conversation_id,sender_profile_id,body)values($1,$2,'Seller reply')",[thread,ids.company]);
+ await reject(()=>r.as(ids.professional,"insert into messages(conversation_id,sender_profile_id,body)values($1,$2,'Intruder')",[thread,ids.professional]));
+ await reject(()=>r.as(ids.other,'select * from send_direct_message($1,$2)',[ids.company,'Unscoped bypass']));
+ await reject(()=>r.as(ids.company,'select send_marketplace_inquiry($1,$2,$3)',[p,'Self inquiry',crypto.randomUUID()]));
+ await r.as(ids.company,"update marketplace_products set images='{}',specs='[]' where id=$1",[p]);
+ assert.equal((await r.as(ids.other,'select * from marketplace_assets')).rows.length,0);
+ assert.equal((await r.as(ids.other,"select * from storage.objects where bucket_id='marketplace'")).rows.length,0);
+ await r.as(ids.company,'delete from marketplace_products where id=$1',[p]);
+ assert.equal((await r.as(ids.other,'select * from marketplace_products')).rows.length,0);
+ await r.as(ids.company,"insert into messages(conversation_id,sender_profile_id,body)values($1,$2,'Reply after removal')",[thread,ids.company]);
+ console.log('PASS Marketplace: company-only creation, draft isolation, taxonomy/spec validation, foreign asset rejection, owner isolation, publish/delete, commercial inquiry idempotency, reply continuity, outsider and ordinary-DM bypass rejection.');
+ }finally{await db.close()}})().catch(e=>{console.error(e.message);process.exitCode=1});

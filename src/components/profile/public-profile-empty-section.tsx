@@ -10,7 +10,7 @@ export function PublicProfileEmptySection({
   title,
 }: PublicProfileEmptySectionProps) {
   return (
-    <section className="rounded-2xl border border-[var(--weldoo-border)] bg-white p-5 shadow-weldoo-sm sm:p-6">
+    <section className="rounded-2xl border border-[var(--torch-border)] bg-white p-torch-20 shadow-weldoo-sm torch-wide:p-torch-24">
       <EmptyState description={description} title={title} />
     </section>
   );

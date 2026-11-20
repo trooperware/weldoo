@@ -1,5 +1,9 @@
 # Weldoo - Plan de tareas para Codex
 
+## Plan actual para v21
+
+Para adaptar la aplicación al nuevo prototipo, seguir el [plan v21 por áreas](weldoo-v21-implementation-plan-es.md), actualizado el 4 de octubre de 2026. Incluye el estado localizado en código, las dependencias y tareas pequeñas de Base y Home. Este documento conserva el plan original; sus prompts de creación no deben ejecutarse de nuevo cuando la función ya existe. La presencia de código no confirma validación ni despliegue.
+
 ## Como usar este documento
 
 Este documento convierte el alcance funcional de Weldoo en tareas ejecutables por fases y sprints. Cada tarea incluye un prompt que puedes copiar en Codex.

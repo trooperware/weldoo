@@ -1,5 +1,7 @@
 # WEL-125 - FEED-002 Create post
 
+> Registro histórico. Para el editor v21, consultar [V21 H02](task-v21-h02-post-composer-validation.md): Photo conserva publicación real; Video es una vista previa explícita y Article no forma parte de esta pantalla.
+
 ## Scope
 
 - Convert the feed composer into the latest prototype pattern: compact trigger in the feed, modal editor for writing the post.

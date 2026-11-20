@@ -95,12 +95,12 @@ export function OnboardingForm({
   }
 
   return (
-    <form className="space-y-6" onSubmit={handleSubmit}>
+    <form className="space-y-torch-24" onSubmit={handleSubmit}>
       <FormError>{state.status === "error" ? state.message : null}</FormError>
 
       {importedLinkedInProfile ? (
-        <section className="rounded-[var(--weldoo-radius-sm)] border border-[var(--weldoo-border)] bg-white p-4">
-          <div className="flex gap-3">
+        <section className="rounded-torch-sm border border-[var(--torch-border)] bg-white p-torch-16">
+          <div className="flex gap-torch-12">
             {importedLinkedInProfile.avatarUrl ? (
               <div
                 aria-hidden="true"
@@ -108,33 +108,33 @@ export function OnboardingForm({
                 style={{ backgroundImage: `url(${importedLinkedInProfile.avatarUrl})` }}
               />
             ) : (
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--weldoo-bg)] text-sm font-bold text-[var(--weldoo-indigo)]">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--torch-bg)] text-sm font-bold text-torch-indigo">
                 in
               </div>
             )}
             <div>
-              <p className="text-sm font-bold text-[var(--weldoo-ink)]">
+              <p className="text-sm font-bold text-torch-ink">
                 LinkedIn profile data imported
               </p>
-              <p className="mt-1 text-sm leading-6 text-[var(--weldoo-muted)]">
+              <p className="mt-torch-4 text-sm leading-torch-1-4 text-torch-muted">
                 Review and edit the fields below before saving them to Weldoo.
               </p>
-              <dl className="mt-3 grid gap-2 text-xs text-[var(--weldoo-muted)] sm:grid-cols-2">
+              <dl className="mt-torch-12 grid gap-torch-8 text-xs text-torch-muted torch-wide:grid-cols-2">
                 {importedLinkedInProfile.firstName ? (
                   <div>
-                    <dt className="font-semibold text-[var(--weldoo-ink)]">First name</dt>
+                    <dt className="font-semibold text-torch-ink">First name</dt>
                     <dd>{importedLinkedInProfile.firstName}</dd>
                   </div>
                 ) : null}
                 {importedLinkedInProfile.lastName ? (
                   <div>
-                    <dt className="font-semibold text-[var(--weldoo-ink)]">Last name</dt>
+                    <dt className="font-semibold text-torch-ink">Last name</dt>
                     <dd>{importedLinkedInProfile.lastName}</dd>
                   </div>
                 ) : null}
                 {importedLinkedInProfile.email ? (
-                  <div className="sm:col-span-2">
-                    <dt className="font-semibold text-[var(--weldoo-ink)]">Account email</dt>
+                  <div className="torch-wide:col-span-2">
+                    <dt className="font-semibold text-torch-ink">Account email</dt>
                     <dd>{importedLinkedInProfile.email}</dd>
                   </div>
                 ) : null}
@@ -144,29 +144,29 @@ export function OnboardingForm({
         </section>
       ) : null}
 
-      <fieldset className="space-y-3">
-        <legend className="text-sm font-bold text-[var(--weldoo-ink)]">
+      <fieldset className="space-y-torch-12">
+        <legend className="text-sm font-bold text-torch-ink">
           Choose your Weldoo profile type
         </legend>
-        <div className="grid gap-3">
+        <div className="grid gap-torch-12">
           {profileTypeOptions.map((option) => (
             <label
-              className="flex cursor-pointer gap-3 rounded-[var(--weldoo-radius-sm)] border border-[var(--weldoo-border)] bg-white p-4 transition hover:border-[var(--weldoo-indigo)] has-[:checked]:border-[var(--weldoo-indigo)] has-[:checked]:bg-[var(--weldoo-bg)]"
+              className="flex cursor-pointer gap-torch-12 rounded-torch-sm border border-[var(--torch-border)] bg-white p-torch-16 transition hover:border-[var(--torch-indigo)] has-[:checked]:border-[var(--torch-indigo)] has-[:checked]:bg-[var(--torch-bg)]"
               key={option.value}
             >
               <input
                 checked={selectedType === option.value}
-                className="mt-1 h-4 w-4 accent-[var(--weldoo-indigo)]"
+                className="mt-torch-4 h-4 w-4 accent-[var(--torch-indigo)]"
                 name="profileType"
                 onChange={() => setSelectedType(option.value)}
                 type="radio"
                 value={option.value}
               />
               <span>
-                <span className="block text-sm font-bold text-[var(--weldoo-ink)]">
+                <span className="block text-sm font-bold text-torch-ink">
                   {option.label}
                 </span>
-                <span className="mt-1 block text-sm leading-6 text-[var(--weldoo-muted)]">
+                <span className="mt-torch-4 block text-sm leading-torch-1-4 text-torch-muted">
                   {option.description}
                 </span>
               </span>
@@ -178,7 +178,7 @@ export function OnboardingForm({
         ) : null}
       </fieldset>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-torch-16 torch-wide:grid-cols-2">
         <Input
           error={state.errors?.displayName}
           id="displayName"
@@ -233,7 +233,7 @@ export function OnboardingForm({
         type="url"
       />
 
-      <div className="sm:max-w-40">
+      <div className="torch-wide:max-w-40">
         <Button className="w-full" disabled={pending} type="submit">
           {pending ? "Saving" : "Continue"}
         </Button>

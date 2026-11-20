@@ -3,107 +3,131 @@
 import { useActionState, useState } from "react";
 
 import { AuthDivider, AuthSocialButtons } from "@/components/auth/auth-card";
-import { AutoDismissNotice, FormError, Input } from "@/components/ui";
+import { AutoDismissNotice, FormError } from "@/components/ui";
 import { signUpAction, type AuthActionState } from "@/server/actions/auth";
+import { FormErrorSummary } from "@/components/ui/form-error-summary";
 import { SubmitButton } from "./submit-button";
+import styles from "./sign-up-form.module.css";
 
 const initialState: AuthActionState = {};
 
-const purposeOptions = [
-  "Networking",
-  "Find a job",
-  "Hire talent",
-  "Learn & grow",
-  "Events",
-  "Mentorship",
-];
-
 type SignUpFormProps = {
   oauthError?: string;
+  redirectTo?: string;
 };
 
-export function SignUpForm({ oauthError }: SignUpFormProps) {
+type SignUpFieldProps = {
+  autoComplete: string;
+  error?: string;
+  label: string;
+  name: "firstName" | "lastName" | "email";
+  onChange: (value: string) => void;
+  placeholder: string;
+  value: string;
+};
+
+function SignUpField({
+  autoComplete,
+  error,
+  label,
+  name,
+  onChange,
+  placeholder,
+  value,
+}: SignUpFieldProps) {
+  const errorId = `sign-up-${name}-error`;
+
+  return (
+    <div className={styles.field}>
+      <label htmlFor={name}>{label}{name==="email"?" *":""}</label>
+      <input
+        aria-describedby={error ? errorId : undefined}
+        aria-invalid={Boolean(error)}
+        autoComplete={autoComplete}
+        id={name}
+        name={name}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        required={name === "email"}
+        type={name === "email" ? "email" : "text"}
+        value={value}
+      />
+      {error ? (
+        <p className={styles.fieldError} id={errorId} role="alert">{error}</p>
+      ) : null}
+    </div>
+  );
+}
+
+export function SignUpForm({ oauthError, redirectTo = "/onboarding" }: SignUpFormProps) {
   const [state, formAction] = useActionState(signUpAction, initialState);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedPurposes, setSelectedPurposes] = useState<string[]>(["Networking"]);
-
-  function togglePurpose(purpose: string) {
-    setSelectedPurposes((current) => {
-      if (current.includes(purpose)) {
-        return current.length === 1 ? current : current.filter((item) => item !== purpose);
-      }
-
-      return [...current, purpose];
-    });
-  }
 
   return (
     <div>
-      <FormError className="mb-3">{oauthError}</FormError>
-      <AuthSocialButtons redirectTo="/onboarding" source="sign-up" />
+      <FormError className="mb-torch-12">{oauthError}</FormError>
+      <AuthSocialButtons redirectTo={redirectTo} source="sign-up" />
       <AuthDivider />
 
-      <form action={formAction}>
+      <form action={formAction} className={styles.form} noValidate>
         <input name="confirmPassword" type="hidden" value={password} />
-        <input name="purposes" type="hidden" value={selectedPurposes.join(",")} />
-        <FormError>{state.status === "error" ? state.message : null}</FormError>
+        <FormErrorSummary errors={state.errors ? Object.fromEntries(Object.entries(state.errors).filter(([key]) => key !== "confirmPassword")) : undefined} message={state.status === "error" ? state.message : undefined}/>
         <AutoDismissNotice
-          className="px-4 py-3 font-semibold"
+          className="px-torch-16 py-torch-12 font-semibold"
           message={state.status === "success" ? state.message : null}
         />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Input
+        <div className={styles.nameRow}>
+          <SignUpField
             autoComplete="given-name"
             error={state.errors?.firstName}
-            id="firstName"
             label="First name"
             name="firstName"
+            onChange={setFirstName}
             placeholder="Ana"
-            type="text"
-            className="h-[42px] rounded-[10px] border-[1.5px] px-3.5 text-[15.4px] tracking-[-0.01em]"
+            value={firstName}
           />
-          <Input
+          <SignUpField
             autoComplete="family-name"
             error={state.errors?.lastName}
-            id="lastName"
             label="Last name"
             name="lastName"
-            placeholder="Lopez"
-            type="text"
-            className="h-[42px] rounded-[10px] border-[1.5px] px-3.5 text-[15.4px] tracking-[-0.01em]"
+            onChange={setLastName}
+            placeholder="López"
+            value={lastName}
           />
         </div>
-        <div className="mt-3.5">
-          <Input
-            autoComplete="email"
-            error={state.errors?.email}
-            id="email"
-            label="Email address"
-            name="email"
-            placeholder="you@example.com"
-            type="email"
-            className="h-[42px] rounded-[10px] border-[1.5px] px-3.5 text-[15.4px] tracking-[-0.01em]"
-          />
-        </div>
-        <label className="mt-3.5 block" htmlFor="password">
-          <span className="mb-[6px] block text-[13.8px] font-semibold leading-[1.15] text-weldoo-ink">
-            Password
-          </span>
-          <div className="relative">
+        <SignUpField
+          autoComplete="email"
+          error={state.errors?.email}
+          label="Email address"
+          name="email"
+          onChange={setEmail}
+          placeholder="ana@example.com"
+          value={email}
+        />
+        <div className={styles.field}>
+          <label htmlFor="password">Password *</label>
+          <div className={styles.inputWrap}>
             <input
+              aria-describedby={state.errors?.password ? "sign-up-password-error" : undefined}
               aria-invalid={Boolean(state.errors?.password)}
               autoComplete="new-password"
-              className="h-[42px] w-full rounded-[10px] border-[1.5px] border-weldoo-border-light bg-weldoo-bg px-3.5 pr-16 text-[15.4px] tracking-[-0.01em] text-weldoo-ink outline-none transition placeholder:text-[#c0c0d8] focus:border-weldoo-indigo focus:bg-white focus:ring-[3px] focus:ring-weldoo-indigo/10"
               id="password"
               name="password"
               onChange={(event) => setPassword(event.target.value)}
               placeholder="At least 8 characters"
+              required
               type={showPassword ? "text" : "password"}
               value={password}
             />
             <button
-              className="absolute inset-y-0 right-3 px-0 text-[13.2px] font-semibold text-weldoo-muted outline-none hover:text-weldoo-indigo focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-weldoo-indigo/30"
+              aria-controls="password"
+              aria-pressed={showPassword}
+              className={styles.togglePassword}
               onClick={() => setShowPassword((current) => !current)}
               type="button"
             >
@@ -111,40 +135,8 @@ export function SignUpForm({ oauthError }: SignUpFormProps) {
             </button>
           </div>
           {state.errors?.password ? (
-            <p className="text-xs font-medium text-red-600">{state.errors.password}</p>
+            <p className={styles.fieldError} id="sign-up-password-error" role="alert">{state.errors.password}</p>
           ) : null}
-        </label>
-        <div className="mt-3.5">
-          <div className="mb-2 text-[13.8px] font-semibold text-weldoo-ink">
-            What brings you to Weldoo?
-          </div>
-          <div className="mb-[18px] flex flex-wrap gap-1.5">
-            {purposeOptions.map((purpose) => {
-              const isSelected = selectedPurposes.includes(purpose);
-
-              return (
-                <button
-                  className={
-                    isSelected
-                      ? "inline-flex h-[30px] items-center gap-[5px] rounded-full border-[1.5px] border-weldoo-indigo bg-weldoo-indigo/[0.07] px-[13px] text-[13.2px] font-medium leading-none tracking-[-0.01em] text-weldoo-indigo"
-                      : "inline-flex h-[30px] items-center gap-[5px] rounded-full border-[1.5px] border-weldoo-border-light bg-weldoo-bg px-[13px] text-[13.2px] font-medium leading-none tracking-[-0.01em] text-weldoo-ink transition hover:border-[#c8c8e4] hover:bg-white hover:text-weldoo-indigo"
-                  }
-                  key={purpose}
-                  onClick={() => togglePurpose(purpose)}
-                  type="button"
-                >
-                  <span
-                    className={
-                      isSelected
-                        ? "h-[5px] w-[5px] shrink-0 rounded-full bg-current opacity-100"
-                        : "h-[5px] w-[5px] shrink-0 rounded-full bg-current opacity-0"
-                    }
-                  />
-                  {purpose}
-                </button>
-              );
-            })}
-          </div>
         </div>
         <SubmitButton pendingLabel="Creating account">Create account</SubmitButton>
       </form>

@@ -1,0 +1,9 @@
+# V23 P05 — Roles, competencias y certificaciones del perfil profesional
+
+Parcial. Se corrige la interacción v23: marcar Certification marca Skills y desmarcar Skills retira Certification. Leer un perfil o cambiar otra fila conserva las declaraciones antiguas, incluidas certificaciones sin skill. Se muestran solo los grupos relacionados con los roles; ocultar un bloque no elimina sus datos. Se retiran el campo Other y el botón Add, ausentes en el editor de referencia. Las veinte posiciones se presentan con etiquetas y referencias ASME del prototipo, conservando valores canónicos de filtros; materiales y métodos conservan también sus claves guardadas.
+
+Navegador aislado 3209 con componentes reales y datos simulados: Certification TIG activa ambas casillas; desmarcar Skill retira ambas; quitar Welder oculta sus bloques y deja Inspection; reactivar Welder recupera su selección; ningún botón Add. La página de prueba queda en /private/tmp, fuera del producto y sin conexión a datos reales. Cuatro pruebas de interacción, la suite de esquema/ruta v21 y SQL de roles/RLS pasan, además de 120 casos de páginas, lint, TypeScript y build.
+
+Pendientes: edición directamente desde las diez chips y modales por bloque del perfil; Products asociado a Sales Person no tiene grupo persistido en el contrato actual. El rollout WELDOO_PROFILE_SKILLS_V21_ENABLED sigue apagado. La lectura pública de esquema confirmó HTTP 200 para professional_roles/skill_declarations, por lo que no se atribuye la dependencia a columnas inexistentes: falta verificar/activar el contrato y cerrar la paridad de interfaz. No se cambia configuración compartida ni se fabrica una competencia para representar Products.
+
+![Interacción de Certification y Skills en datos simulados](assets/v23-p05/isolated-certification-skill.jpg)

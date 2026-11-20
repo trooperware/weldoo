@@ -18,7 +18,7 @@ const variantClasses = {
 
 export function AutoDismissNotice({
   className,
-  durationMs = 3600,
+  durationMs = 3000,
   message,
   variant = "success",
 }: AutoDismissNoticeProps) {
@@ -39,6 +39,8 @@ export function AutoDismissNotice({
       setLeaving(false);
     });
 
+    if (variant === "error") return;
+
     const leaveTimer = window.setTimeout(() => {
       setLeaving(true);
     }, durationMs);
@@ -50,21 +52,21 @@ export function AutoDismissNotice({
       window.clearTimeout(leaveTimer);
       window.clearTimeout(removeTimer);
     };
-  }, [durationMs, message]);
+  }, [durationMs, message, variant]);
 
   if (!displayMessage) return null;
 
   return (
     <div
       className={cn(
-        "rounded-weldoo-sm border px-3 py-2 text-sm font-medium transition-all duration-300 ease-out",
+        "rounded-weldoo-sm border px-torch-12 py-torch-8 text-sm font-medium transition-all duration-torch-slow ease-out",
         leaving
           ? "-translate-y-1 opacity-0"
           : "translate-y-0 opacity-100",
         variantClasses[variant],
         className,
       )}
-      role="status"
+      role={variant === "error" ? "alert" : "status"}
     >
       {displayMessage}
     </div>

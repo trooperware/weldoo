@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { testAccountToolsEnabled } from "@/lib/settings/test-tools";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
@@ -97,6 +98,10 @@ function uniqueIds(ids: string[]) {
 
 export async function POST(request: Request) {
   try {
+    if (!testAccountToolsEnabled()) {
+      return NextResponse.json({ message: "Not found.", status: "error" }, { status: 404 });
+    }
+
     const payload = (await request.json().catch(() => ({}))) as ResetActivityPayload;
 
     if (payload.confirmation !== "RESET") {
@@ -122,24 +127,13 @@ export async function POST(request: Request) {
     const profileId = user.id;
     const adminSupabase = createSupabaseAdminClient();
 
-    const [companyIds, trainingProviderIds, authoredPostIds, participantRows] =
+    const [companyIds, trainingProviderIds, authoredPostIds] =
       await Promise.all([
         selectIds(adminSupabase, "companies", "owner_profile_id", profileId),
         selectIds(adminSupabase, "training_providers", "owner_profile_id", profileId),
         selectIds(adminSupabase, "posts", "author_profile_id", profileId),
-        adminSupabase
-          .from("message_conversation_participants")
-          .select("conversation_id")
-          .eq("profile_id", profileId),
       ]);
 
-    if (participantRows.error) throw participantRows.error;
-
-    const conversationIds = uniqueIds(
-      (participantRows.data as Array<{ conversation_id: string }>).map(
-        (row) => row.conversation_id,
-      ),
-    );
     const ownedJobIds = uniqueIds([
       ...(await selectIds(adminSupabase, "jobs", "created_by_profile_id", profileId)),
       ...(await selectIdsIn(adminSupabase, "jobs", "company_id", companyIds)),
@@ -164,12 +158,11 @@ export async function POST(request: Request) {
       "notifications",
       `recipient_profile_id.eq.${profileId},actor_profile_id.eq.${profileId}`,
     );
-    await deleteByOr(
-      adminSupabase,
-      "reports",
-      `reporter_profile_id.eq.${profileId},profile_id.eq.${profileId}`,
-    );
-    await deleteByIds(adminSupabase, "message_conversations", conversationIds);
+    // Only reports filed by this account: reports about it belong to moderation.
+    await deleteByColumn(adminSupabase, "reports", "reporter_profile_id", profileId);
+    // Leave shared conversations (and the other members' history) in place.
+    await deleteByColumn(adminSupabase, "messages", "sender_profile_id", profileId);
+    await deleteByColumn(adminSupabase, "message_conversation_participants", "profile_id", profileId);
     await deleteByOr(
       adminSupabase,
       "contact_requests",

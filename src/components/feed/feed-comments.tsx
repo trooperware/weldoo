@@ -1,6 +1,10 @@
 "use client";
+import { useMobile } from "@/components/ui/use-mobile";
+import { ActionSheet } from "@/components/ui/action-sheet";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 
 import { Avatar, FormError } from "@/components/ui";
 import type { CommentFieldErrors } from "@/lib/validators/comment";
@@ -56,20 +60,71 @@ export function FeedComments({
   viewerHeadline,
   viewerInitial = "W",
 }: FeedCommentsProps) {
+  const router = useRouter();
+  const submitPendingRef = useRef(false);
   const [open, setOpen] = useState(false);
   const [submitPending, setSubmitPending] = useState(false);
   const [activeMenuCommentId, setActiveMenuCommentId] = useState<string | null>(null);
+  const mobile = useMobile();
   const [deletePendingCommentId, setDeletePendingCommentId] = useState<string | null>(null);
   const [editBody, setEditBody] = useState("");
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const menuPanelRef = useRef<HTMLDivElement>(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
+  const activeMenuRef = useRef<HTMLDivElement>(null);
+  const editInputRef = useRef<HTMLTextAreaElement>(null);
   const [editPendingCommentId, setEditPendingCommentId] = useState<string | null>(null);
   const [allCommentsLoaded, setAllCommentsLoaded] = useState(comments.length >= commentCount);
   const [loadAllPending, setLoadAllPending] = useState(false);
   const [totalCommentCount, setTotalCommentCount] = useState(commentCount);
   const [visibleComments, setVisibleComments] = useState(comments);
   const [state, setState] = useState<CommentState>({});
+  const previewVersion = JSON.stringify([commentCount, comments]);
+  const [previousPreviewVersion, setPreviousPreviewVersion] = useState(previewVersion);
+  if (previousPreviewVersion !== previewVersion) {
+    setPreviousPreviewVersion(previewVersion);
+    setTotalCommentCount(commentCount);
+    setAllCommentsLoaded(comments.length >= commentCount);
+    setVisibleComments((current) => {
+      if (comments.length >= commentCount) return comments;
+      const previewIds = new Set(comments.map((item) => item.comment.id));
+      return [...comments, ...current.filter((item) => !previewIds.has(item.comment.id))];
+    });
+  }
   const shouldShowAllComments =
-    totalCommentCount > visibleComments.length && !allCommentsLoaded;
+    totalCommentCount > comments.length && !allCommentsLoaded;
+
+  useEffect(() => {
+    if (!activeMenuCommentId || mobile) return;
+    menuPanelRef.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+    function dismissOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !activeMenuRef.current?.contains(event.target) && !menuPanelRef.current?.contains(event.target)) setActiveMenuCommentId(null);
+    }
+    function dismissWithEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        activeMenuRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+        setActiveMenuCommentId(null);
+      }
+    }
+    function dismissOnViewportChange() { setActiveMenuCommentId(null); }
+    window.addEventListener("resize", dismissOnViewportChange);
+    window.addEventListener("scroll", dismissOnViewportChange, true);
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("keydown", dismissWithEscape);
+    return () => {
+      window.removeEventListener("resize", dismissOnViewportChange);
+      window.removeEventListener("scroll", dismissOnViewportChange, true);
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("keydown", dismissWithEscape);
+    };
+  }, [activeMenuCommentId, mobile]);
+
+  useEffect(() => {
+    if (!editingCommentId) return;
+    const input = editInputRef.current;
+    input?.focus();
+    if (input) input.setSelectionRange(input.value.length, input.value.length);
+  }, [editingCommentId]);
 
   useEffect(() => {
     function handleToggleComments(event: Event) {
@@ -81,20 +136,16 @@ export function FeedComments({
 
       if (detail?.postId !== postId) return;
 
-      setOpen((currentOpen) => {
-        const nextOpen = detail.open ?? !currentOpen;
+      const nextOpen = detail.open ?? !open;
+      setOpen(nextOpen);
+      if (nextOpen && detail.focus) {
+        window.requestAnimationFrame(() => {
+          const commentInput = document.getElementById(`comment-${postId}`);
+          commentInput?.scrollIntoView({ behavior: "smooth", block: "center" });
+          commentInput?.focus();
+        });
+      }
 
-        if (nextOpen && detail.focus) {
-          window.requestAnimationFrame(() => {
-            const commentInput = document.getElementById(`comment-${postId}`);
-
-            commentInput?.scrollIntoView({ behavior: "smooth", block: "center" });
-            commentInput?.focus();
-          });
-        }
-
-        return nextOpen;
-      });
     }
 
     window.addEventListener("weldoo:toggle-comments", handleToggleComments);
@@ -102,10 +153,12 @@ export function FeedComments({
     return () => {
       window.removeEventListener("weldoo:toggle-comments", handleToggleComments);
     };
-  }, [postId]);
+  }, [postId, open]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitPendingRef.current) return;
+    submitPendingRef.current = true;
     setSubmitPending(true);
     setState({});
 
@@ -148,12 +201,14 @@ export function FeedComments({
         }
       }
       setOpen(true);
+      router.refresh();
     } catch (error) {
       setState({
         message: error instanceof Error ? error.message : "Could not post comment.",
         status: "error",
       });
     } finally {
+      submitPendingRef.current = false;
       setSubmitPending(false);
     }
   }
@@ -209,6 +264,7 @@ export function FeedComments({
 
       setEditingCommentId(null);
       setEditBody("");
+      router.refresh();
     } catch (error) {
       setState({
         message: error instanceof Error ? error.message : "Could not update comment.",
@@ -244,6 +300,7 @@ export function FeedComments({
         emitCommentCountChange(postId, -1);
         setTotalCommentCount((currentCount) => Math.max(0, currentCount - 1));
       }
+      router.refresh();
     } catch (error) {
       setState({
         message: error instanceof Error ? error.message : "Could not delete comment.",
@@ -288,17 +345,17 @@ export function FeedComments({
           : "hidden border-t border-weldoo-border-light bg-white"
       }
     >
-      <div className="px-[18px] pt-3">
+      <div className="px-torch-16 pt-torch-12">
         <FormError>{state.status === "error" ? state.message : null}</FormError>
       </div>
 
       {canComment ? (
         <form
-          className="flex items-start gap-2.5 px-[18px] pb-3.5 pt-2.5"
+          className="flex items-start gap-torch-10 px-torch-16 pb-torch-14 pt-torch-10"
           onSubmit={handleSubmit}
         >
           <Avatar
-            className="mt-[3px] h-9 w-9 text-xs shadow-none"
+            className="mt-torch-2 h-[34px]! w-[34px]! text-xs! shadow-none!"
             initials={viewerInitial}
             src={viewerAvatarUrl}
           />
@@ -306,8 +363,9 @@ export function FeedComments({
             <div className="group relative">
               <textarea
                 aria-label="Add comment"
+                readOnly={submitPending}
                 aria-invalid={Boolean(state.errors?.body)}
-                className="box-border min-h-[42px] max-h-[140px] w-full resize-none overflow-y-auto rounded-full border-[1.5px] border-weldoo-border-light bg-weldoo-bg px-[18px] py-2.5 pr-12 font-sans text-[13.5px] leading-[1.45] text-weldoo-ink outline-none transition placeholder:text-[#b8b8cc] focus:rounded-[14px] focus:border-weldoo-indigo focus:bg-white focus:shadow-[0_0_0_3px_rgba(61,61,180,0.09)]"
+                className="box-border min-h-[42px] max-h-[140px] w-full resize-none overflow-y-auto rounded-full border-[1.5px] border-weldoo-border-light bg-weldoo-bg px-torch-16 py-torch-10 pr-torch-48 font-sans text-size-ui torch-mobile:text-base leading-torch-1-4 text-weldoo-ink outline-none transition placeholder:text-torch-placeholder focus:rounded-torch-cta focus:border-weldoo-indigo focus:bg-white focus:shadow-torch-ring"
                 id={`comment-${postId}`}
                 maxLength={2000}
                 name="body"
@@ -342,36 +400,36 @@ export function FeedComments({
               </button>
             </div>
             {state.errors?.body ? (
-              <p className="mt-1.5 text-xs font-medium text-red-600">{state.errors.body}</p>
+              <p className="mt-torch-6 text-xs font-medium text-red-600">{state.errors.body}</p>
             ) : null}
           </div>
         </form>
       ) : null}
 
       {visibleComments.length > 0 ? (
-        <div className="flex flex-col border-t border-weldoo-border-light py-1">
+        <div className="flex flex-col border-t border-weldoo-border-light py-torch-4">
           {visibleComments.map((comment) => (
             <article
-              className="flex items-start gap-2.5 border-weldoo-border-light/70 px-4 py-2.5 not-first:border-t"
+              className="flex items-start gap-torch-10 border-weldoo-border-light/70 px-torch-16 py-torch-10 not-first:border-t"
               key={comment.comment.id}
             >
               <Avatar
-                className="h-[34px] w-[34px] text-xs shadow-none"
+                className="h-[34px]! w-[34px]! text-xs! shadow-none!"
                 initials={(comment.author?.display_name ?? "W").slice(0, 1).toUpperCase()}
                 src={comment.author?.avatar_url}
               />
-              <div className="min-w-0 flex-1 rounded-[4px_14px_14px_14px] border border-weldoo-border-light bg-weldoo-bg px-3.5 py-2.5">
-                <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1 rounded-torch-cta rounded-tl-torch-xs border border-weldoo-border-light bg-weldoo-bg px-torch-14 py-torch-10">
+                <div className="flex items-start justify-between gap-torch-12">
                   <div className="min-w-0">
-                    <p className="text-[13px] font-bold leading-[1.3] text-weldoo-ink">
+                    <p className="text-size-meta font-bold leading-torch-1-4 text-weldoo-ink">
                       {comment.author?.display_name ?? "Weldoo member"}
                     </p>
-                    <p className="mb-1 mt-0.5 text-[11.5px] font-normal leading-[1.3] text-weldoo-muted">
+                    <p className="mb-torch-4 mt-torch-2 text-size-caption font-normal leading-torch-1-4 text-weldoo-muted">
                       {comment.author?.headline ?? "Weldoo member"}
                     </p>
                   </div>
                   {comment.canDelete ? (
-                    <div className="relative shrink-0">
+                    <div className="relative shrink-0" ref={activeMenuCommentId === comment.comment.id ? activeMenuRef : undefined}>
                       <button
                         aria-expanded={activeMenuCommentId === comment.comment.id}
                         aria-label="Comment actions"
@@ -380,53 +438,61 @@ export function FeedComments({
                           deletePendingCommentId === comment.comment.id ||
                           editPendingCommentId === comment.comment.id
                         }
-                        onClick={() =>
+                        onClick={(event) => {
+                          const rect = event.currentTarget.getBoundingClientRect();
+                          setMenuPosition({
+                            left: Math.max(8, Math.min(rect.right - 128, window.innerWidth - 136)),
+                            top: rect.bottom + 84 <= window.innerHeight ? rect.bottom + 4 : Math.max(8, rect.top - 84),
+                          });
                           setActiveMenuCommentId((currentId) =>
                             currentId === comment.comment.id ? null : comment.comment.id,
-                          )
-                        }
+                          );
+                        }}
                         type="button"
                       >
                         <MoreIcon />
                       </button>
-                      {activeMenuCommentId === comment.comment.id ? (
-                        <div className="absolute right-0 z-20 mt-1 w-32 overflow-hidden rounded-weldoo-sm border border-weldoo-border-light bg-white shadow-weldoo-lg">
+                      {activeMenuCommentId === comment.comment.id && mobile ? <ActionSheet title="Comment" open onClose={()=>setActiveMenuCommentId(null)} actions={[{label:"Edit",onSelect:()=>startEdit(comment)},{label:"Delete",destructive:true,onSelect:()=>void deleteComment(comment.comment.id)}]}/> : null}
+                      {activeMenuCommentId === comment.comment.id && !mobile ? createPortal(
+                        <div ref={menuPanelRef} style={menuPosition} className="fixed z-torch-dropdown w-32 overflow-hidden rounded-weldoo-sm border border-weldoo-border-light bg-white shadow-weldoo-lg">
                           <button
-                            className="block w-full px-3 py-2 text-left text-[12.5px] font-semibold text-weldoo-slate transition hover:bg-weldoo-bg hover:text-weldoo-ink"
+                            className="block w-full px-torch-12 py-torch-8 text-left text-size-meta font-semibold text-weldoo-slate transition hover:bg-weldoo-bg hover:text-weldoo-ink"
                             onClick={() => startEdit(comment)}
                             type="button"
                           >
                             Edit
                           </button>
                           <button
-                            className="block w-full px-3 py-2 text-left text-[12.5px] font-semibold text-red-600 transition hover:bg-red-50"
+                            className="block w-full px-torch-12 py-torch-8 text-left text-size-meta font-semibold text-red-600 transition hover:bg-red-50"
                             onClick={() => deleteComment(comment.comment.id)}
                             type="button"
                           >
                             Delete
                           </button>
-                        </div>
+                        </div>,
+                        document.body,
                       ) : null}
                     </div>
                   ) : null}
                 </div>
                 {editingCommentId === comment.comment.id ? (
-                  <div className="mt-1.5">
+                  <div className="mt-torch-6">
                     <textarea
                       aria-label="Edit comment"
-                      className="min-h-[76px] w-full resize-y rounded-weldoo-sm border border-weldoo-border-light bg-white px-3 py-2 text-[13.5px] leading-[1.55] text-weldoo-ink outline-none transition focus:border-weldoo-indigo focus:ring-4 focus:ring-weldoo-indigo/10"
+                      ref={editInputRef}
+                      className="min-h-[76px] w-full resize-y rounded-weldoo-sm border border-weldoo-border-light bg-white px-torch-12 py-torch-8 text-size-ui torch-mobile:text-base leading-torch-1-6 text-weldoo-ink outline-none transition focus:border-weldoo-indigo focus:ring-4 focus:ring-weldoo-indigo/10"
                       maxLength={2000}
                       onChange={(event) => setEditBody(event.currentTarget.value)}
                       value={editBody}
                     />
                     {state.errors?.body ? (
-                      <p className="mt-1 text-xs font-medium text-red-600">
+                      <p className="mt-torch-4 text-xs font-medium text-red-600">
                         {state.errors.body}
                       </p>
                     ) : null}
-                    <div className="mt-2 flex justify-end gap-2">
+                    <div className="mt-torch-8 flex justify-end gap-torch-8">
                       <button
-                        className="inline-flex h-8 items-center justify-center rounded-weldoo-sm border border-weldoo-border-light bg-white px-3 text-xs font-semibold text-weldoo-slate transition hover:bg-weldoo-bg"
+                        className="inline-flex h-8 items-center justify-center rounded-weldoo-sm border border-weldoo-border-light bg-white px-torch-12 text-xs font-semibold text-weldoo-slate transition hover:bg-weldoo-bg"
                         disabled={editPendingCommentId === comment.comment.id}
                         onClick={cancelEdit}
                         type="button"
@@ -434,7 +500,7 @@ export function FeedComments({
                         Cancel
                       </button>
                       <button
-                        className="inline-flex h-8 items-center justify-center rounded-weldoo-sm bg-weldoo-indigo px-3 text-xs font-semibold text-white transition hover:brightness-105 disabled:cursor-wait disabled:opacity-60"
+                        className="inline-flex h-8 items-center justify-center rounded-weldoo-sm bg-weldoo-indigo px-torch-12 text-xs font-semibold text-white transition hover:brightness-105 disabled:cursor-wait disabled:opacity-60"
                         disabled={editPendingCommentId === comment.comment.id}
                         onClick={() => saveEdit(comment.comment.id)}
                         type="button"
@@ -444,7 +510,7 @@ export function FeedComments({
                     </div>
                   </div>
                 ) : (
-                  <p className="whitespace-pre-line text-[13.5px] leading-[1.55] text-weldoo-ink">
+                  <p className="whitespace-pre-line text-size-ui torch-mobile:text-base leading-torch-1-2 [overflow-wrap:anywhere] text-weldoo-ink">
                     {comment.comment.body}
                   </p>
                 )}
@@ -453,7 +519,7 @@ export function FeedComments({
           ))}
           {shouldShowAllComments ? (
             <button
-              className="mx-4 my-1 self-start rounded-weldoo-sm px-2 py-1 text-[12.5px] font-semibold text-weldoo-muted transition hover:bg-weldoo-bg hover:text-weldoo-indigo"
+              className="mx-torch-16 my-torch-4 self-start rounded-weldoo-sm px-torch-8 py-torch-4 text-size-meta font-semibold text-weldoo-muted transition hover:bg-weldoo-bg hover:text-weldoo-indigo"
               disabled={loadAllPending}
               onClick={loadAllComments}
               type="button"

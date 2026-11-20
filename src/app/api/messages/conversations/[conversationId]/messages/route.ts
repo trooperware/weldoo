@@ -1,56 +1,17 @@
 import { NextResponse } from "next/server";
-
 import { sendMessage } from "@/lib/messages/queries";
+import { messageSchema, messageIdSchema, MessageAccessError, messageErrorResponse, privateMessageHeaders, requireMessageActor } from "@/lib/messages/access";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-type RouteContext = {
-  params: Promise<{
-    conversationId: string;
-  }>;
-};
-
-function getApiErrorMessage(error: unknown) {
-  const message =
-    error instanceof Error ? error.message : "Unable to send the message.";
-
-  if (message.includes("<!DOCTYPE html>") || message.includes("Connection timed out")) {
-    return "Supabase is not responding right now. Please try again in a few minutes.";
-  }
-
-  return message;
-}
-
+type RouteContext = { params: Promise<{ conversationId: string }> };
 export async function POST(request: Request, context: RouteContext) {
   try {
-    const { conversationId } = await context.params;
     const supabase = await createSupabaseServerClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json(
-        { message: "Sign in to send a message.", status: "error" },
-        { status: 401 },
-      );
-    }
-
-    const body = (await request.json()) as {
-      message?: unknown;
-    };
-    const message = typeof body.message === "string" ? body.message : "";
-    const sentMessage = await sendMessage(supabase, conversationId, user.id, message);
-
-    return NextResponse.json({
-      message: "Message sent.",
-      sentMessage,
-      status: "success",
-    });
-  } catch (error) {
-    return NextResponse.json(
-      { message: getApiErrorMessage(error), status: "error" },
-      { status: 500 },
-    );
-  }
+    const actor = await requireMessageActor(supabase);
+    const { conversationId } = await context.params;
+    const body = messageSchema.safeParse(await request.json().catch(() => null));
+    if (!body.success || !messageIdSchema.safeParse(conversationId).success) throw new MessageAccessError("Choose a valid conversation and write a message of 1–4000 characters.", 400);
+    const sentMessage = await sendMessage(supabase, conversationId, actor, body.data.message);
+    return NextResponse.json({ sentMessage, message: "Message sent.", status: "success" }, { headers: privateMessageHeaders });
+  } catch (error) { return messageErrorResponse(error); }
 }

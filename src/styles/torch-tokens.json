@@ -1,0 +1,863 @@
+{
+  "name": "Torch",
+  "version": 1,
+  "meta": {
+    "source": "weldoo-v23.html",
+    "note": "Values copied from the :root variables and component styles of weldoo-v23.html (desktop base + mobile layer <=760px).",
+    "synced": "2026-10-27"
+  },
+  "color": {
+    "themes": [
+      {
+        "id": "light",
+        "name": "Light"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "indigo",
+        "value": "#3d3db4",
+        "usage": "Brand and primary action colour: links, active chips and tabs, selected checkboxes, the FAB, badges. White text on it is 8.3:1."
+      },
+      {
+        "name": "indigo-d",
+        "value": "#2d2d9a",
+        "usage": "Pressed / hover state of indigo, and the text colour of an active mobile filter chip on indigo-tint."
+      },
+      {
+        "name": "indigo-bright",
+        "value": "#5558e8",
+        "usage": "End stop of the primary gradient (indigo → indigo-bright, 135deg) used on every primary CTA. Never used alone as text."
+      },
+      {
+        "name": "peri",
+        "value": "#7b7fe8",
+        "usage": "Periwinkle. Avatar gradients and the brand stripe (indigo → peri → sky → mint). Decorative only, never text on white."
+      },
+      {
+        "name": "sky",
+        "value": "#42b8d4",
+        "usage": "Secondary brand hue. Avatar gradients, the brand stripe and illustrations. Decorative only."
+      },
+      {
+        "name": "sky-d",
+        "value": "#2a9ab8",
+        "usage": "Dark stop of sky avatar and illustration gradients. Decorative only."
+      },
+      {
+        "name": "mint",
+        "value": "#5ce8b4",
+        "usage": "Accent hue: 'In person' event badge fill, 'Open to work' ring, brand stripe end. Pair with ink text, never white (1.5:1)."
+      },
+      {
+        "name": "ink",
+        "value": "#0c0c18",
+        "usage": "Primary text: titles, names, body copy and post text on white, bg and bg2 (19.4:1 on white)."
+      },
+      {
+        "name": "slate",
+        "value": "#44446a",
+        "usage": "Secondary text: roles, chip labels, icon-button glyphs, action rows (9.2:1 on white)."
+      },
+      {
+        "name": "muted",
+        "value": "#66668a",
+        "usage": "Secondary meta text everywhere: timestamps, locations, counts, post role and time on mobile, tab-bar labels. 5.5:1 on white, 5.0:1 on bg, 4.8:1 on bg2 (AA)."
+      },
+      {
+        "name": "m-muted",
+        "value": "{muted}",
+        "usage": "Alias of muted, kept because the mobile layer of weldoo-v23.html uses this name. Use muted in new work."
+      },
+      {
+        "name": "placeholder",
+        "value": "#b0b0cc",
+        "usage": "Input placeholder text only. Decorative — never for content."
+      },
+      {
+        "name": "border",
+        "value": "#e0e0ed",
+        "usage": "Control borders: chips, icon buttons, the action-sheet Cancel button, tab-bar top rule. 1.3:1 on white — controls are identified by their label, not the border alone."
+      },
+      {
+        "name": "border-strong",
+        "value": "#d6d6e8",
+        "usage": "Stronger hairline: card border on hover, sheet grip, dividers that must stay visible on bg."
+      },
+      {
+        "name": "border-focus",
+        "value": "#c7c7e8",
+        "usage": "Outline of the desktop Advanced filter button and hovered chips."
+      },
+      {
+        "name": "borderl",
+        "value": "#ebebf5",
+        "usage": "Light hairline: card borders, list dividers, sheet and CTA-bar top rules."
+      },
+      {
+        "name": "bg",
+        "value": "#f5f5fb",
+        "usage": "Page background behind cards, desktop input fill and unread notifications."
+      },
+      {
+        "name": "bg2",
+        "value": "#eeeef8",
+        "usage": "Inset fill: mobile search fields and textareas, icon-button hover, row hover, disabled button fill."
+      },
+      {
+        "name": "white",
+        "value": "#ffffff",
+        "usage": "Card, sheet, top-bar and tab-bar surface."
+      },
+      {
+        "name": "indigo-tint",
+        "value": "#e4e4f7",
+        "usage": "Active mobile filter chip fill (with indigo-d text) and the filled state of the active tab-bar icon."
+      },
+      {
+        "name": "indigo-wash",
+        "value": "rgba(61,61,180,.08)",
+        "usage": "Selected row / active desktop chip fill (job list item, jfd-btn.active, fpill.active)."
+      },
+      {
+        "name": "grip",
+        "value": "{border-strong}",
+        "usage": "Drag handle (40 × 5) at the top of every bottom sheet. Alias of border-strong."
+      },
+      {
+        "name": "scrim",
+        "value": "rgba(12,12,24,.4)",
+        "usage": "Backdrop behind bottom sheets, action sheets and modals."
+      },
+      {
+        "name": "danger",
+        "value": "#d1342f",
+        "usage": "Errors and destructive actions: invalid input borders, error messages, Delete in the action sheet. 4.9:1 on white (AA)."
+      },
+      {
+        "name": "danger-bg",
+        "value": "#fff3f3",
+        "usage": "Background of error banners and destructive confirmations, with danger text."
+      },
+      {
+        "name": "success",
+        "value": "#16a34a",
+        "usage": "Success icons, completed checkmarks and borders. 3.3:1 on white — for marks and icons only; use success-ink for text."
+      },
+      {
+        "name": "success-ink",
+        "value": "#276749",
+        "usage": "Success text and the confirmation toast background (white text 6.7:1)."
+      },
+      {
+        "name": "success-bg",
+        "value": "#f0faf5",
+        "usage": "Background of success banners and completed states, with success-ink text."
+      },
+      {
+        "name": "offer",
+        "value": "#e05c7e",
+        "usage": "'Special offer' marketplace badge and avatar gradients. White text on it is 3.5:1 — below AA for the 11px badge; flagged, kept as in the product."
+      },
+      {
+        "name": "star",
+        "value": "#f5a623",
+        "usage": "Course and product rating stars, and highlights in illustrations. Decorative; never text."
+      },
+      {
+        "name": "night",
+        "value": "#1e1e4a",
+        "usage": "Dark ground of event and webinar images (virtual events), behind white text."
+      }
+    ]
+  },
+  "type": {
+    "fonts": [],
+    "families": {
+      "sans": "'Albert Sans', system-ui, sans-serif"
+    },
+    "groups": [
+      {
+        "name": "Display",
+        "family": "sans",
+        "styles": [
+          {
+            "name": "display",
+            "fontSize": "48px",
+            "lineHeight": 1.2,
+            "fontWeight": 800,
+            "letterSpacing": "-0.02em",
+            "sample": "2,450",
+            "usage": "Hero numbers and display moments."
+          },
+          {
+            "name": "number",
+            "fontSize": "40px",
+            "lineHeight": 1.2,
+            "fontWeight": 800,
+            "letterSpacing": "-0.02em",
+            "sample": "412",
+            "usage": "Large figures (stats, counters)."
+          },
+          {
+            "name": "auth-title-m",
+            "fontSize": "32px",
+            "lineHeight": 1.2,
+            "fontWeight": 800,
+            "letterSpacing": "-0.02em",
+            "sample": "Welcome back",
+            "usage": "Login and sign-up title on mobile."
+          },
+          {
+            "name": "title",
+            "fontSize": "26px",
+            "lineHeight": 1.2,
+            "fontWeight": 800,
+            "letterSpacing": "-0.02em",
+            "sample": "Senior Welding Engineer",
+            "usage": "Detail titles (job, event, course, product) and every bottom-sheet title."
+          },
+          {
+            "name": "auth-title",
+            "fontSize": "22px",
+            "lineHeight": 1.2,
+            "fontWeight": 800,
+            "letterSpacing": "-0.02em",
+            "sample": "Welcome back",
+            "usage": "Login and sign-up title on desktop; medium titles."
+          },
+          {
+            "name": "section-title",
+            "fontSize": "18px",
+            "lineHeight": 1.2,
+            "fontWeight": 800,
+            "letterSpacing": "-0.02em",
+            "sample": "Messages",
+            "usage": "Section headers on desktop."
+          }
+        ]
+      },
+      {
+        "name": "Text",
+        "family": "sans",
+        "styles": [
+          {
+            "name": "lead",
+            "fontSize": "16.5px",
+            "lineHeight": 1.4,
+            "fontWeight": 600,
+            "sample": "Welding Engineer",
+            "usage": "Sheet options, mobile inputs (16.5px keeps iOS from zooming), sub-headings in details (700)."
+          },
+          {
+            "name": "name",
+            "fontSize": "15px",
+            "lineHeight": 1.2,
+            "fontWeight": 700,
+            "letterSpacing": "-0.01em",
+            "sample": "Pablo Castillo",
+            "usage": "Person and author names."
+          },
+          {
+            "name": "body",
+            "fontSize": "15px",
+            "lineHeight": 1.2,
+            "fontWeight": 400,
+            "sample": "Just completed the WPS qualification for our new S690QL project.",
+            "usage": "Post text and general body copy."
+          },
+          {
+            "name": "group-label",
+            "fontSize": "15px",
+            "lineHeight": 1.4,
+            "fontWeight": 700,
+            "sample": "Type of business",
+            "usage": "Advanced-filter group labels (sentence case, ink)."
+          },
+          {
+            "name": "body-long",
+            "fontSize": "14px",
+            "lineHeight": 1.75,
+            "fontWeight": 400,
+            "sample": "Siemens is looking for a Senior Product Designer to join our Digital Industries division.",
+            "usage": "Long descriptions (job, event, course, product)."
+          },
+          {
+            "name": "card-title",
+            "fontSize": "14px",
+            "lineHeight": 1.4,
+            "fontWeight": 700,
+            "sample": "TIG Welder – Stainless Steel",
+            "usage": "Job, product and event card titles."
+          },
+          {
+            "name": "ui",
+            "fontSize": "13.5px",
+            "lineHeight": 1.4,
+            "fontWeight": 600,
+            "sample": "Job type",
+            "usage": "Interface text: chips, labels, desktop buttons, menu items."
+          },
+          {
+            "name": "meta",
+            "fontSize": "12.5px",
+            "lineHeight": 1.4,
+            "fontWeight": 400,
+            "sample": "Eng. Manager · Cabify",
+            "usage": "Role and company lines, desktop chips."
+          },
+          {
+            "name": "caption",
+            "fontSize": "11.5px",
+            "lineHeight": 1.4,
+            "fontWeight": 400,
+            "sample": "6h ago",
+            "usage": "Timestamps and small meta in muted."
+          },
+          {
+            "name": "badge",
+            "fontSize": "10.5px",
+            "lineHeight": 1,
+            "fontWeight": 700,
+            "letterSpacing": "0.05em",
+            "sample": "IN PERSON",
+            "usage": "Uppercase badges, tab-bar labels (600, no uppercase) and counters."
+          }
+        ]
+      },
+      {
+        "name": "Buttons",
+        "family": "sans",
+        "styles": [
+          {
+            "name": "cta-m",
+            "fontSize": "16.5px",
+            "lineHeight": 1,
+            "fontWeight": 700,
+            "sample": "Apply now",
+            "usage": "Every bottom-fixed mobile CTA."
+          },
+          {
+            "name": "cta",
+            "fontSize": "15px",
+            "lineHeight": 1,
+            "fontWeight": 700,
+            "letterSpacing": "-0.01em",
+            "sample": "Register now",
+            "usage": "Large desktop CTAs."
+          },
+          {
+            "name": "button",
+            "fontSize": "13.5px",
+            "lineHeight": 1,
+            "fontWeight": 700,
+            "letterSpacing": "-0.01em",
+            "sample": "Apply now",
+            "usage": "Desktop pill buttons."
+          }
+        ]
+      }
+    ],
+    "note": "Thirteen sizes only: 10.5 · 11.5 · 12.5 · 13.5 · 14 · 15 · 16.5 · 18 · 22 · 26 · 32 · 40 · 48. Weights 400–800. Line heights 1 · 1.2 · 1.4 · 1.6 · 1.75. Tracking -0.02em titles, -0.01em names and buttons, 0.05em uppercase."
+  },
+  "spacing": {
+    "note": "Thirteen steps. Padding, margin and gap use only these values (layout offsets of 60px+ are free).",
+    "tokens": [
+      {
+        "name": "space-2",
+        "value": "2px",
+        "usage": "Hairline nudges: badge offsets, tight icon gaps."
+      },
+      {
+        "name": "space-4",
+        "value": "4px",
+        "usage": "Tab-bar icon-to-label gap; tight stacks."
+      },
+      {
+        "name": "space-6",
+        "value": "6px",
+        "usage": "Icon-to-label gap inside chips and buttons."
+      },
+      {
+        "name": "space-8",
+        "value": "8px",
+        "usage": "Gap between chips; between the search field and icon buttons."
+      },
+      {
+        "name": "space-10",
+        "value": "10px",
+        "usage": "Gap between CTAs in the bottom bar and between mobile cards."
+      },
+      {
+        "name": "space-12",
+        "value": "12px",
+        "usage": "Avatar-to-text gap; CTA-bar vertical padding."
+      },
+      {
+        "name": "space-14",
+        "value": "14px",
+        "usage": "Inner padding of mobile cards and list rows."
+      },
+      {
+        "name": "space-16",
+        "value": "16px",
+        "usage": "Mobile side gutter, card padding, FAB offset."
+      },
+      {
+        "name": "space-20",
+        "value": "20px",
+        "usage": "Desktop card and modal header padding."
+      },
+      {
+        "name": "space-24",
+        "value": "24px",
+        "usage": "Bottom-sheet and modal side padding."
+      },
+      {
+        "name": "space-32",
+        "value": "32px",
+        "usage": "Section padding on desktop; large blocks."
+      },
+      {
+        "name": "space-40",
+        "value": "40px",
+        "usage": "Gap between groups in the Advanced filter sheet."
+      },
+      {
+        "name": "space-48",
+        "value": "48px",
+        "usage": "Page-level vertical rhythm, empty states."
+      }
+    ]
+  },
+  "radius": {
+    "tokens": [
+      {
+        "name": "radius-xs",
+        "value": "4px",
+        "usage": "Desktop checkbox (16px) in dropdown panels."
+      },
+      {
+        "name": "radius-sm",
+        "value": "8px",
+        "usage": "Logos, thumbnails, small buttons and the 24px checkbox in mobile sheets."
+      },
+      {
+        "name": "radius-input",
+        "value": "10px",
+        "usage": "Desktop text inputs."
+      },
+      {
+        "name": "radius-md",
+        "value": "12px",
+        "usage": "Desktop cards and panels, the desktop login button; mobile search fields and icon buttons."
+      },
+      {
+        "name": "radius-cta",
+        "value": "14px",
+        "usage": "Every bottom-fixed mobile CTA and the action-sheet Cancel button."
+      },
+      {
+        "name": "radius-lg",
+        "value": "16px",
+        "usage": "Event, person, course, product and mobile list cards."
+      },
+      {
+        "name": "radius-chip",
+        "value": "17px",
+        "usage": "34px mobile filter chips (half the height)."
+      },
+      {
+        "name": "radius-fab",
+        "value": "18px",
+        "usage": "The 56px floating action button."
+      },
+      {
+        "name": "radius-sheet",
+        "value": "22px",
+        "usage": "Top corners of every bottom sheet and the corners of desktop modals."
+      },
+      {
+        "name": "radius-pill",
+        "value": "100px",
+        "usage": "Desktop pill buttons, chips and badges; tiny bars such as the sheet grip and the active-row indicator."
+      },
+      {
+        "name": "radius-round",
+        "value": "50%",
+        "usage": "Avatars, notification dots, round icon buttons and any circular element."
+      }
+    ],
+    "note": "Eleven radii. Two shapes are deliberate exceptions: chat bubbles (18px with a 6px tail corner) and indicator bars with two square corners."
+  },
+  "shadow": {
+    "note": "Nine shadows, all tinted with indigo or ink — never pure black. Elevation has four steps (sm → xl); primary buttons have their own rest/hover pair; mobile cards carry no shadow.",
+    "tokens": [
+      {
+        "name": "sh-sm",
+        "value": "0 1px 3px rgba(61,61,180,.06), 0 1px 2px rgba(12,12,24,.04)",
+        "usage": "Resting cards, chips and the desktop search field."
+      },
+      {
+        "name": "sh-md",
+        "value": "0 4px 16px rgba(61,61,180,.09), 0 2px 6px rgba(12,12,24,.05)",
+        "usage": "Card hover on desktop, toasts."
+      },
+      {
+        "name": "sh-lg",
+        "value": "0 8px 32px rgba(61,61,180,.12), 0 3px 10px rgba(12,12,24,.06)",
+        "usage": "Dropdown panels, lifted card hover, the side drawer."
+      },
+      {
+        "name": "sh-xl",
+        "value": "0 16px 48px rgba(61,61,180,.15), 0 6px 18px rgba(12,12,24,.07)",
+        "usage": "Desktop modals and dialogs."
+      },
+      {
+        "name": "sh-cta",
+        "value": "0 2px 8px rgba(61,61,180,.25)",
+        "usage": "Every primary (gradient) button at rest, and initials avatars."
+      },
+      {
+        "name": "sh-cta-hover",
+        "value": "0 4px 14px rgba(61,61,180,.32)",
+        "usage": "Primary button hover on desktop."
+      },
+      {
+        "name": "sh-fab",
+        "value": "0 8px 24px rgba(61,61,180,.35)",
+        "usage": "The mobile floating action button."
+      },
+      {
+        "name": "sh-sheet",
+        "value": "0 -8px 32px rgba(12,12,24,.18)",
+        "usage": "Bottom sheets, detail sheets and action sheets."
+      },
+      {
+        "name": "ring",
+        "value": "0 0 0 3px rgba(61,61,180,.1)",
+        "usage": "Focus ring on inputs and the search field; active desktop segmented chip."
+      }
+    ]
+  },
+  "size": {
+    "note": "Fixed control heights. Buttons, fields and chips use only these.",
+    "tokens": [
+      {
+        "name": "h-chip",
+        "value": "32px",
+        "usage": "Desktop filter chips and small pill buttons."
+      },
+      {
+        "name": "h-chip-m",
+        "value": "34px",
+        "usage": "Mobile filter and category chips."
+      },
+      {
+        "name": "h-control",
+        "value": "36px",
+        "usage": "Compact desktop buttons (Connect, View details) and 36px icon buttons."
+      },
+      {
+        "name": "h-button",
+        "value": "40px",
+        "usage": "Desktop pill buttons (Apply now, Save) and desktop search."
+      },
+      {
+        "name": "h-field-m",
+        "value": "42px",
+        "usage": "Inputs, mobile search field and the square icon buttons beside it."
+      },
+      {
+        "name": "h-touch",
+        "value": "44px",
+        "usage": "Minimum touch target: header icon buttons, sheet close button."
+      },
+      {
+        "name": "h-cta",
+        "value": "48px",
+        "usage": "Large desktop CTA (Register now, Sign in)."
+      },
+      {
+        "name": "h-cta-m",
+        "value": "54px",
+        "usage": "Every bottom-fixed mobile CTA; Save / Share squares are 54 × 54."
+      },
+      {
+        "name": "h-fab",
+        "value": "56px",
+        "usage": "Floating action button."
+      },
+      {
+        "name": "h-tabbar",
+        "value": "58px",
+        "usage": "Mobile tab bar, plus the bottom safe-area inset."
+      },
+      {
+        "name": "h-topbar",
+        "value": "60px",
+        "usage": "Top bar, plus the top safe-area inset on mobile."
+      }
+    ]
+  },
+  "iconSize": {
+    "note": "Icons are 24-unit stroke SVGs drawn at one of four sizes.",
+    "tokens": [
+      {
+        "name": "icon-sm",
+        "value": "14px",
+        "usage": "Inside chips, pills and meta lines."
+      },
+      {
+        "name": "icon-md",
+        "value": "16px",
+        "usage": "Inside buttons, menu items and inputs."
+      },
+      {
+        "name": "icon-lg",
+        "value": "20px",
+        "usage": "Icon buttons, sheet close, search row."
+      },
+      {
+        "name": "icon-xl",
+        "value": "24px",
+        "usage": "Tab bar, action sheets, FAB and header icons."
+      }
+    ]
+  },
+  "strokeWidth": {
+    "note": "Stroke widths for 24-unit icons.",
+    "tokens": [
+      {
+        "name": "stroke-regular",
+        "value": "1.8",
+        "usage": "Default for every icon."
+      },
+      {
+        "name": "stroke-strong",
+        "value": "2",
+        "usage": "Small icons (14px) and icons inside filled buttons."
+      },
+      {
+        "name": "stroke-bold",
+        "value": "2.5",
+        "usage": "Checkmarks, chevrons and the FAB plus."
+      }
+    ]
+  },
+  "borderWidth": {
+    "note": "Three border widths.",
+    "tokens": [
+      {
+        "name": "bw-hair",
+        "value": "1px",
+        "usage": "Card borders, dividers, top rules of bars and sheets."
+      },
+      {
+        "name": "bw-control",
+        "value": "1.5px",
+        "usage": "Chips, inputs, outlined buttons and checkboxes."
+      },
+      {
+        "name": "bw-active",
+        "value": "2px",
+        "usage": "Active tab underline and selected indicators."
+      }
+    ]
+  },
+  "transition": {
+    "note": "Three durations and one curve. Write transitions as `<property> var(--dur-…) var(--ease)`.",
+    "tokens": [
+      {
+        "name": "dur-fast",
+        "value": ".15s",
+        "usage": "Hover and press feedback."
+      },
+      {
+        "name": "dur-base",
+        "value": ".18s",
+        "usage": "State changes: colour, border, shadow, toggles."
+      },
+      {
+        "name": "dur-slow",
+        "value": ".3s",
+        "usage": "Sheets and modals entering, page fades."
+      },
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.22,1,.36,1)",
+        "usage": "Every transition and entrance."
+      },
+      {
+        "name": "ease-pop",
+        "value": "cubic-bezier(.34,1.56,.64,1)",
+        "usage": "Only the Like reaction pop."
+      }
+    ]
+  },
+  "zIndex": {
+    "note": "Named layers, bottom to top. Use the name, never a raw number.",
+    "tokens": [
+      {
+        "name": "z-raised",
+        "value": "20",
+        "usage": "Elements raised inside a component (sticky grip bar, card menus)."
+      },
+      {
+        "name": "z-dropdown",
+        "value": "50",
+        "usage": "Dropdown panels anchored to a control."
+      },
+      {
+        "name": "z-sticky",
+        "value": "100",
+        "usage": "Sticky headers and tooltips."
+      },
+      {
+        "name": "z-topbar",
+        "value": "200",
+        "usage": "Top bar and its dropdowns."
+      },
+      {
+        "name": "z-overlay",
+        "value": "300",
+        "usage": "Full-screen mobile overlays (chat, notifications)."
+      },
+      {
+        "name": "z-cta",
+        "value": "380",
+        "usage": "Bottom-fixed CTA bar on full pages."
+      },
+      {
+        "name": "z-fab",
+        "value": "390",
+        "usage": "Floating action button."
+      },
+      {
+        "name": "z-tabbar",
+        "value": "400",
+        "usage": "Mobile tab bar."
+      },
+      {
+        "name": "z-scrim",
+        "value": "440",
+        "usage": "Scrim and backdrop behind sheets."
+      },
+      {
+        "name": "z-sheet",
+        "value": "450",
+        "usage": "Detail and form sheets."
+      },
+      {
+        "name": "z-sheet-cta",
+        "value": "460",
+        "usage": "CTA bar pinned inside a sheet."
+      },
+      {
+        "name": "z-drawer",
+        "value": "500",
+        "usage": "Profile drawer (its panel sits one above)."
+      },
+      {
+        "name": "z-modal",
+        "value": "600",
+        "usage": "Desktop modals: composer, new message, profile edit."
+      },
+      {
+        "name": "z-modal-top",
+        "value": "700",
+        "usage": "Filter sheets, form-edit modal, date pickers."
+      },
+      {
+        "name": "z-action",
+        "value": "720",
+        "usage": "Action sheets."
+      },
+      {
+        "name": "z-toast",
+        "value": "9999",
+        "usage": "Toasts and confirmations."
+      },
+      {
+        "name": "z-top",
+        "value": "10000",
+        "usage": "Emergency top layer: share menu, full-screen viewers."
+      }
+    ]
+  },
+  "breakpoint": {
+    "note": "Three layouts.",
+    "tokens": [
+      {
+        "name": "bp-mobile",
+        "value": "760px",
+        "usage": "max-width: the mobile layer (native-app patterns)."
+      },
+      {
+        "name": "bp-tablet",
+        "value": "960px",
+        "usage": "max-width: tablet — single-column detail, two-column grids."
+      },
+      {
+        "name": "bp-desktop",
+        "value": "961px",
+        "usage": "min-width: full desktop layout."
+      }
+    ]
+  },
+  "gradient": {
+    "note": "Ten gradients, all at 135deg. Avatars and covers pick from this set only.",
+    "tokens": [
+      {
+        "name": "g-indigo",
+        "value": "linear-gradient(135deg,#3d3db4,#5558e8)",
+        "usage": "Primary buttons (--grad), default avatar."
+      },
+      {
+        "name": "g-sky",
+        "value": "linear-gradient(135deg,#42b8d4,#2a9ab8)",
+        "usage": "Avatar."
+      },
+      {
+        "name": "g-mint",
+        "value": "linear-gradient(135deg,#5ce8b4,#3ac898)",
+        "usage": "Avatar, success highlights."
+      },
+      {
+        "name": "g-ocean",
+        "value": "linear-gradient(135deg,#42b8d4,#3d3db4)",
+        "usage": "Avatar, profile covers."
+      },
+      {
+        "name": "g-rose",
+        "value": "linear-gradient(135deg,#e05c7e,#7b7fe8)",
+        "usage": "Avatar."
+      },
+      {
+        "name": "g-sunset",
+        "value": "linear-gradient(135deg,#f5a623,#e05c7e)",
+        "usage": "Avatar, course thumbnails."
+      },
+      {
+        "name": "g-ember",
+        "value": "linear-gradient(135deg,#8e2828,#d1342f)",
+        "usage": "Company logos and covers in red."
+      },
+      {
+        "name": "g-night",
+        "value": "linear-gradient(135deg,#1e1e4a,#3d3db4)",
+        "usage": "Dark covers: virtual events, webinars."
+      },
+      {
+        "name": "g-deep",
+        "value": "linear-gradient(135deg,#0a2a3a,#0e4a5a)",
+        "usage": "Dark covers: inspection and engineering content."
+      },
+      {
+        "name": "g-forest",
+        "value": "linear-gradient(135deg,#0a2a1a,#0e3a2a)",
+        "usage": "Dark covers: in-person events."
+      }
+    ]
+  }
+}

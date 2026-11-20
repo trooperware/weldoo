@@ -44,11 +44,11 @@ export function ContactRequestActions({
   }
 
   return (
-    <div className="mt-5 space-y-3">
+    <div className="mt-torch-20 space-y-torch-12">
       {!archived ? (
-        <div className="grid gap-2 sm:inline-grid sm:grid-cols-2">
+        <div className="grid gap-torch-8 torch-wide:inline-grid torch-wide:grid-cols-2">
           <button
-            className="inline-flex h-10 items-center justify-center rounded-full bg-weldoo-indigo px-5 text-[13px] font-bold text-white shadow-weldoo-sm transition hover:brightness-105 disabled:opacity-60"
+            className="inline-flex h-10 items-center justify-center rounded-full bg-weldoo-indigo px-torch-20 text-size-meta font-bold text-white shadow-weldoo-sm transition hover:brightness-105 disabled:opacity-60"
             disabled={Boolean(pendingAction)}
             onClick={() => updateContactRequest("accept")}
             type="button"
@@ -56,7 +56,7 @@ export function ContactRequestActions({
             {pendingAction === "accept" ? "Accepting" : "Accept request"}
           </button>
           <button
-            className="inline-flex h-10 items-center justify-center rounded-full border border-weldoo-border-light bg-white px-5 text-[13px] font-bold text-weldoo-slate transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:opacity-60"
+            className="inline-flex h-10 items-center justify-center rounded-full border border-weldoo-border-light bg-white px-torch-20 text-size-meta font-bold text-weldoo-slate transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:opacity-60"
             disabled={Boolean(pendingAction)}
             onClick={() => updateContactRequest("reject")}
             type="button"
@@ -65,10 +65,10 @@ export function ContactRequestActions({
           </button>
         </div>
       ) : null}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-torch-8">
         {!read ? (
           <button
-            className="inline-flex h-8 items-center justify-center rounded-full border border-weldoo-border-light bg-white px-3 text-[12px] font-semibold text-weldoo-slate transition hover:border-weldoo-indigo hover:text-weldoo-indigo disabled:opacity-60"
+            className="inline-flex h-8 items-center justify-center rounded-full border border-weldoo-border-light bg-white px-torch-12 text-size-caption font-semibold text-weldoo-slate transition hover:border-weldoo-indigo hover:text-weldoo-indigo disabled:opacity-60"
             disabled={Boolean(pendingAction)}
             onClick={() => updateContactRequest("mark_read")}
             type="button"
@@ -77,7 +77,7 @@ export function ContactRequestActions({
           </button>
         ) : null}
         <button
-          className="inline-flex h-8 items-center justify-center rounded-full border border-weldoo-border-light bg-white px-3 text-[12px] font-semibold text-weldoo-slate transition hover:border-weldoo-indigo hover:text-weldoo-indigo disabled:opacity-60"
+          className="inline-flex h-8 items-center justify-center rounded-full border border-weldoo-border-light bg-white px-torch-12 text-size-caption font-semibold text-weldoo-slate transition hover:border-weldoo-indigo hover:text-weldoo-indigo disabled:opacity-60"
           disabled={Boolean(pendingAction)}
           onClick={() => updateContactRequest(archived ? "unarchive" : "archive")}
           type="button"

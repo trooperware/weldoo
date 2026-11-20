@@ -51,12 +51,12 @@ export function ResetTestActivityCard() {
   }
 
   return (
-    <div className="flex items-center justify-between gap-4 px-5 py-4">
+    <div className="flex items-center justify-between gap-torch-16 px-torch-20 py-torch-16">
       <div>
-        <p className="text-[13.2px] font-medium text-amber-700">
+        <p className="text-size-ui font-medium text-amber-700">
           Reset test activity
         </p>
-        <p className="mt-0.5 text-[11.5px] text-weldoo-muted">
+        <p className="mt-torch-2 text-size-caption text-weldoo-muted">
           Clear messages, notifications, posts, saved items, applications, and
           connections while keeping this account and profile.
         </p>
@@ -100,19 +100,19 @@ export function ResetTestActivityCard() {
         open={modalOpen}
         title="Reset test activity?"
       >
-        <div className="space-y-4">
-          <p className="text-sm leading-6 text-weldoo-muted">
+        <div className="space-y-torch-16">
+          <p className="text-sm leading-torch-1-4 text-weldoo-muted">
             This removes your conversations, messages, notifications, feed activity,
             saved items, job applications, course interests, contact requests, and
             network connections. Your login, base profile, onboarding status, company
             profile, training provider profile, or professional profile are preserved.
           </p>
           <label className="block">
-            <span className="text-[12.5px] font-semibold text-weldoo-ink">
+            <span className="torch-field-label">
               Type RESET to confirm
             </span>
             <input
-              className="mt-2 h-10 w-full rounded-weldoo-sm border border-weldoo-border-light bg-weldoo-bg px-3 text-sm text-weldoo-ink outline-none transition focus:border-weldoo-indigo focus:bg-white"
+              className="torch-field mt-torch-6"
               onChange={(event) => setConfirmation(event.target.value)}
               value={confirmation}
             />

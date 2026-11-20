@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
-import { AutoDismissNotice, Button, FormError, Modal, Select, Textarea } from "@/components/ui";
+import { Button, FormError, Select, Textarea } from "@/components/ui";
+import { FeedDialog } from "@/components/feed/feed-dialog";
 import type { ReportFieldErrors } from "@/lib/validators/report";
 
 type ReportContentButtonProps = {
+  compact?: boolean;
   commentId?: string;
   postId?: string;
   targetLabel: string;
@@ -19,11 +21,13 @@ type ReportState = {
 };
 
 export function ReportContentButton({
+  compact = false,
   commentId,
   postId,
   targetLabel,
   targetType,
 }: ReportContentButtonProps) {
+  const pendingRef = useRef(false);
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [reported, setReported] = useState(false);
@@ -31,7 +35,8 @@ export function ReportContentButton({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || reported) return;
+    if (pendingRef.current || reported) return;
+    pendingRef.current = true;
 
     setPending(true);
     setState({});
@@ -43,7 +48,7 @@ export function ReportContentButton({
       });
       const payload = (await response.json()) as ReportState;
 
-      if (!response.ok || payload.status === "error") {
+      if (!response.ok || payload.status !== "success") {
         setState(payload);
         return;
       }
@@ -59,6 +64,7 @@ export function ReportContentButton({
         status: "error",
       });
     } finally {
+      pendingRef.current = false;
       setPending(false);
     }
   }
@@ -67,7 +73,9 @@ export function ReportContentButton({
     <>
       <Button
         aria-pressed={reported}
-        className="h-7 rounded-full px-2 text-[11.5px] font-semibold"
+        className={compact ? "flex w-full justify-start! rounded-lg! px-torch-12! py-torch-10! text-size-meta! font-medium!" : "h-7 rounded-full px-torch-8 text-size-caption font-semibold"}
+        data-close-action-menu
+        role={compact ? "menuitem" : undefined}
         disabled={reported}
         onClick={() => setOpen(true)}
         size="sm"
@@ -90,7 +98,8 @@ export function ReportContentButton({
         </svg>
         {reported ? "Reported" : "Report"}
       </Button>
-      <Modal
+      <FeedDialog
+        busy={pending}
         description={`Tell us why this ${targetLabel} should be reviewed.`}
         footer={
           <>
@@ -109,6 +118,7 @@ export function ReportContentButton({
           </>
         }
         onOpenChange={(nextOpen) => {
+          if (pendingRef.current) return;
           setOpen(nextOpen);
           if (!nextOpen && !reported) setState({});
         }}
@@ -116,7 +126,7 @@ export function ReportContentButton({
         title={`Report ${targetLabel}`}
       >
         <form
-          className="space-y-4"
+          className="space-y-torch-16"
           id={`report-${targetType}-${postId ?? commentId}`}
           onSubmit={handleSubmit}
         >
@@ -124,7 +134,7 @@ export function ReportContentButton({
           {postId ? <input name="postId" type="hidden" value={postId} /> : null}
           {commentId ? <input name="commentId" type="hidden" value={commentId} /> : null}
           <FormError>{state.status === "error" ? state.message : null}</FormError>
-          <AutoDismissNotice message={state.status === "success" ? state.message : null} />
+          {state.status === "success" ? <p className="text-sm font-medium text-weldoo-indigo" role="status">{state.message}</p> : null}
           {reported || state.status === "success" ? null : (
             <>
               <Select
@@ -132,6 +142,7 @@ export function ReportContentButton({
                 id={`reason-${targetType}-${postId ?? commentId}`}
                 label="Reason"
                 name="reason"
+                disabled={pending}
               >
                 <option value="">Select a reason</option>
                 <option value="Spam or scam">Spam or scam</option>
@@ -146,13 +157,15 @@ export function ReportContentButton({
                 error={state.errors?.note}
                 id={`note-${targetType}-${postId ?? commentId}`}
                 label="Optional note"
+                maxLength={2000}
+                readOnly={pending}
                 name="note"
                 placeholder="Add context for the moderation team."
               />
             </>
           )}
         </form>
-      </Modal>
+      </FeedDialog>
     </>
   );
 }

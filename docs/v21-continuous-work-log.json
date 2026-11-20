@@ -1,0 +1,233 @@
+{
+  "startedAt": "2026-10-18T09:13:15Z",
+  "authorization": "Jobs/A01–A06/M01 validados. Solo S01 autorizada en local; implementada/revisada, pendiente de validación. S02 no iniciada y automatización PAUSED.",
+  "tasks": [
+    {
+      "code": "E15",
+      "name": "Compartir Events y copiar enlace",
+      "startedAt": "2026-10-18T09:13:15Z",
+      "status": "implemented_local_pending_user_review",
+      "endedAt": "2026-10-18T09:14:52Z",
+      "seconds": 97
+    },
+    {
+      "code": "E16",
+      "name": "Exportación de Events al calendario",
+      "startedAt": "2026-10-18T09:14:52Z",
+      "status": "implemented_local_pending_user_review",
+      "endedAt": "2026-10-18T09:37:36Z",
+      "seconds": 1364,
+      "toolWaitSeconds": 1307.8
+    },
+    {
+      "code": "E17",
+      "name": "Revisión integrada de Events y pendientes",
+      "startedAt": "2026-10-18T09:37:36Z",
+      "status": "reviewed_local_pending_user_review",
+      "endedAt": "2026-10-18T09:38:23Z",
+      "seconds": 47
+    },
+    {
+      "code": "J01",
+      "name": "Composición, tarjetas y navegación de Jobs",
+      "startedAt": "2026-10-18T09:38:23Z",
+      "status": "validated_by_user",
+      "endedAt": "2026-10-18T09:40:16Z",
+      "seconds": 113,
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: Jobs validat, endavant amb A01."
+    },
+    {
+      "code": "J02",
+      "name": "Filtros, búsqueda y paginación de Jobs",
+      "startedAt": "2026-10-18T09:40:16Z",
+      "status": "validated_by_user",
+      "endedAt": "2026-10-18T09:45:03Z",
+      "seconds": 287,
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: Jobs validat, endavant amb A01."
+    },
+    {
+      "code": "J03",
+      "name": "Detalle, compartir y retorno de Jobs",
+      "startedAt": "2026-10-18T09:45:03Z",
+      "status": "validated_by_user",
+      "endedAt": "2026-10-18T09:47:03Z",
+      "seconds": 120,
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: Jobs validat, endavant amb A01."
+    },
+    {
+      "code": "J04",
+      "name": "Gestión de Jobs y permisos de candidatura",
+      "startedAt": "2026-10-18T09:47:03Z",
+      "status": "validated_by_user",
+      "endedAt": "2026-10-18T09:59:33Z",
+      "seconds": 750,
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: Jobs validat, endavant amb A01."
+    },
+    {
+      "code": "J05",
+      "name": "Requisitos técnicos y continuidad de Jobs",
+      "startedAt": "2026-10-18T10:04:15Z",
+      "endedAt": "2026-10-18T10:08:03Z",
+      "seconds": 228,
+      "status": "validated_by_user",
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: Jobs validat, endavant amb A01."
+    },
+    {
+      "code": "J06",
+      "name": "Paginación del gestor y candidaturas de Jobs",
+      "startedAt": "2026-10-18T10:08:09Z",
+      "endedAt": "2026-10-18T10:12:16Z",
+      "seconds": 247,
+      "status": "validated_by_user",
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: Jobs validat, endavant amb A01."
+    },
+    {
+      "code": "J07",
+      "name": "Campos y filtros técnicos de Jobs",
+      "startedAt": "2026-10-18T10:12:23Z",
+      "endedAt": "2026-10-18T10:21:31Z",
+      "seconds": 548,
+      "status": "validated_by_user",
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: Jobs validat, endavant amb A01."
+    },
+    {
+      "code": "J08",
+      "name": "Período salarial y filtro de Salary",
+      "startedAt": "2026-10-18T10:21:53Z",
+      "endedAt": "2026-10-18T10:27:09Z",
+      "seconds": 316,
+      "status": "validated_by_user",
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: Jobs validat, endavant amb A01."
+    },
+    {
+      "code": "J09",
+      "name": "Revisión integrada de Jobs y pendientes",
+      "startedAt": "2026-10-18T10:27:45Z",
+      "endedAt": "2026-10-18T10:36:46Z",
+      "seconds": 541,
+      "status": "validated_by_user",
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: Jobs validat, endavant amb A01."
+    },
+    {
+      "code": "A01",
+      "name": "Composición y catálogo de Academy",
+      "startedAt": "2026-10-18T10:38:18Z",
+      "endedAt": "2026-10-18T12:10:36Z",
+      "seconds": 397,
+      "status": "validated_by_user",
+      "notes": "397s medidos en dos segmentos, sin inactividad entre ellos.",
+      "segments": [
+        {
+          "startedAt": "2026-10-18T10:38:18Z",
+          "endedAt": "2026-10-18T10:39:33Z",
+          "seconds": 75,
+          "work": "Lectura preliminar, detenida por el usuario"
+        },
+        {
+          "startedAt": "2026-10-18T12:05:14Z",
+          "endedAt": "2026-10-18T12:10:36Z",
+          "seconds": 322,
+          "work": "Implementación, pruebas, evidencia y documentación autorizadas solo para A01"
+        }
+      ],
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: A01 validada, endavant amb A02."
+    },
+    {
+      "code": "A02",
+      "name": "Filtros, búsqueda y paginación de Academy",
+      "startedAt": "2026-10-18T12:25:21Z",
+      "endedAt": "2026-10-18T12:33:21Z",
+      "seconds": 480,
+      "status": "validated_by_user",
+      "notes": "Implementación, pruebas SQL/API/RLS y regresiónEvents, evidencia UI y documentación. Solo local; A03 sin iniciar, automatización PAUSED.",
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: A02 validada, endavant amb A03."
+    },
+    {
+      "code": "A03",
+      "name": "Detalle y acciones de Academy",
+      "startedAt": "2026-10-18T12:47:20Z",
+      "endedAt": "2026-10-18T12:53:32Z",
+      "seconds": 372,
+      "status": "validated_by_user",
+      "notes": "Implementación, SQL/API/RLS y render, regresión A02/Events, lint/build, UI/evidencia/documentación. Solo local. A04 sin iniciar; automatización PAUSED.",
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: A03 validada, endavant amb A04."
+    },
+    {
+      "code": "A04",
+      "name": "Gestión de Academy",
+      "startedAt": "2026-10-18T13:04:18Z",
+      "endedAt": "2026-10-18T13:13:27Z",
+      "seconds": 549,
+      "status": "validated_by_user",
+      "notes": "Implementación, SQL/API/RLS/concurrencia/render, regresionesEvents/A03, lint/build, revisiónUI/evidencia/documentación.0035índices solo temporal. A05sin iniciar; automatización PAUSED.",
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: A04 validada, endavant amb A05."
+    },
+    {
+      "code": "A05",
+      "name": "Courses personal y perfil",
+      "startedAt": "2026-10-18T13:23:01Z",
+      "endedAt": "2026-10-18T13:29:07Z",
+      "seconds": 366,
+      "status": "validated_by_user",
+      "notes": "Implementación, SQL/API/RLS/render, regresiones perfil/Events/A03/A04, lint/build/TypeScript, revisión UI320 y documentación. Sin nueva migración. A06 sin iniciar; automatización PAUSED.",
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: A05 validada, endavant amb A06."
+    },
+    {
+      "code": "A06",
+      "name": "Revisión integrada de Academy y pendientes",
+      "startedAt": "2026-10-18T13:29:31Z",
+      "endedAt": "2026-10-18T13:34:18Z",
+      "seconds": 287,
+      "status": "validated_by_user",
+      "notes": "Comparativa HTML/DOCX; tres correcciones (ubicación explícita, Create activo, recuperación contexto); ciclo integrado SQL/API/RLS, A01–A05 y regresiones Events/perfil, lint/build/UI320/961, preflight0034 y documentación de pendientes. Sin nueva migración/deploy.",
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: A06 validada. Solicita siguiente tarea de My Activity/Settings, local y una a una."
+    },
+    {
+      "code": "M01",
+      "name": "Ajuste visual y revisión integrada de My Activity",
+      "startedAt": "2026-10-18T13:36:24Z",
+      "endedAt": "2026-10-18T13:42:02Z",
+      "seconds": 338,
+      "status": "validated_by_user",
+      "notes": "Composición225/centro/280, actor y comentario dentro de tarjeta, filtros sólidos/mobile320 y recuperación primera página; SQL/RLS/render, regresionesPerfil/Academy, lint/build, pruebas UI de acciones/paginación/error/roles y documentación. Sin nuevas consultas/migraciones/deploy. S01 sin iniciar.",
+      "validatedOn": "2026-10-18",
+      "validationNote": "Usuario: M01 validada, endavant amb S01."
+    },
+    {
+      "code": "S01",
+      "name": "Composición y navegación de Settings",
+      "startedAt": "2026-10-18T13:44:35Z",
+      "endedAt": "2026-10-18T13:50:45Z",
+      "seconds": 370,
+      "status": "implemented_local_pending_user_review",
+      "notes": "Navegación5apartados/URL/activo/recarga, composición900/220/20 y responsive760, identidad privada/roles/herramientas conservadas, preferencias y facturación futuras explícitas. Render15casos/guardas, regresiónM01/120Perfil, lint/build/UI320/761 y documentación. S02sin iniciar; sin nuevas APIs/migraciones/deploy."
+    }
+  ],
+  "automationId": "continuar-weldoo-v21-en-local",
+  "nextTask": {
+    "code": "S02",
+    "name": "Configuración de cuenta",
+    "status": "not_started_waiting_for_s01_validation_and_authorization"
+  },
+  "recordedSeconds": 7817,
+  "knownToolWaitSeconds": 1307.8,
+  "continuationStatus": "waiting_for_user_validation",
+  "authorizationHistory": [
+    "Continuar las tareas locales sin validación entre unidades; registrar duración. No implica aceptación de E14 ni deploy."
+  ]
+}

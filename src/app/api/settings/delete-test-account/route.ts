@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 
 import { getServerSupabaseEnv } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { testAccountToolsEnabled } from "@/lib/settings/test-tools";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type DeleteAccountPayload = {
@@ -25,6 +26,10 @@ async function clearSupabaseAuthCookies() {
 
 export async function DELETE(request: Request) {
   try {
+    if (!testAccountToolsEnabled()) {
+      return NextResponse.json({ message: "Not found.", status: "error" }, { status: 404 });
+    }
+
     const payload = (await request.json().catch(() => ({}))) as DeleteAccountPayload;
 
     if (payload.confirmation !== "DELETE") {

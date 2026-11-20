@@ -1,27 +1,16 @@
-import type { SelectHTMLAttributes } from "react";
+"use client";
 
+import { useId, type SelectHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
-
-type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
-  label?: string;
-  error?: string;
-};
-
-export function Select({ className, error, id, label, ...props }: SelectProps) {
-  return (
-    <label className="block space-y-1.5" htmlFor={id}>
-      {label ? <span className="text-[13.5px] font-bold">{label}</span> : null}
-      <select
-        aria-invalid={Boolean(error)}
-        className={cn(
-          "h-10 w-full rounded-weldoo-sm border border-weldoo-border-light bg-weldoo-bg px-3 text-sm outline-none transition focus:border-weldoo-indigo focus:bg-white focus:ring-4 focus:ring-weldoo-indigo/10",
-          error && "border-red-300 focus:border-red-500 focus:ring-red-500/10",
-          className,
-        )}
-        id={id}
-        {...props}
-      />
-      {error ? <p className="text-xs font-medium text-red-600">{error}</p> : null}
-    </label>
-  );
+type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & { label?: string; error?: string };
+export function Select({ className, error, id, label, required, "aria-describedby": describedBy, ...props }: SelectProps) {
+  const generatedId = useId(); const fieldId = id ?? generatedId;
+  return <div className="torch-field-group">
+    {label ? <label className="torch-field-label" htmlFor={fieldId}>{label}{required && !label.endsWith("*") ? " *" : ""}</label> : null}
+    <div className="torch-field-wrap">
+      <select {...props} aria-invalid={Boolean(error)} aria-describedby={[describedBy, error && `${fieldId}-error`].filter(Boolean).join(" ") || undefined} className={cn("torch-field torch-select", className)} id={fieldId} required={required}/>
+      <svg className="torch-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="m6 9 6 6 6-6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+    </div>
+    {error ? <p className="torch-field-error" id={`${fieldId}-error`}>{error}</p> : null}
+  </div>;
 }

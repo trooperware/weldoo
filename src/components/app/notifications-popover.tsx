@@ -1,7 +1,10 @@
 "use client";
+import { NotificationItemContents } from "@/components/ui/notification-item";
 
+import { PublicImage } from "@/components/ui/public-image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import {
   formatNotificationTime,
@@ -91,8 +94,7 @@ function BackIcon() {
 function NotificationAvatar({ item }: { item: NotificationDropdownItem }) {
   if (item.actorAvatarUrl) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
+      <PublicImage width={76} height={76} sizes="38px"
         alt=""
         className="h-[38px] w-[38px] shrink-0 rounded-full object-cover"
         src={item.actorAvatarUrl}
@@ -102,7 +104,7 @@ function NotificationAvatar({ item }: { item: NotificationDropdownItem }) {
 
   if (item.actorInitials) {
     return (
-      <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#3d3db4,#7b7fe8)] text-[13.2px] font-bold text-white">
+      <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-torch-gradient-indigo text-size-ui font-bold text-white">
         {item.actorInitials}
       </span>
     );
@@ -127,41 +129,29 @@ function NotificationRow({
   return (
     <Link
       className={[
-        "relative flex items-start gap-3 border-b border-weldoo-border-light px-[18px] py-3.5 transition last:border-b-0 hover:bg-weldoo-bg",
+        "torch-notification-row",
         unread
-          ? "bg-weldoo-indigo/[0.03] before:absolute before:bottom-0 before:left-0 before:top-0 before:w-[3px] before:rounded-r-sm before:bg-weldoo-indigo"
+          ? "unread"
           : "",
       ].join(" ")}
       href={item.href}
       onClick={() => onRead(item.id)}
     >
-      <NotificationAvatar item={item} />
-      <span className="min-w-0 flex-1">
-        <span className="block text-[13.2px] leading-[1.5] text-weldoo-ink">
-          <strong className="font-bold">{item.title}</strong>
-          {item.body ? <span> {item.body}</span> : null}
-        </span>
-        <span className="mt-[3px] block text-[11px] font-medium text-weldoo-muted">
-          {formatNotificationTime(item.createdAt)}
-        </span>
-      </span>
-      {unread ? (
-        <span className="mt-[5px] h-2 w-2 shrink-0 rounded-full bg-weldoo-indigo" />
-      ) : null}
+      <NotificationItemContents avatar={<NotificationAvatar item={item}/>} title={item.title} body={item.body} time={formatNotificationTime(item.createdAt)} unread={unread}/>
     </Link>
   );
 }
 
 function EmptyNotifications() {
   return (
-    <div className="flex min-h-[220px] flex-col items-center justify-center px-6 py-10 text-center">
+    <div className="flex min-h-[220px] flex-col items-center justify-center px-torch-24 py-torch-40 text-center">
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-weldoo-bg-strong text-weldoo-indigo">
         <BellIcon className="h-6 w-6" />
       </span>
-      <h3 className="mt-4 text-[15.4px] font-bold text-weldoo-ink">
+      <h3 className="mt-torch-16 text-size-body font-bold text-weldoo-ink">
         No notifications yet
       </h3>
-      <p className="mt-1 max-w-xs text-[13.2px] leading-6 text-weldoo-muted">
+      <p className="mt-torch-4 max-w-xs text-size-ui leading-torch-1-4 text-weldoo-muted">
         Updates about messages, jobs, academy events, and your network will appear here.
       </p>
     </div>
@@ -177,17 +167,66 @@ export function NotificationsPopover({
 }) {
   const [items, setItems] = useState(initialData.items);
   const [unreadCount, setUnreadCount] = useState(initialData.unreadCount);
+  const [serverData, setServerData] = useState(initialData);
+  const [readError, setReadError] = useState<string | null>(null);
+  const [isMarkingAllRead, setIsMarkingAllRead] = useState(false);
+  const refreshInFlight = useRef(false);
+  const refreshAgain = useRef(false);
+  const lastBackgroundRefresh = useRef(0);
+  const pendingReads = useRef(new Set<string>());
+  const [unavailable, setUnavailable] = useState(Boolean(initialData.unavailable));
+  if (serverData !== initialData) {
+    setServerData(initialData);
+    setItems(initialData.items);
+    setUnavailable(Boolean(initialData.unavailable));
+    setUnreadCount(initialData.unreadCount);
+  }
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileBackRef = useRef<HTMLButtonElement>(null);
+  const closeMobile = useCallback(() => {
+    setMobileOpen(false);
+    if (mobileTriggerRef.current?.getClientRects().length) mobileTriggerRef.current.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const pageContent = document.querySelector<HTMLElement>("[data-weldoo-page-content]");
+    const previousInert = pageContent?.inert ?? false;
+    if (pageContent) pageContent.inert = true;
+    mobileBackRef.current?.focus();
+    const desktopQuery = window.matchMedia("(min-width: 761px)");
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !document.querySelector("dialog:modal")) closeMobile();
+    }
+    function handleBreakpointChange(event: MediaQueryListEvent) {
+      if (event.matches) closeMobile();
+    }
+    function handleNavigation(event: MouseEvent) {
+      if (event.target instanceof Element && event.target.closest("a[href]")) closeMobile();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("click", handleNavigation);
+    desktopQuery.addEventListener("change", handleBreakpointChange);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("click", handleNavigation);
+      desktopQuery.removeEventListener("change", handleBreakpointChange);
+      if (pageContent) pageContent.inert = previousInert;
+    };
+  }, [mobileOpen, closeMobile]);
   const visibleUnreadCount = useMemo(
     () => items.filter((item) => !item.readAt).length,
     [items],
   );
   const badgeLabel = unreadCount > 9 ? "9+" : String(unreadCount);
   const ariaLabel =
-    unreadCount > 0
-      ? `Notifications, ${unreadCount} unread`
-      : "Notifications";
-  const refreshNotifications = useCallback(async (signal?: AbortSignal) => {
+    unavailable ? "Notifications, unread count unavailable"
+      : unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications";
+  const refreshNotifications = useCallback(async function refresh(signal?: AbortSignal): Promise<void> {
+    if (document.visibilityState !== "visible" || signal?.aborted) return;
+    if (refreshInFlight.current) { refreshAgain.current = true; return; }
+    refreshInFlight.current = true;
     try {
       const response = await fetch("/api/notifications", {
         cache: "no-store",
@@ -204,9 +243,16 @@ export function NotificationsPopover({
       if (payload.status !== "success" || !payload.data) return;
 
       setItems(payload.data.items);
+      setUnavailable(Boolean(payload.data.unavailable));
       setUnreadCount(payload.data.unreadCount);
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
+    } finally {
+      refreshInFlight.current = false;
+      if (refreshAgain.current && !signal?.aborted) {
+        refreshAgain.current = false;
+        void refresh(signal);
+      }
     }
   }, []);
 
@@ -216,10 +262,11 @@ export function NotificationsPopover({
       if (document.visibilityState === "visible") {
         void refreshNotifications(controller.signal);
       }
-    }, 10000);
+    }, 60000);
 
     function refreshWhenVisible() {
-      if (document.visibilityState === "visible") {
+      if (document.visibilityState === "visible" && Date.now() - lastBackgroundRefresh.current > 500) {
+        lastBackgroundRefresh.current = Date.now();
         void refreshNotifications(controller.signal);
       }
     }
@@ -238,9 +285,10 @@ export function NotificationsPopover({
   useEffect(() => {
     if (!profileId) return;
 
+    const controller = new AbortController();
     const supabase = createSupabaseBrowserClient();
     const channel = supabase
-      .channel(`notifications:${profileId}`)
+      .channel(`notifications:${profileId}:${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         {
@@ -250,48 +298,60 @@ export function NotificationsPopover({
           table: "notifications",
         },
         () => {
-          void refreshNotifications();
+          void refreshNotifications(controller.signal);
         },
       )
       .subscribe();
 
     return () => {
+      controller.abort();
       void supabase.removeChannel(channel);
     };
   }, [profileId, refreshNotifications]);
 
-  function markRead(id: string) {
+  async function markRead(id: string) {
     const wasUnread = items.some((item) => item.id === id && !item.readAt);
-    if (!wasUnread) return;
-
-    setItems((current) =>
-      current.map((item) =>
-        item.id === id ? { ...item, readAt: new Date().toISOString() } : item,
-      ),
-    );
-    setUnreadCount((current) => Math.max(0, current - 1));
-    void fetch(`/api/notifications/${id}`, {
-      body: JSON.stringify({ action: "mark_read" }),
-      headers: { "Content-Type": "application/json" },
-      keepalive: true,
-      method: "PATCH",
-    });
+    if (!wasUnread || pendingReads.current.has(id)) return;
+    pendingReads.current.add(id);
+    setReadError(null);
+    try {
+      const response = await fetch(`/api/notifications/${id}`, {
+        body: JSON.stringify({ action: "mark_read" }),
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        method: "PATCH",
+      });
+      if (!response.ok) throw new Error("Unable to mark notification as read.");
+      await refreshNotifications();
+    } catch {
+      setReadError("Could not mark notification as read. Please try again.");
+    } finally {
+      pendingReads.current.delete(id);
+    }
   }
 
-  function markAllRead() {
-    if (unreadCount === 0 && visibleUnreadCount === 0) return;
-
-    const now = new Date().toISOString();
-    setItems((current) => current.map((item) => ({ ...item, readAt: item.readAt ?? now })));
-    setUnreadCount(0);
-    void fetch("/api/notifications", {
-      body: JSON.stringify({ action: "mark_all_read" }),
-      headers: { "Content-Type": "application/json" },
-      method: "PATCH",
-    });
+  async function markAllRead() {
+    if (isMarkingAllRead || (unreadCount === 0 && visibleUnreadCount === 0)) return;
+    setIsMarkingAllRead(true);
+    setReadError(null);
+    try {
+      const response = await fetch("/api/notifications", {
+        body: JSON.stringify({ action: "mark_all_read" }),
+        headers: { "Content-Type": "application/json" },
+        method: "PATCH",
+      });
+      if (!response.ok) throw new Error("Unable to mark notifications as read.");
+      await refreshNotifications();
+    } catch {
+      setReadError("Could not mark notifications as read. Please try again.");
+    } finally {
+      setIsMarkingAllRead(false);
+    }
   }
 
-  const list = items.length ? (
+  const list = unavailable ? (
+    <p className="px-torch-16 py-torch-16 text-sm text-weldoo-muted" role="alert">Notifications are temporarily unavailable.</p>
+  ) : items.length ? (
     items.map((item) => (
       <NotificationRow item={item} key={item.id} onRead={markRead} />
     ))
@@ -301,39 +361,40 @@ export function NotificationsPopover({
 
   return (
     <>
-      <details className="group relative hidden md:block" data-weldoo-popover>
+      <details className="group relative hidden torch-wide:block" data-weldoo-popover>
         <summary
           aria-haspopup="dialog"
           aria-label={ariaLabel}
-          className="relative flex h-[38px] w-[38px] cursor-pointer list-none items-center justify-center rounded-full text-weldoo-muted transition hover:bg-weldoo-bg-strong hover:text-weldoo-indigo focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-weldoo-indigo [&::-webkit-details-marker]:hidden"
+          className="weldoo-header-action cursor-pointer list-none [&::-webkit-details-marker]:hidden"
           title={ariaLabel}
         >
           <BellIcon />
           {unreadCount > 0 ? (
-            <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-weldoo-indigo px-[3px] text-[9px] font-bold leading-none text-white">
+            <span className="weldoo-header-badge absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-weldoo-indigo px-torch-2 text-size-badge font-bold leading-none text-white">
               {badgeLabel}
             </span>
           ) : null}
         </summary>
         <div
           aria-label="Notifications"
-          className="absolute right-[-8px] top-[48px] z-40 w-[380px] max-w-[calc(100vw-32px)] overflow-hidden rounded-2xl border border-weldoo-border-light bg-white shadow-weldoo-xl"
+          className="absolute right-[-8px] top-[48px] z-torch-dropdown w-[380px] max-w-[calc(100vw-32px)] overflow-hidden rounded-2xl border border-weldoo-border-light bg-white shadow-weldoo-xl"
           role="dialog"
         >
-          <div className="flex items-center justify-between border-b border-weldoo-border-light px-[18px] pb-3 pt-4">
-            <span className="text-[16.5px] font-bold text-weldoo-ink">Notifications</span>
+          <div className="flex items-center justify-between border-b border-weldoo-border-light px-torch-16 pb-torch-12 pt-torch-16">
+            <span className="text-size-lead font-bold text-weldoo-ink">Notifications</span>
             <button
-              className="text-[12.1px] font-semibold text-weldoo-indigo transition hover:opacity-70 disabled:cursor-default disabled:opacity-40"
-              disabled={unreadCount === 0}
+              className="text-size-meta font-semibold text-weldoo-indigo transition hover:opacity-70 disabled:cursor-default disabled:opacity-40"
+              disabled={unreadCount === 0 || isMarkingAllRead}
               onClick={markAllRead}
               type="button"
             >
               Mark all as read
             </button>
           </div>
+          {readError ? <p className="px-torch-16 py-torch-12 text-xs text-red-700" role="alert">{readError}</p> : null}
           <div className="max-h-[440px] overflow-y-auto">{list}</div>
           <Link
-            className="flex h-11 items-center justify-center border-t border-weldoo-border-light text-[12.1px] font-semibold text-weldoo-indigo transition hover:bg-weldoo-bg"
+            className="flex h-11 items-center justify-center border-t border-weldoo-border-light text-size-meta font-semibold text-weldoo-indigo transition hover:bg-weldoo-bg"
             href="/notifications"
           >
             View all notifications
@@ -343,37 +404,39 @@ export function NotificationsPopover({
 
       <button
         aria-label={ariaLabel}
-        className="relative flex h-[38px] w-[38px] items-center justify-center rounded-full text-weldoo-muted transition hover:bg-weldoo-bg-strong hover:text-weldoo-indigo focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-weldoo-indigo md:hidden"
+        className="weldoo-header-action torch-wide:hidden"
         onClick={() => setMobileOpen(true)}
+        ref={mobileTriggerRef}
         title={ariaLabel}
         type="button"
       >
         <BellIcon />
         {unreadCount > 0 ? (
-          <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-weldoo-indigo px-[3px] text-[9px] font-bold leading-none text-white">
+          <span className="weldoo-header-badge absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-weldoo-indigo px-torch-2 text-size-badge font-bold leading-none text-white">
             {badgeLabel}
           </span>
         ) : null}
       </button>
 
-      {mobileOpen ? (
-        <div className="fixed inset-x-0 bottom-[calc(70px+env(safe-area-inset-bottom))] top-[65px] z-[300] overflow-y-auto bg-white md:hidden">
-          <div className="px-4 pb-0 pt-4">
+      {mobileOpen ? createPortal(
+        <section aria-label="Notifications" className="fixed inset-x-0 bottom-[var(--layout-mobile-nav-height)] top-[var(--layout-shell-header-height)] z-torch-overlay overflow-y-auto overscroll-contain bg-white torch-wide:hidden">
+          <div className="px-torch-16 pb-0 pt-torch-16">
             <button
-              className="mb-3 inline-flex h-9 items-center gap-1.5 rounded-full border-[1.5px] border-weldoo-border-light bg-white px-3.5 text-[13px] font-semibold text-weldoo-ink shadow-weldoo-sm transition hover:border-weldoo-indigo hover:text-weldoo-indigo"
-              onClick={() => setMobileOpen(false)}
+              className="mb-torch-12 inline-flex h-9 items-center gap-torch-6 rounded-full border-[1.5px] border-weldoo-border-light bg-white px-torch-14 text-size-meta font-semibold text-weldoo-ink shadow-weldoo-sm transition hover:border-weldoo-indigo hover:text-weldoo-indigo"
+              onClick={closeMobile}
+              ref={mobileBackRef}
               type="button"
             >
               <BackIcon />
               Back
             </button>
-            <div className="mb-1 flex items-center justify-between gap-3">
+            <div className="mb-torch-4 flex items-center justify-between gap-torch-12">
               <span className="text-lg font-extrabold text-weldoo-ink">
                 Notifications
               </span>
               <button
-                className="shrink-0 text-[12.1px] font-semibold text-weldoo-indigo transition hover:opacity-70 disabled:cursor-default disabled:opacity-40"
-                disabled={unreadCount === 0}
+                className="shrink-0 text-size-meta font-semibold text-weldoo-indigo transition hover:opacity-70 disabled:cursor-default disabled:opacity-40"
+                disabled={unreadCount === 0 || isMarkingAllRead}
                 onClick={markAllRead}
                 type="button"
               >
@@ -381,8 +444,10 @@ export function NotificationsPopover({
               </button>
             </div>
           </div>
+          {readError ? <p className="px-torch-16 py-torch-12 text-xs text-red-700" role="alert">{readError}</p> : null}
           <div>{list}</div>
-        </div>
+        </section>,
+        document.body,
       ) : null}
     </>
   );

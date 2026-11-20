@@ -1,0 +1,65 @@
+Dedicación desde V23 H16 hasta V23 E21 (ambas incluidas)
+
+Tiempo activo registrado; pausas e interrupciones documentadas excluidas.
+Incluye tareas con pendientes: el tiempo dedicado no implica entrega completa.
+
+V23 H16 — Validación completa de Home y feed — 1 min 15 s
+V23 P01 — Cabecera del perfil propio y del perfil visitado — 4 min 37 s
+V23 P02 — Edición de fotografía y vista previa del avatar — 6 min 43 s
+V23 P03 — Edición, posición y retirada de la portada — 7 min 35 s
+V23 P04 — Edición y presentación de About — 2 min 41 s
+V23 P05 — Roles, competencias y certificaciones del perfil profesional — 8 min 30 s
+V23 P06 — Datos de organización y Type of business en About — 4 min 34 s
+V23 P07 — Selector de estado actual del perfil — 7 min 7 s
+V23 P08 — Edición y presentación de Experience — 4 min 2 s
+V23 P09 — Edición y presentación de Education & Certifications — 1 min 40 s
+V23 P10 — Cursos completados dentro del perfil — 0 min 44 s
+V23 P11 — Conexiones, contactos en común y acciones Connect y Message — 2 min 48 s
+V23 P12 — Columna People you may know del perfil — 5 min 33 s
+V23 P13 — Contadores de actividad y bloque Complete your profile † — 2 min 6 s
+V23 P14 — Pestañas del perfil según propietario y tipo de cuenta — 6 min 19 s
+V23 P15 — Presentación móvil de cabecera, About y pestañas — 7 min 21 s
+V23 P16 — Validación completa de las pantallas de perfil y About — 2 min 51 s
+V23 AC01 — Composición de Activity dentro del perfil — 3 min 49 s
+V23 AC02 — Publicaciones en la sección Posts — 7 min 42 s
+V23 AC03 — Comentarios en la sección Comments — 6 min 22 s
+V23 AC04 — Reacciones en la sección Reactions — 5 min 55 s
+V23 AC05 — Guardados privados en la sección Saved — 7 min 54 s
+V23 AC06 — Activity público y menú de categorías según el usuario visitado — 1 min 35 s
+V23 AC07 — Adaptación móvil de Activity sin recorte de contenido — 2 min 38 s
+V23 AC08 — Validación completa de Activity propio y público — 0 min 55 s
+V23 N01 — Composición y tarjetas del directorio Network — 2 min 7 s
+V23 N02 — Búsqueda y selección All, Professional, Company y School — 1 min 46 s
+V23 N03 — Filtros avanzados de roles y competencias — 2 min 41 s
+V23 N04 — Filtro Type of business y exclusión con Role — 2 min 34 s
+V23 N05 — Solicitudes de conexión y modal de Connect — 2 min 23 s
+V23 N06 — Contactos en común desde tarjetas y perfiles — 2 min 30 s
+V23 N07 — Presentación móvil del directorio Network — 4 min 14 s
+V23 N08 — Validación completa de la pantalla Network — 2 min 35 s
+V23 N09 — Resumen de invitaciones y listado de recibidas y enviadas — 6 min 50 s
+V23 N10 — Aceptación, rechazo y retirada de invitaciones — 3 min 29 s
+V23 N11 — Validación completa de la pantalla de invitaciones — 2 min 0 s
+V23 E01 — Composición y tarjetas del listado de Events — 2 min 20 s
+V23 E02 — Búsqueda y filtros de tipo, fecha, país, ciudad e idioma — 4 min 2 s
+V23 E03 — Vista de calendario y sincronización Google, Outlook e ICS — 8 min 57 s
+V23 E04 — Tarjeta destacada, filas compactas y filtros inferiores en móvil — 9 min 21 s
+V23 E05 — Validación completa del listado y calendario de Events — 10 min 40 s
+V23 E06 — Detalle de Events y presentación de contenido, agenda y ponentes — 2 min 0 s
+V23 E07 — Acciones Register now y Save event del detalle — 2 min 2 s
+V23 E08 — Share event y copia del enlace — 2 min 2 s
+V23 E09 — Compartir un evento en el feed con comentario opcional — 6 min 40 s
+V23 E10 — Enviar un evento a contactos — 4 min 56 s
+V23 E11 — Presentación móvil del detalle de Events — 3 min 46 s
+V23 E12 — Validación completa del detalle y las acciones de Events — 2 min 32 s
+V23 E13 — Formulario de creación presencial y virtual — 10 min 5 s
+V23 E14 — Portada, público objetivo, expectativas y temas del evento — 7 min 1 s
+V23 E15 — Agenda con horas de inicio, fin y descripción — 8 min 43 s
+V23 E16 — Ponentes, fotografías y edición de sus datos — 3 min 37 s
+V23 E17 — Modal de edición de eventos publicados y borradores — 5 min 43 s
+V23 E18 — Validación completa de creación y edición de Events — 1 min 31 s
+V23 E19 — Pestaña Events del perfil con Created, Saved y Attending — 2 min 55 s
+V23 E20 — Acciones de ocultar, mostrar, eliminar y retirar guardados de Events — 5 min 20 s
+V23 E21 — Validación completa de la gestión personal de Events — 7 min 24 s
+
+Total: 4 h 18 min 2 s (57 tareas).
+Pausa tras E21 solicitada por el usuario. Jobs no iniciado.

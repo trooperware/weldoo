@@ -18,6 +18,7 @@ export type NotificationDropdownItem = {
 export type NotificationDropdownData = {
   items: NotificationDropdownItem[];
   unreadCount: number;
+  unavailable?: boolean;
 };
 
 type NotificationRow = Pick<
@@ -81,7 +82,7 @@ export async function getNotificationDropdownData(
   const [itemsResult, unreadResult] = await Promise.all([
     supabase
       .from("notifications")
-      .select("id, actor_profile_id, type, title, body, target_path, read_at, created_at")
+      .select("id, actor_profile_id, type, title, body, target_path, read_at, created_at, actor:profiles!notifications_actor_profile_id_fkey(id, display_name, avatar_url)")
       .eq("recipient_profile_id", profileId)
       .order("created_at", { ascending: false })
       .limit(10),
@@ -95,24 +96,11 @@ export async function getNotificationDropdownData(
   if (itemsResult.error) throw new Error(itemsResult.error.message);
   if (unreadResult.error) throw new Error(unreadResult.error.message);
 
-  const rows = (itemsResult.data ?? []) as NotificationRow[];
-  const actorIds = [...new Set(rows.map((row) => row.actor_profile_id).filter(Boolean))] as string[];
-  let actorMap = new Map<string, ActorProfile>();
-
-  if (actorIds.length) {
-    const { data: actors, error: actorsError } = await supabase
-      .from("profiles")
-      .select("id, display_name, avatar_url")
-      .in("id", actorIds);
-
-    if (actorsError) throw new Error(actorsError.message);
-    const actorRows = (actors ?? []) as ActorProfile[];
-    actorMap = new Map(actorRows.map((actor) => [actor.id, actor]));
-  }
+  const rows = (itemsResult.data ?? []) as unknown as (NotificationRow & { actor: ActorProfile | null })[];
 
   return {
     items: rows.map((row) => {
-      const actor = row.actor_profile_id ? actorMap.get(row.actor_profile_id) ?? null : null;
+      const actor = row.actor;
 
       return {
         actorAvatarUrl: actor?.avatar_url ?? null,

@@ -18,14 +18,14 @@ export function CardHeader({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-5 pb-0", className)} {...props} />;
+  return <div className={cn("p-torch-20 pb-0", className)} {...props} />;
 }
 
 export function CardContent({
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-5", className)} {...props} />;
+  return <div className={cn("p-torch-20", className)} {...props} />;
 }
 
 export function CardTitle({

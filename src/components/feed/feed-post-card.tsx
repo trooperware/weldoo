@@ -1,10 +1,22 @@
+import { PostVideo } from "@/components/feed/post-video";
+import { AccountTypeBadge } from "@/components/ui/account-type-badge";
+import { ActionMenu } from "@/components/ui/action-menu";
+import { EventFeedPreview } from "@/components/events/event-feed-preview";
+import type { SharedEventPreview } from "@/lib/events/feed-sharing";
+import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { FeedComments } from "@/components/feed/feed-comments";
 import { FeedPostActions } from "@/components/feed/feed-post-actions";
 import { FeedPostCounts } from "@/components/feed/feed-post-counts";
 import { PostImageCarousel } from "@/components/feed/post-image-carousel";
+import { PostOwnerControls } from "@/components/feed/post-owner-controls";
+import { ReportContentButton } from "@/components/feed/report-content-button";
+import { formatPostDate } from "@/lib/feed/post-date";
+import { RepostPreview, type RepostOriginal } from "@/components/feed/post-repost";
 import { PostText } from "@/components/feed/post-text";
+import { PostSaveMenu } from "@/components/feed/post-save-menu";
+import { PostShare } from "@/components/feed/post-share";
 import { Avatar, Badge } from "@/components/ui";
 import type { Tables } from "@/types/database";
 
@@ -22,9 +34,13 @@ export type FeedPost = {
   author: Pick<
     ProfileRow,
     "avatar_url" | "display_name" | "headline" | "id" | "profile_type"
-  > | null;
+  > & { publicProfileHref: string | null } | null;
+  repost?: { original: FeedPost | null };
+  sharedEvent?: { event: SharedEventPreview | null };
+  renderedAt: number;
   canManage: boolean;
   canInteract: boolean;
+  canRepost?: boolean;
   commentCount: number;
   comments: FeedComment[];
   isLiked: boolean;
@@ -35,45 +51,22 @@ export type FeedPost = {
 
 type FeedPostCardProps = {
   item: FeedPost;
+  activityHeader?: ReactNode;
+  activityComments?: ReactNode;
+  activityLayout?: boolean;
+  profileActivity?: boolean;
   viewerAvatarUrl?: string | null;
   viewerDisplayName?: string | null;
   viewerHeadline?: string | null;
   viewerInitial?: string;
 };
 
-function formatPostDate(value: string) {
-  const createdAt = new Date(value);
-  const diffMs = Date.now() - createdAt.getTime();
-  const diffMinutes = Math.max(0, Math.floor(diffMs / 60000));
-
-  if (diffMinutes < 1) return "Just now";
-  if (diffMinutes < 60) return `${diffMinutes}m ago`;
-
-  const diffHours = Math.floor(diffMinutes / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
-
-  const diffDays = Math.floor(diffHours / 24);
-  if (diffDays === 1) return "Yesterday";
-  if (diffDays < 7) return `${diffDays}d ago`;
-
-  return new Intl.DateTimeFormat("en", {
-    day: "numeric",
-    month: "short",
-  }).format(createdAt);
-}
-
-function getProfileHref(author: FeedPost["author"]) {
-  if (!author) return null;
-
-  if (author.profile_type === "professional") {
-    return `/professionals/${author.id}`;
-  }
-
-  return null;
-}
-
 export function FeedPostCard({
   item,
+  activityHeader,
+  activityComments,
+  activityLayout = false,
+  profileActivity = false,
   viewerAvatarUrl,
   viewerDisplayName,
   viewerHeadline,
@@ -82,6 +75,8 @@ export function FeedPostCard({
   const {
     author,
     canInteract,
+    canManage,
+    renderedAt,
     commentCount,
     comments,
     isLiked,
@@ -89,8 +84,11 @@ export function FeedPostCard({
     likeCount,
     post,
   } = item;
-  const authorHref = getProfileHref(author);
-  const initials = author?.display_name.slice(0, 1).toUpperCase() ?? "W";
+  const originalItem = item.repost ? item.repost.original : item;
+  const repostOriginal: RepostOriginal | null = originalItem ? { id: originalItem.post.id, author: originalItem.author?.display_name || "Weldoo member", headline: originalItem.author?.headline, avatar: originalItem.author?.avatar_url, body: originalItem.post.body, videoPath: originalItem.post.video_path, image: originalItem.post.image_urls?.[0] ?? originalItem.post.image_url } : null;
+  const authorHref = author?.publicProfileHref;
+  const displayName = author?.display_name.trim() || "Weldoo member";
+  const initials = displayName.slice(0, 1).toUpperCase();
   const imageUrls =
     Array.isArray(post.image_urls) && post.image_urls.length > 0
       ? post.image_urls
@@ -99,44 +97,63 @@ export function FeedPostCard({
         : [];
 
   return (
-    <article className="overflow-hidden rounded-weldoo-md border border-weldoo-border-light bg-white transition hover:border-[#d0d0e8] hover:shadow-[0_4px_16px_rgba(61,61,180,0.08)]">
-      <header className="flex items-start gap-3 px-[18px] pt-[18px]">
-        <Avatar
-          className="h-11 w-11 text-[15px] shadow-[0_2px_8px_rgba(61,61,180,0.2)]"
-          initials={initials}
-          src={author?.avatar_url}
-        />
+    <article data-feed-post-id={post.id} aria-label={`Post by ${displayName}`} className={`overflow-hidden rounded-weldoo-md border border-weldoo-border-light bg-white torch-mobile:rounded-none torch-mobile:border-x-0 transition hover:border-[var(--torch-border-strong)] torch-wide:hover:shadow-torch-md ${activityLayout ? "torch-mobile:rounded-none torch-mobile:border-x-0" : ""}`}>
+      {activityHeader}
+      <header className="flex items-start gap-torch-12 px-torch-16 pt-torch-16 torch-mobile:px-torch-16 torch-mobile:pt-torch-16">
+        {authorHref ? (
+          <Link prefetch={false} aria-label={`View ${displayName}'s profile`} className="shrink-0 rounded-full" href={authorHref}>
+            <Avatar className="h-12 w-12 torch-mobile:h-11 torch-mobile:w-11 text-size-body! shadow-torch-cta! torch-mobile:shadow-none!" initials={initials} src={author?.avatar_url} />
+          </Link>
+        ) : (
+          <Avatar className="h-12 w-12 torch-mobile:h-11 torch-mobile:w-11 text-size-body! shadow-torch-cta! torch-mobile:shadow-none!" initials={initials} src={author?.avatar_url} />
+        )}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-torch-8">
             {authorHref ? (
-              <Link
-                className="text-[15px] font-bold leading-[1.3] tracking-[-0.1px] text-weldoo-ink hover:text-weldoo-indigo"
+              <Link prefetch={false}
+                className="text-size-body torch-mobile:text-size-body font-bold leading-torch-1-2 tracking-[-0.01em] text-weldoo-ink [overflow-wrap:anywhere] hover:text-weldoo-indigo"
                 href={authorHref}
               >
-                {author?.display_name ?? "Weldoo member"}
+                {displayName}
               </Link>
             ) : (
-              <span className="text-[15px] font-bold leading-[1.3] tracking-[-0.1px] text-weldoo-ink">
-                {author?.display_name ?? "Weldoo member"}
+              <span className="text-size-body torch-mobile:text-size-body font-bold leading-torch-1-2 tracking-[-0.01em] text-weldoo-ink [overflow-wrap:anywhere]">
+                {displayName}
               </span>
             )}
+            <AccountTypeBadge type={author?.profile_type} />
           </div>
           {author?.headline ? (
-            <p className="mt-px truncate text-[12.5px] leading-[1.3] text-weldoo-slate">
+            <p className="truncate text-size-meta leading-torch-1-4 text-weldoo-slate torch-mobile:text-size-meta">
               {author.headline}
             </p>
           ) : null}
-          <p className="mt-0.5 text-[11.5px] text-weldoo-muted">
-            {formatPostDate(post.created_at)}
+          <p className="text-size-caption text-weldoo-muted">
+            <time dateTime={post.created_at}>
+              {formatPostDate(post.created_at, renderedAt)}
+            </time>
           </p>
         </div>
+        {canInteract && activityLayout && !profileActivity ? (
+          <ActionMenu label="Post options" title="Post">
+              <PostSaveMenu initialIsSaved={isSaved} key={`${post.id}:${isSaved}`} postId={post.id}/>
+              {canManage ? (
+                <PostOwnerControls compact defaultValues={{ videoPath: post.video_path, body: post.body, imageUrl: imageUrls[0], imageUrls, tags: post.tags }} postId={post.id} />
+              ) : (
+                <ReportContentButton compact postId={post.id} targetLabel="post" targetType="post" />
+              )}
+          </ActionMenu>
+        ) : null}
       </header>
 
-      <div className="px-[18px] py-3">
-        <PostText body={post.body} />
+      {post.body.trim() || (!profileActivity && post.tags.length > 0) || item.repost || item.sharedEvent ? <div className="px-torch-16 py-torch-12 torch-mobile:px-torch-16 torch-mobile:pt-torch-10">
+        {item.repost ? <p className="mb-torch-8 text-xs font-semibold text-weldoo-muted">Reposted</p> : null}
+        {post.body.trim() ? profileActivity ? <p className="whitespace-pre-wrap text-size-body font-normal leading-torch-1-2 text-weldoo-ink [overflow-wrap:anywhere] torch-mobile:leading-torch-1-2">{post.body}</p> : <PostText body={post.body} /> : null}
+        {item.repost ? <RepostPreview original={repostOriginal} /> : null}
+        {item.sharedEvent ? <EventFeedPreview event={item.sharedEvent.event}/> : null}
 
-        {post.tags.length > 0 ? (
-          <div className="mt-3 flex flex-wrap gap-2">
+        {!profileActivity && post.tags.length > 0 ? (
+          <div className="mt-torch-12 flex flex-wrap gap-torch-8">
             {post.tags.map((tag) => (
               <Badge key={tag} variant="info">
                 {tag}
@@ -144,29 +161,38 @@ export function FeedPostCard({
             ))}
           </div>
         ) : null}
-      </div>
+      </div> : null}
 
       <PostImageCarousel imageUrls={imageUrls} />
+      <PostVideo path={post.video_path}/>
+      {activityComments}
 
       <FeedPostCounts
+        profileActivity={profileActivity}
+        key={`${post.id}:${likeCount}:${commentCount}`}
         commentCount={commentCount}
         initialLikeCount={likeCount}
         postId={post.id}
       />
-      {canInteract ? (
+      {canInteract || profileActivity ? (
         <>
-        <div className="mx-4 h-px bg-weldoo-border-light" />
-        <div className="px-2.5 pb-1.5 pt-1">
-          <FeedPostActions
-            initialIsLiked={isLiked}
-            initialIsSaved={isSaved}
-            initialLikeCount={likeCount}
-            key={`${post.id}:${isLiked ? "liked" : "not-liked"}:${isSaved ? "saved" : "not-saved"}:${likeCount}`}
-            postId={post.id}
-          />
-        </div>
+          <div className="mx-torch-16 h-px bg-weldoo-border-light" />
+          <div className="px-torch-10 pb-torch-6 pt-torch-4 torch-mobile:px-torch-8 torch-mobile:py-0">
+            <FeedPostActions
+              canRepost={item.canRepost === true}
+              profileActivity={profileActivity}
+              canInteract={canInteract}
+              repostViewer={{ name: viewerDisplayName, avatar: viewerAvatarUrl }}
+              repostOriginal={repostOriginal}
+              initialIsLiked={isLiked}
+              initialLikeCount={likeCount}
+              commentCount={commentCount}
+              key={`${post.id}:${isLiked ? "liked" : "not-liked"}:${isSaved ? "saved" : "not-saved"}:${likeCount}`}
+              postId={post.id}
+            />
+          </div>
         </>
-      ) : null}
+      ) : <div className="mx-torch-16 flex justify-end border-t border-weldoo-border-light py-torch-4"><PostShare postId={post.id} /></div>}
       <FeedComments
         canComment={canInteract}
         commentCount={commentCount}

@@ -1,0 +1,18 @@
+{
+  "task": "V23 J02",
+  "migration": "0048_jobs_salary_multiple_bands.sql",
+  "sha256": "28b6c3c03d71d02b535a206600b55616173fd92e895944fe7d5268b3429b1ed7",
+  "projectRef": "wukwwzuoqqectjpknkds",
+  "verifiedAt": "2026-10-24T10:09:51.221720+00:00",
+  "checks": {
+    "emptyCompatible": true,
+    "invoker": true,
+    "jobCount": 17,
+    "multipleValid": true,
+    "scalarCompatible": true
+  },
+  "backup": ".tmp/backups/2026-10-24-v23",
+  "previousFunction": ".tmp/v23-jobs-review/j02-rollback.sql",
+  "rehearsal": "PASS isolated restored PostgreSQL; salary SQL fixture includes multiple bands, overlaps, all four viewers, invalid values and old scalar clients",
+  "frontend": "Development only; published deployment unchanged"
+}

@@ -11,7 +11,7 @@ const optionalNameSchema = z.preprocess(
 );
 
 export const signInSchema = z.object({
-  email: z.email("Enter a valid email address.").trim().toLowerCase(),
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.")),
   password: z.string().min(1, "Enter your password."),
   redirectTo: z.string().optional(),
 });
@@ -20,7 +20,7 @@ export const signUpSchema = z
   .object({
     firstName: optionalNameSchema,
     lastName: optionalNameSchema,
-    email: z.email("Enter a valid email address.").trim().toLowerCase(),
+    email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.")),
     password: passwordSchema,
     confirmPassword: z.string().min(1, "Confirm your password."),
     purposes: z.string().optional(),
@@ -31,7 +31,7 @@ export const signUpSchema = z
   });
 
 export const forgotPasswordSchema = z.object({
-  email: z.email("Enter a valid email address.").trim().toLowerCase(),
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.")),
 });
 
 export const resetPasswordSchema = z

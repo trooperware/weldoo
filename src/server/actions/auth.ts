@@ -81,7 +81,11 @@ export async function signInAction(
   });
 
   if (error) {
-    return getErrorState(error.message);
+    return getErrorState(
+      error.code === "invalid_credentials"
+        ? "Incorrect email or password."
+        : error.message,
+    );
   }
 
   redirect(await getPostSignInRedirectPath(supabase, parsed.data.redirectTo));
@@ -97,7 +101,7 @@ export async function signUpAction(
     email: formData.get("email"),
     password: formData.get("password"),
     confirmPassword: formData.get("confirmPassword"),
-    purposes: formData.get("purposes"),
+    purposes: formData.get("purposes") ?? undefined,
   });
 
   if (!parsed.success) {

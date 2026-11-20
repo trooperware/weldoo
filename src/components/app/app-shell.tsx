@@ -1,3 +1,5 @@
+import { NavigationFeedback } from "./navigation-feedback";
+import { MarketplaceNavLink } from "./marketplace-nav-link";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -9,6 +11,7 @@ import { NotificationsPopover } from "@/components/app/notifications-popover";
 import { PopoverDismissListener } from "@/components/app/popover-dismiss-listener";
 import { WeldooLogo } from "@/components/auth/auth-card";
 import { Avatar } from "@/components/ui";
+import { getAppShellAuth } from "@/lib/auth/session";
 import {
   getNotificationDropdownData,
   type NotificationDropdownData,
@@ -25,8 +28,10 @@ type AppShellProps = {
     location?: string | null;
     profileId?: string | null;
     publicProfileHref?: string | null;
+    notificationData?: NotificationDropdownData;
     unreadContactRequestCount?: number;
     unreadMessageCount?: number;
+    unreadMessageCountUnavailable?: boolean;
     onboardingCompleted?: boolean;
     profileType?: string | null;
     status?: string | null;
@@ -71,7 +76,7 @@ function ProfileMenuItem({
 }) {
   return (
     <Link
-      className="flex w-full items-center gap-2.5 px-4 py-[11px] text-left text-[13.2px] font-medium text-weldoo-ink transition hover:bg-weldoo-bg hover:text-weldoo-indigo focus-visible:bg-weldoo-bg focus-visible:text-weldoo-indigo focus-visible:outline-none"
+      className="flex w-full items-center gap-torch-10 px-torch-16 py-torch-10 text-left text-size-ui font-medium text-weldoo-ink transition hover:bg-weldoo-bg hover:text-weldoo-indigo focus-visible:bg-weldoo-bg focus-visible:text-weldoo-indigo focus-visible:outline-none"
       href={href}
       role="menuitem"
     >
@@ -97,7 +102,7 @@ function ProfileMenu({
   const profileTargetHref = auth.publicProfileHref ?? profileHref;
 
   return (
-    <details className="group relative ml-1 hidden md:block" data-weldoo-popover>
+    <details className="group relative ml-torch-4 hidden torch-wide:block" data-weldoo-popover>
       <summary
         aria-haspopup="menu"
         aria-label="My profile menu"
@@ -107,25 +112,25 @@ function ProfileMenu({
         <ProfileAvatar
           avatarInitial={avatarInitial}
           avatarUrl={auth.avatarUrl}
-          className="h-[34px] w-[34px] rounded-full text-[13px] shadow-[0_2px_8px_rgba(61,61,180,0.25)]"
+          className="h-[34px] w-[34px] rounded-full text-size-meta shadow-torch-cta"
         />
       </summary>
       <div
         aria-label="My profile"
-        className="absolute right-0 top-11 z-40 w-60 overflow-hidden rounded-[14px] border border-weldoo-border-light bg-white shadow-weldoo-xl"
+        className="absolute right-0 top-11 z-torch-dropdown w-60 overflow-hidden rounded-torch-cta border border-weldoo-border-light bg-white shadow-weldoo-xl"
         role="menu"
       >
-        <div className="flex items-center gap-3 px-4 pb-3.5 pt-4">
+        <div className="flex items-center gap-torch-12 px-torch-16 pb-torch-14 pt-torch-16">
           <ProfileAvatar
             avatarInitial={avatarInitial}
             avatarUrl={auth.avatarUrl}
-            className="h-10 w-10 rounded-[10px] text-[15.4px]"
+            className="h-10 w-10 rounded-torch-input text-size-body"
           />
           <div className="min-w-0">
-            <div className="truncate text-[14.3px] font-bold text-weldoo-ink">
+            <div className="truncate text-size-body-long font-bold text-weldoo-ink">
               {displayName}
             </div>
-            <div className="mt-0.5 truncate text-[11px] text-weldoo-muted">
+            <div className="mt-torch-2 truncate text-size-badge text-weldoo-muted">
               {roleLabel}
             </div>
           </div>
@@ -142,30 +147,6 @@ function ProfileMenu({
         >
           My profile
         </ProfileMenuItem>
-        {auth.profileType === "company" ? (
-          <ProfileMenuItem
-            href="/company/jobs"
-            icon={
-              <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24">
-                <rect height="14" rx="2" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" width="20" x="2" y="7" />
-                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-                <path d="M8 13h8" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
-              </svg>
-            }
-          >
-            Company dashboard
-          </ProfileMenuItem>
-        ) : null}
-        <ProfileMenuItem
-          href="/saved/jobs"
-          icon={
-            <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24">
-              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-            </svg>
-          }
-        >
-          My Jobs
-        </ProfileMenuItem>
         <ProfileMenuItem
           href="/settings"
           icon={
@@ -177,39 +158,10 @@ function ProfileMenu({
         >
           Settings
         </ProfileMenuItem>
-        {auth.profileType === "training_provider" ? (
-          <>
-            <div className="h-px bg-weldoo-border-light" />
-            <ProfileMenuItem
-              href="/training-provider/academy"
-              icon={
-                <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24">
-                  <path d="M22 10v6M2 10l10-5 10 5-10 5z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-                  <path d="M6 12v5c3 3 9 3 12 0v-5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-                </svg>
-              }
-            >
-              Manage Academy
-            </ProfileMenuItem>
-            <ProfileMenuItem
-              href="/training-provider/academy/interests"
-              icon={
-                <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-                  <circle cx="9" cy="7" r="4" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-                </svg>
-              }
-            >
-              Academy interests
-            </ProfileMenuItem>
-          </>
-        ) : null}
         <div className="h-px bg-weldoo-border-light" />
         <form action={signOutAction}>
           <button
-            className="flex w-full items-center gap-2.5 px-4 py-[11px] text-left text-[13.2px] font-medium text-weldoo-ink transition hover:bg-weldoo-bg hover:text-weldoo-indigo focus-visible:bg-weldoo-bg focus-visible:text-weldoo-indigo focus-visible:outline-none"
+            className="flex w-full items-center gap-torch-10 px-torch-16 py-torch-10 text-left text-size-ui font-medium text-weldoo-ink transition hover:bg-weldoo-bg hover:text-weldoo-indigo focus-visible:bg-weldoo-bg focus-visible:text-weldoo-indigo focus-visible:outline-none"
             role="menuitem"
             type="submit"
           >
@@ -227,13 +179,15 @@ function ProfileMenu({
 }
 
 export async function AppShell({ auth, children }: AppShellProps) {
+  // Some existing pages pass only email and role. Resolve their complete shell identity.
+  if (auth && !auth.profileId) auth = (await getAppShellAuth()) ?? auth;
   const isSignedIn = Boolean(auth);
   const displayName = auth?.displayName ?? auth?.email?.split("@")[0] ?? "Weldoo member";
   const roleLabel =
     auth?.profileType === "company"
       ? "Company profile"
       : auth?.profileType === "training_provider"
-        ? "Training provider"
+        ? "School"
         : auth?.profileType === "professional"
           ? "Weldoo professional"
           : "Weldoo member";
@@ -249,53 +203,58 @@ export async function AppShell({ auth, children }: AppShellProps) {
           ? "/training-provider/edit"
           : null;
   const showMobileBottomNav = isSignedIn && auth?.onboardingCompleted;
-  let notificationData: NotificationDropdownData = { items: [], unreadCount: 0 };
+  let notificationData: NotificationDropdownData = auth?.notificationData ?? { items: [], unreadCount: 0 };
 
-  if (isSignedIn && auth?.profileId) {
+  if (isSignedIn && auth?.profileId && !auth.notificationData) {
     try {
       notificationData = await getNotificationDropdownData(
         await createSupabaseServerClient(),
         auth.profileId,
       );
     } catch {
-      notificationData = { items: [], unreadCount: 0 };
+      notificationData = { items: [], unreadCount: 0, unavailable: true };
     }
   }
 
   return (
     <div className="min-h-screen bg-weldoo-bg text-weldoo-ink">
       <PopoverDismissListener />
-      <header className="sticky top-0 z-30 border-b border-weldoo-border-light bg-white/95 shadow-[0_1px_0_#ebebf5,0_1px_3px_rgba(61,61,180,0.06)] backdrop-blur-[16px]">
+      <NavigationFeedback />
+      <header className="torch-app-topbar sticky top-0 z-torch-raised border-b border-weldoo-border-light bg-white/[0.96] shadow-torch-sm backdrop-blur-[16px]">
         <DeployInfoBar />
-        <div className="mx-auto grid h-16 max-w-[1200px] grid-cols-[auto_1fr_auto] items-center gap-3 px-5 sm:px-8 md:grid-cols-[1fr_auto_1fr] lg:gap-6">
-          <div className="flex items-center gap-4">
-            <Link className="flex min-w-0 items-center" href="/">
+        <div className="torch-app-topbar-inner mx-auto grid h-[var(--layout-header-height)] max-w-[var(--layout-header-max-width)] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-torch-12 px-torch-20 torch-wide:px-torch-32 torch-desktop:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] torch-desktop:gap-torch-24">
+          <div className="flex min-w-0 items-center">
+            <Link aria-label="Weldoo home" className="flex shrink-0 items-center rounded-sm" href="/">
               <WeldooLogo />
             </Link>
           </div>
 
-          <MainNavigation items={mainNavItems} />
+          <MainNavigation items={process.env.WELDOO_MARKETPLACE_V23_ENABLED === "true" ? [...mainNavItems,{label:"Marketplace",href:"/marketplace"}] : mainNavItems} />
 
-          <div className="flex items-center justify-end gap-1.5 md:gap-1">
+          <div className="col-start-3 flex shrink-0 items-center justify-end gap-torch-4">
             {isSignedIn ? (
               <>
                 <MessagesNavLink
+                  key={`messages:${auth?.profileId ?? "visitor"}`}
                   initialUnreadCount={unreadMessageCount}
+                  initialCountKnown={!auth?.unreadMessageCountUnavailable}
                   profileId={auth?.profileId}
                 />
                 <NotificationsPopover
+                  key={`notifications:${auth?.profileId ?? "visitor"}`}
                   initialData={notificationData}
                   profileId={auth?.profileId}
                 />
+                {process.env.WELDOO_MARKETPLACE_V23_ENABLED === "true" ? <MarketplaceNavLink/> : null}
                 {auth && profileHref ? (
                   <>
-                    <MobileProfileDrawer
+                    <MobileProfileDrawer marketplaceEnabled={process.env.WELDOO_MARKETPLACE_V23_ENABLED === "true"}
                       avatarInitial={avatarInitial}
                       avatarUrl={auth.avatarUrl}
                       displayName={displayName}
                       profileHref={auth.publicProfileHref ?? profileHref}
                       profileType={auth.profileType}
-                      roleLabel={roleLabel}
+                      roleLabel={auth.headline?.trim() || roleLabel}
                       signOutAction={signOutAction}
                     />
                     <ProfileMenu
@@ -303,7 +262,7 @@ export async function AppShell({ auth, children }: AppShellProps) {
                       avatarInitial={avatarInitial}
                       displayName={displayName}
                       profileHref={profileHref}
-                      roleLabel={roleLabel}
+                      roleLabel={auth.headline?.trim() || roleLabel}
                     />
                   </>
                 ) : null}
@@ -311,7 +270,7 @@ export async function AppShell({ auth, children }: AppShellProps) {
             ) : (
               <>
                 <Link
-                  className="inline-flex h-9 items-center justify-center rounded-[var(--weldoo-radius-sm)] border border-[var(--weldoo-border)] bg-white px-3 text-sm font-semibold text-[var(--weldoo-slate)] shadow-weldoo-sm transition hover:border-[var(--weldoo-indigo)] hover:text-[var(--weldoo-indigo)]"
+                  className="inline-flex h-9 items-center justify-center rounded-torch-sm border border-[var(--torch-border)] bg-white px-torch-12 text-sm font-semibold text-torch-slate shadow-weldoo-sm transition hover:border-[var(--torch-indigo)] hover:text-torch-indigo"
                   href="/auth/sign-in"
                 >
                   Sign in
@@ -321,7 +280,7 @@ export async function AppShell({ auth, children }: AppShellProps) {
           </div>
         </div>
       </header>
-      <div className={showMobileBottomNav ? "pb-[calc(70px+env(safe-area-inset-bottom))] md:pb-0" : undefined}>
+      <div data-weldoo-page-content className={showMobileBottomNav ? "pb-[calc(var(--layout-mobile-nav-height)+24px)] torch-wide:pb-0" : undefined}>
         {children}
       </div>
       {showMobileBottomNav ? <MobileBottomNavigation items={mobileNavItems} /> : null}

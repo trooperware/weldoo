@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -31,6 +32,7 @@ export function ContactRequestButton({
   recipientProfileId,
   size = "profile",
 }: ContactRequestButtonProps) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -101,6 +103,7 @@ export function ContactRequestButton({
         status: "idle",
       });
       setOpen(false);
+      router.refresh();
     } finally {
       setPending(false);
     }
@@ -108,10 +111,10 @@ export function ContactRequestButton({
 
   const buttonClass =
     size === "card"
-      ? "mt-3 inline-flex h-8 w-full items-center justify-center rounded-full border border-weldoo-border-light bg-white text-[12px] font-semibold leading-none tracking-[-0.01em] text-weldoo-muted transition hover:border-weldoo-indigo hover:bg-weldoo-indigo/[0.04] hover:text-weldoo-indigo"
-      : "inline-flex h-11 items-center justify-center rounded-[var(--weldoo-radius-sm)] bg-[linear-gradient(135deg,#3d3db4_0%,#5558e8_100%)] px-5 text-sm font-semibold text-white shadow-weldoo-md transition hover:brightness-105";
+      ? "mt-torch-12 inline-flex h-8 w-full items-center justify-center rounded-full border border-weldoo-border-light bg-white text-size-caption font-semibold leading-none tracking-[-0.01em] text-weldoo-muted transition hover:border-weldoo-indigo hover:bg-weldoo-indigo/[0.04] hover:text-weldoo-indigo"
+      : "inline-flex h-11 items-center justify-center rounded-torch-sm bg-torch-gradient-indigo px-torch-20 text-sm font-semibold text-white shadow-weldoo-md transition hover:brightness-105";
   const buttonStyle =
-    size === "card" ? { fontSize: "12px", lineHeight: 1 } : undefined;
+    size === "card" ? { fontSize: "var(--torch-fs-meta)", lineHeight: 1 } : undefined;
   const messagesHref = state.contactRequestId
     ? `/contact-requests?request=${state.contactRequestId}`
     : "/contact-requests";
@@ -126,7 +129,7 @@ export function ContactRequestButton({
           {label}
         </Link>
         {state.status === "error" && state.message ? (
-          <p className="mt-2 text-[11px] font-medium text-red-600">{state.message}</p>
+          <p className="mt-torch-8 text-size-badge font-medium text-red-600">{state.message}</p>
         ) : null}
       </>
     );
@@ -158,7 +161,7 @@ export function ContactRequestButton({
         open={open}
         title={`Contact ${recipientName}`}
       >
-        <div className="space-y-3">
+        <div className="space-y-torch-12">
           <Textarea
             error={state.status === "error" ? state.message : undefined}
             id={`contact-message-${recipientProfileId}`}

@@ -1,312 +1,124 @@
 "use client";
+import { usePaginationIntent } from "@/lib/hooks/use-pagination-intent";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 
-import { ConnectionActionButton } from "@/components/network/connection-action-button";
+import { NetworkCard } from "@/components/network/network-card";
+import { NetworkFilterDialog } from "@/components/network/network-filter-dialog";
 import { NetworkInvitationsSummary } from "@/components/network/network-invitations";
-import { Badge, EmptyState } from "@/components/ui";
-import {
-  NETWORK_PAGE_SIZE,
-  type NetworkDirectoryFilters,
-  type NetworkDirectoryItem,
-  type NetworkInvitationItem,
-} from "@/lib/network/queries";
+import { LiveSearch } from "@/components/ui/live-search";
+import { EmptyState } from "@/components/ui";
+import { getNetworkHref } from "@/lib/network/directory-navigation";
+import { activeNetworkFilterCount } from "@/lib/network/filters";
+import { type NetworkDirectoryFilters, type NetworkDirectoryItem, type NetworkInvitationItem } from "@/lib/network/queries";
 
 type NetworkDirectoryProps = {
   filters: NetworkDirectoryFilters;
+  filterIssue?: "invalid" | "unavailable";
+  structuredSkillsEnabled?: boolean;
+  businessTypesEnabled?: boolean;
   invitations: NetworkInvitationItem[];
+  invitationsCount?: number;
+  invitationsLoadError?: boolean;
   items: NetworkDirectoryItem[];
+  loadError?: boolean;
   page: number;
   totalCount: number;
   totalPages: number;
 };
 
-function getPageHref(filters: NetworkDirectoryFilters, page: number) {
-  const params = new URLSearchParams();
+const typeOptions = [
+  { value: "all", label: "All" },
+  { value: "professional", label: "Professional" },
+  { value: "company", label: "Company" },
+  { value: "training_provider", label: "School" },
+] as const;
 
-  if (filters.query) params.set("q", filters.query);
-  if (filters.type && filters.type !== "all") params.set("type", filters.type);
-  if (filters.location) params.set("location", filters.location);
-  if (filters.process) params.set("process", filters.process);
-  if (filters.availability) params.set("availability", filters.availability);
-  if (filters.experience) params.set("experience", filters.experience);
-  if (page > 1) params.set("page", String(page));
-
-  const query = params.toString();
-  return query ? `/network?${query}` : "/network";
-}
-
-function getTypeHref(
-  filters: NetworkDirectoryFilters,
-  type: NonNullable<NetworkDirectoryFilters["type"]>,
-) {
-  const params = new URLSearchParams();
-
-  if (filters.query) params.set("q", filters.query);
-  if (type !== "all") params.set("type", type);
-  if (filters.location) params.set("location", filters.location);
-  if (filters.process) params.set("process", filters.process);
-  if (filters.availability) params.set("availability", filters.availability);
-  if (filters.experience) params.set("experience", filters.experience);
-
-  const query = params.toString();
-  return query ? `/network?${query}` : "/network";
-}
-
-function typeBadgeVariant(type: NetworkDirectoryItem["type"]) {
-  if (type === "professional") return "default";
-  if (type === "company") return "info";
-  return "success";
-}
-
-function TypePill({
-  active,
-  children,
-  href,
-}: {
-  active: boolean;
-  children: React.ReactNode;
-  href: string;
-}) {
+function TypePill({ active, children, href }: { active: boolean; children: ReactNode; href: string }) {
   return (
-    <Link
-      className={[
-        "inline-flex h-8 cursor-pointer items-center rounded-full border-[1.5px] px-4 text-[12.5px] font-medium tracking-[-0.01em] shadow-weldoo-sm transition",
-        active
-          ? "border-weldoo-indigo bg-weldoo-indigo/[0.08] font-semibold text-weldoo-indigo shadow-[0_0_0_3px_rgba(61,61,180,0.08)]"
-          : "border-weldoo-border-light bg-white text-weldoo-slate hover:border-[#c8c8e4] hover:text-weldoo-indigo",
-      ].join(" ")}
-      href={href}
-    >
+    <Link aria-current={active ? "page" : undefined} className={`torch-filter-chip shrink-0 ${active?"active":""}`} href={href}>
       {children}
     </Link>
   );
 }
 
-function NetworkCard({ item }: { item: NetworkDirectoryItem }) {
-  return (
-    <article className="group relative flex flex-col items-center overflow-hidden rounded-[16px] border border-weldoo-border-light bg-white text-center shadow-weldoo-sm transition hover:-translate-y-[3px] hover:border-[#d0d0ea] hover:shadow-[0_8px_32px_rgba(61,61,180,0.12)]">
-      <Link
-        aria-label={`View ${item.name} profile`}
-        className="absolute inset-0 z-0 rounded-[16px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-weldoo-indigo"
-        href={item.href}
-      />
-      <div
-        className={[
-          "pointer-events-none relative z-10 h-[60px] w-full",
-          item.type === "professional"
-            ? "bg-[linear-gradient(135deg,#1e1e4a,#2a2a6a)]"
-            : item.type === "company"
-              ? "bg-[linear-gradient(135deg,#0a2a3a,#0e4a5a)]"
-              : "bg-[linear-gradient(135deg,#0a2a1a,#0e3a2a)]",
-        ].join(" ")}
-      />
-      <div className="pointer-events-none relative z-10 -mt-[26px] mb-2.5">
-        <div
-          className={[
-            "flex h-14 w-14 items-center justify-center overflow-hidden rounded-full text-lg font-extrabold text-white",
-            item.type === "professional"
-              ? "bg-[linear-gradient(135deg,#3d3db4,#5558e8)]"
-              : item.type === "company"
-                ? "bg-[linear-gradient(135deg,#42b8d4,#2a9ab8)]"
-                : "bg-[linear-gradient(135deg,#5ce8b4,#3ac898)]",
-          ].join(" ")}
-        >
-          {item.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img alt="" className="h-full w-full object-cover" src={item.avatarUrl} />
-          ) : (
-            item.initials
-          )}
-        </div>
-      </div>
-
-      <div className="pointer-events-none relative z-10 w-full px-3.5 pb-4">
-        <Badge
-          className="mb-2 h-5 px-[9px] text-[9.5px] font-bold uppercase tracking-[0.06em]"
-          variant={typeBadgeVariant(item.type)}
-        >
-          {item.typeLabel}
-        </Badge>
-
-        <h2 className="truncate text-[13.5px] font-bold leading-[1.3] tracking-[-0.1px] text-weldoo-ink">
-          {item.name}
-        </h2>
-        <p className="mt-0.5 line-clamp-1 text-[11.5px] font-medium leading-[1.4] text-weldoo-slate">
-          {item.description ?? "Weldoo member"}
-        </p>
-        <p className="mt-0.5 truncate text-[11.5px] leading-[1.4] text-weldoo-muted">
-          {item.location ?? "Location not set"}
-        </p>
-
-        <div className="mt-2 flex items-center justify-center gap-[5px] text-[11px] text-weldoo-slate">
-          <svg
-            aria-hidden="true"
-            className="h-3 w-3 shrink-0"
-            fill="none"
-            viewBox="0 0 24 24"
-          >
-            <path
-              d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.8"
-            />
-            <circle
-              cx="9"
-              cy="7"
-              r="4"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.8"
-            />
-            <path
-              d="M23 21v-2a4 4 0 0 0-3-3.87"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.8"
-            />
-            <path
-              d="M16 3.13a4 4 0 0 1 0 7.75"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.8"
-            />
-          </svg>
-          <span>
-            {item.tags.length ? item.tags.length : 1} relevant tag
-            {item.tags.length === 1 ? "" : "s"}
-          </span>
-        </div>
-
-        <div className="pointer-events-auto relative z-20">
-          <ConnectionActionButton
-            item={item}
-            recipientAvatarUrl={item.avatarUrl}
-            recipientInitials={item.initials}
-            recipientName={item.name}
-            recipientRole={item.description ?? "Weldoo member"}
-          />
-        </div>
-      </div>
-    </article>
-  );
-}
-
-export function NetworkDirectory({
-  filters,
-  invitations,
-  items,
-  page,
-  totalCount,
-  totalPages,
-}: NetworkDirectoryProps) {
+export function NetworkDirectory({ filters, filterIssue, structuredSkillsEnabled = false, businessTypesEnabled=false, invitations, invitationsCount, invitationsLoadError, items, loadError, page, totalPages, totalCount }: NetworkDirectoryProps) {
+  const paginationReady = usePaginationIntent();
+  const version=JSON.stringify([filters,page,items,totalPages]);
+  const [snapshot,setSnapshot]=useState({version,items,page,totalPages});
+  if(snapshot.version!==version)setSnapshot({version,items,page,totalPages});
+  const data=snapshot.version===version?snapshot:{version,items,page,totalPages};
+  const [pagingError,setPagingError]=useState({version,error:false}),[busy,setBusy]=useState(false);
+  const sentinel=useRef<HTMLDivElement>(null),lock=useRef(false);
+  const pagingFailed=pagingError.version===version&&pagingError.error;
+  useEffect(()=>{
+    if(!paginationReady||!sentinel.current||pagingFailed||loadError||filterIssue||data.page>=data.totalPages)return;
+    let active=true;const controller=new AbortController();
+    const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))void load();},{rootMargin:'300px'});
+    observer.observe(sentinel.current);
+    async function load(){
+      if(lock.current)return;lock.current=true;setBusy(true);
+      try{
+        const response=await fetch('/api'+getNetworkHref(filters,data.page+1),{cache:'no-store',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])});
+        const result=await response.json();
+        if(!response.ok||result.status!=='success'||result.page!==data.page+1||!Number.isInteger(result.totalPages)||!Array.isArray(result.items)||result.items.some((item:NetworkDirectoryItem)=>!item?.id||!item?.type||!item?.href))throw Error('Could not load more profiles.');
+        if(active)setSnapshot(previous=>previous.version!==version?previous:{version,page:result.page,totalPages:result.totalPages,items:[...new Map([...previous.items,...result.items].map(item=>[item.type+':'+item.id,item])).values()]});
+      }catch{if(active)setPagingError({version,error:true});}
+      finally{lock.current=false;setBusy(false);}
+    }
+    return()=>{active=false;controller.abort();observer.disconnect();};
+  },[paginationReady,pagingFailed,loadError,filterIssue,data.page,data.totalPages,filters,version]);
   const activeType = filters.type ?? "all";
-  const pendingInvitationProfileIds = new Set(
-    invitations.map((invitation) => invitation.profileId),
-  );
-  const visibleItems = items.filter(
-    (item) => !pendingInvitationProfileIds.has(item.targetProfileId),
-  );
-  const visibleTotalCount = Math.max(0, totalCount - (items.length - visibleItems.length));
+  const advancedCount = activeNetworkFilterCount(filters);
+  const hasFilters = Boolean(filters.query || advancedCount || activeType !== "all");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [retrying, startTransition] = useTransition();
+  const [previewPending, startPreview] = useTransition();
+  const router = useRouter();
+  const retry = () => startTransition(() => router.refresh());
+  const clearLink = <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-weldoo-indigo hover:underline" href="/network">Clear filters</Link>;
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[18px] font-extrabold tracking-[-0.3px] text-weldoo-ink">
-          <span>{visibleTotalCount}</span> profiles
-        </h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <TypePill active={activeType === "all"} href={getTypeHref(filters, "all")}>
-            All
-          </TypePill>
-          <TypePill
-            active={activeType === "professional"}
-            href={getTypeHref(filters, "professional")}
-          >
-            Professional
-          </TypePill>
-          <TypePill
-            active={activeType === "company"}
-            href={getTypeHref(filters, "company")}
-          >
-            Company
-          </TypePill>
-          <TypePill
-            active={activeType === "training_provider"}
-            href={getTypeHref(filters, "training_provider")}
-          >
-            School
-          </TypePill>
-          <form
-            action="/network"
-            className="flex h-[38px] min-w-0 items-center gap-2 rounded-full border-[1.5px] border-weldoo-border-light bg-white px-4 shadow-weldoo-sm transition focus-within:border-weldoo-indigo focus-within:shadow-[0_0_0_3px_rgba(61,61,180,0.09)]"
-          >
-            {activeType !== "all" ? (
-              <input name="type" type="hidden" value={activeType} />
-            ) : null}
-            <svg aria-hidden="true" className="h-[15px] w-[15px] shrink-0 text-weldoo-muted" fill="none" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-              <line x1="21" x2="16.65" y1="21" y2="16.65" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-            </svg>
-            <input
-              className="w-[180px] bg-transparent text-[13px] text-weldoo-ink outline-none placeholder:text-[#b0b0cc]"
-              defaultValue={filters.query ?? ""}
-              name="q"
-              placeholder="Search by name or role..."
-              type="search"
-            />
-          </form>
-        </div>
+    <div className="flex min-w-0 flex-col gap-torch-20 torch-mobile:gap-torch-16">
+
+
+      <h1 className="sr-only">Network</h1>
+      <div className="torch-network-header">
+        <nav aria-label="Profile type" className="torch-network-types">
+          {typeOptions.map(({ value, label }) => <TypePill active={activeType === value} href={getNetworkHref({ ...filters, type: value })} key={value}>{label}</TypePill>)}
+        </nav>
+        <button aria-label="Advanced filter" aria-haspopup="dialog" aria-expanded={filtersOpen} className={`torch-network-advanced inline-flex items-center justify-center gap-torch-6 rounded-full border-[1.5px] px-torch-14 py-torch-6 text-size-meta leading-torch-1-4 font-semibold transition duration-torch-base torch-mobile:h-torch-field-m torch-mobile:w-torch-field-m torch-mobile:rounded-torch-md torch-mobile:p-0 torch-mobile:text-size-ui ${filtersOpen || advancedCount > 0 ? "border-weldoo-indigo bg-weldoo-indigo text-white" : "border-[var(--torch-border-focus)] bg-white text-weldoo-slate hover:border-weldoo-indigo hover:text-weldoo-indigo"}`} onClick={() => setFiltersOpen(!filtersOpen)} type="button">
+          <svg aria-hidden="true" className="h-3.5 w-3.5 torch-mobile:h-5 torch-mobile:w-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2" viewBox="0 0 24 24"><path d="M4 6h16M8 12h8m-5 6h2" /></svg>
+          <span className="torch-mobile:hidden">Advanced filter</span>
+          {advancedCount ? <span aria-label={`${advancedCount} active filters`} className="rounded-full bg-white/25 px-torch-6 text-size-badge text-white">{advancedCount}</span> : null}
+        </button>
+        <LiveSearch className="torch-network-search" label="Search by name or role" placeholder="Search by name or role…"/>
       </div>
 
-      <NetworkInvitationsSummary invitations={invitations} />
+      {invitationsLoadError ? (
+        <section className="rounded-weldoo-md border border-weldoo-border-light bg-white p-torch-16" role="alert">
+          <p className="text-sm text-weldoo-slate">Could not load invitations.</p>
+          <button className="mt-torch-4 min-h-11 text-sm font-semibold text-weldoo-indigo disabled:opacity-60" disabled={retrying} onClick={retry} type="button">{retrying ? "Retrying…" : "Retry invitations"}</button>
+        </section>
+      ) : <NetworkInvitationsSummary invitations={invitations} totalCount={invitationsCount} />}
 
-      {visibleItems.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {visibleItems.map((item) => (
-            <NetworkCard item={item} key={`${item.type}-${item.id}`} />
-          ))}
-        </div>
+      {filtersOpen ? <NetworkFilterDialog pending={previewPending} resultCount={totalCount} businessTypesEnabled={businessTypesEnabled} filters={filters} onApply={(draft) => { setFiltersOpen(false); router.push(getNetworkHref(draft), { scroll: false }); }} onPreview={(draft) => startPreview(() => router.replace(getNetworkHref(draft), { scroll: false }))} structuredSkillsEnabled={structuredSkillsEnabled} /> : null}
+
+      {filterIssue ? <EmptyState action={clearLink} description={filterIssue === "invalid" ? "Some filters could not be applied. Review your selection or clear the filters." : "Your selection includes filters that are not available yet. Remove them or clear the filters to continue."} title={filterIssue === "invalid" ? "Review your filters" : "Filters not available yet"} /> : loadError ? (
+        <section className="rounded-weldoo-md border border-weldoo-border-light bg-white p-torch-24" role="alert">
+          <h2 className="text-base font-bold text-weldoo-ink">Could not load profiles</h2>
+          <p className="mt-torch-8 text-sm leading-torch-1-4 text-weldoo-muted">Try again. Your search and filters have been kept.</p>
+          <button className="mt-torch-12 min-h-11 rounded-full border border-weldoo-indigo px-torch-20 text-sm font-semibold text-weldoo-indigo disabled:opacity-60" disabled={retrying} onClick={retry} type="button">{retrying ? "Retrying…" : "Retry profiles"}</button>
+        </section>
+      ) : items.length ? (
+        <div className="grid min-w-0 grid-cols-2 gap-torch-10 torch-mobile:px-torch-16 torch-mobile:pb-torch-8 torch-wide:gap-torch-16 torch-desktop:grid-cols-4">{data.items.map((item) => <NetworkCard item={item} key={`${item.type}-${item.id}`} />)}</div>
       ) : (
-        <EmptyState
-          description="Profiles will appear here once users complete onboarding and publish their professional, company, or training provider profile."
-          title="No profiles yet"
-        />
+        <EmptyState action={hasFilters ? clearLink : page > 1 ? <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-weldoo-indigo" href={getNetworkHref(filters)}>First page</Link> : undefined} description={page > 1 ? "Try the previous page or return to the first page to keep browsing." : hasFilters ? "Try fewer words or remove a filter." : "Profiles will appear here when members complete their professional, company or training provider profile."} title={page > 1 ? "No profiles on this page" : hasFilters ? "No profiles match your search" : "No profiles yet"} />
       )}
-
-      <nav
-        aria-label="Network pagination"
-        className="mt-6 flex items-center justify-between gap-3"
-      >
-        {page > 1 ? (
-          <Link
-            className="inline-flex h-10 items-center justify-center rounded-weldoo-sm border border-weldoo-border bg-white px-4 text-sm font-semibold text-weldoo-slate shadow-weldoo-sm transition hover:border-weldoo-indigo hover:text-weldoo-indigo"
-            href={getPageHref(filters, page - 1)}
-          >
-            Previous
-          </Link>
-        ) : (
-          <span />
-        )}
-        <span className="text-xs font-semibold text-weldoo-muted">
-          Page {page} of {totalPages} · {NETWORK_PAGE_SIZE} profiles per page
-        </span>
-        {page < totalPages ? (
-          <Link
-            className="inline-flex h-10 items-center justify-center rounded-weldoo-sm border border-weldoo-border bg-white px-4 text-sm font-semibold text-weldoo-slate shadow-weldoo-sm transition hover:border-weldoo-indigo hover:text-weldoo-indigo"
-            href={getPageHref(filters, page + 1)}
-          >
-            Next
-          </Link>
-        ) : (
-          <span />
-        )}
-      </nav>
+      {pagingFailed?<div className="px-torch-16" role="alert"><p className="text-sm text-weldoo-muted">Could not load more profiles.</p><button className="min-h-11 text-sm font-semibold text-weldoo-indigo" type="button" onClick={()=>setPagingError({version,error:false})}>Try again</button></div>:null}
+      {!loadError&&!filterIssue&&data.page<data.totalPages?<div className="py-torch-12 text-center text-sm text-weldoo-muted" ref={sentinel} role="status">{busy?'Loading profiles…':''}</div>:null}
     </div>
   );
 }

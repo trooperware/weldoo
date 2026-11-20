@@ -1,0 +1,9 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Applies every migration in order to a disposable PGlite database with minimal Supabase stubs. */
+const fs=require('fs');const {PGlite}=require('@electric-sql/pglite');const {pg_trgm}=require('@electric-sql/pglite/contrib/pg_trgm');const {pgcrypto}=require('@electric-sql/pglite/contrib/pgcrypto');
+(async()=>{const db=new PGlite({extensions:{pg_trgm,pgcrypto}});
+await db.exec("create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.role() returns text language sql stable as $$select 'authenticated'$$;create function auth.jwt() returns jsonb language sql stable as $$select '{}'::jsonb$$;grant usage on schema auth to anon,authenticated;create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text,owner uuid,metadata jsonb);create function storage.foldername(text) returns text[] language sql as $$select string_to_array($1,'/')$$;alter table storage.objects enable row level security;create publication supabase_realtime;");
+const files=fs.readdirSync('src/db/migrations').filter(f=>f.endsWith('.sql')).sort();let ok=0;
+for(const f of files){try{await db.exec(fs.readFileSync('src/db/migrations/'+f,'utf8'));ok++}catch(e){console.log('FAIL',f,e.message.slice(0,160));process.exitCode=1;break}}
+if(ok!==files.length)process.exitCode=1;
+if(!process.exitCode)console.log('PASS migration chain: all migrations apply in order on a clean database');
+})();

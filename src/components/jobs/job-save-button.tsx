@@ -1,18 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 type JobSaveButtonProps = {
+  viewerId?: string|null;
   initialSaved: boolean;
   jobId: string;
   signedIn: boolean;
 };
 
-export function JobSaveButton({ initialSaved, jobId, signedIn }: JobSaveButtonProps) {
+export function JobSaveButton({ initialSaved, jobId, signedIn, viewerId }: JobSaveButtonProps) {
   const router = useRouter();
+  const saving = useRef(false);
   const [state, setState] = useState({
     error: "",
     isSaved: initialSaved,
@@ -25,7 +27,8 @@ export function JobSaveButton({ initialSaved, jobId, signedIn }: JobSaveButtonPr
   const pending = isCurrentJob ? state.pending : false;
 
   async function toggleSave() {
-    if (!signedIn || pending) return;
+    if (!signedIn || pending || saving.current) return;
+    saving.current=true;
 
     const nextSaved = !isSaved;
     const previousSaved = isSaved;
@@ -33,11 +36,12 @@ export function JobSaveButton({ initialSaved, jobId, signedIn }: JobSaveButtonPr
 
     try {
       const response = await fetch(`/api/jobs/${jobId}/save`, {
+        headers:viewerId?{"X-Weldoo-Viewer":viewerId}:{},
         method: nextSaved ? "POST" : "DELETE",
       });
 
-      if (!response.ok) {
-        const payload = (await response.json().catch(() => null)) as { message?: string } | null;
+      const payload = (await response.json().catch(() => null)) as {status?:string; message?: string } | null;
+      if (!response.ok || payload?.status !== "success") {
         setState({
           error: payload?.message ?? "Could not update saved state.",
           isSaved: previousSaved,
@@ -57,6 +61,7 @@ export function JobSaveButton({ initialSaved, jobId, signedIn }: JobSaveButtonPr
       });
       return;
     } finally {
+      saving.current=false;
       setState((current) =>
         current.jobId === jobId ? { ...current, pending: false } : current,
       );
@@ -64,11 +69,11 @@ export function JobSaveButton({ initialSaved, jobId, signedIn }: JobSaveButtonPr
   }
 
   return (
-    <span className="inline-flex flex-col items-start gap-1">
+    <span className="inline-flex flex-col items-start gap-torch-4">
       <button
         aria-busy={pending}
         className={cn(
-          "inline-flex h-9 items-center justify-center rounded-full border-[1.5px] px-5 text-[12px] font-semibold leading-none tracking-[-0.01em] text-weldoo-indigo transition",
+          "inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] px-torch-20 text-size-caption font-semibold leading-none tracking-[-0.01em] text-weldoo-indigo transition",
           isSaved ? "border-weldoo-indigo bg-weldoo-indigo/10" : "border-weldoo-indigo",
           !signedIn || pending ? "opacity-60" : "hover:bg-weldoo-indigo/5",
         )}
@@ -76,10 +81,10 @@ export function JobSaveButton({ initialSaved, jobId, signedIn }: JobSaveButtonPr
         onClick={toggleSave}
         type="button"
       >
-        {isSaved ? "Saved" : "Save"}
+        {isSaved ? "Saved ✓" : "Save"}
       </button>
       {error ? (
-        <span className="max-w-40 text-[11px] font-medium leading-snug text-red-600">
+        <span role="alert" className="max-w-40 text-size-badge font-medium leading-torch-1-4 text-red-600">
           {error}
         </span>
       ) : null}

@@ -4,7 +4,7 @@ Task 5.8 prepares the first shared deployment.
 
 ## Acceptance Criteria
 
-- Vercel can build the app from the `app` root directory.
+- Vercel can build from the repository root (`.`), which contains `package.json`. The local checkout folder is named `app`.
 - Required Supabase environment variables are documented.
 - Supabase Auth callback URLs are documented for local, preview, and staging deployments.
 - Storage bucket requirements are documented.
@@ -16,7 +16,7 @@ Task 5.8 prepares the first shared deployment.
 1. Run `npm run lint`.
 2. Run `npm run build`.
 3. Confirm `.env.local` is not committed.
-4. Create a Vercel project with Root Directory `app`.
+4. Use the existing Vercel project with Root Directory set to the repository root (`.`).
 5. Add Vercel environment variables.
 6. Configure Supabase Auth URL Configuration.
 7. Deploy.

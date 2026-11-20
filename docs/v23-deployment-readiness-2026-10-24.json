@@ -1,0 +1,534 @@
+{
+  "date": "2026-10-24",
+  "timezone": "Europe/Madrid",
+  "decision": "Do not promote the current candidate to production. Prepare a protected preview after security remediation and target configuration/schema verification.",
+  "scope": "Read-only deployment review; no application source changes, remote writes, migration application, push or deploy.",
+  "repository": {
+    "branch": "main",
+    "head": "f3d79ea30903ecbe955ede779eae799b104ca4d2",
+    "changedPathsAtReview": 543,
+    "modified": 126,
+    "untracked": 417,
+    "includes": "Accumulated v21 and v23 application work, including existing Jobs and Academy changes."
+  },
+  "github": {
+    "main": "f3d79ea30903ecbe955ede779eae799b104ca4d2",
+    "lastRecordedDeployment": {
+      "id": 6485978186,
+      "state": "success",
+      "environment": "Production",
+      "createdAt": "2026-09-16T16:50:23Z",
+      "url": "https://weldoo-328pl4wn4-jaumeescu-s-projects3.vercel.app"
+    },
+    "limitation": "GitHub deployment record only; current Vercel variables, manual deployments and live application not verified."
+  },
+  "database": {
+    "checkedAt": "2026-10-24T08:46:07.119Z",
+    "scope": "Supabase configured locally; not proof of Vercel target configuration",
+    "access": "service metadata",
+    "groups": [
+      {
+        "migration": "0017",
+        "checks": [
+          {
+            "contract": "professional_profiles.professional_roles",
+            "status": "exposed"
+          },
+          {
+            "contract": "professional_profiles.skill_declarations",
+            "status": "exposed"
+          },
+          {
+            "contract": "rpc/save_professional_profile_v21",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0018",
+        "checks": [
+          {
+            "contract": "companies.business_types",
+            "status": "exposed"
+          },
+          {
+            "contract": "companies.current_status",
+            "status": "exposed"
+          },
+          {
+            "contract": "training_providers.business_types",
+            "status": "exposed"
+          },
+          {
+            "contract": "training_providers.current_status",
+            "status": "exposed"
+          },
+          {
+            "contract": "rpc/save_organisation_profile_v21",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0019/0021",
+        "checks": [
+          {
+            "contract": "rpc/network_mutual_connections_v21",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0020",
+        "checks": [
+          {
+            "contract": "rpc/send_direct_message",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0022",
+        "checks": [
+          {
+            "contract": "course_events.event_country",
+            "status": "exposed"
+          },
+          {
+            "contract": "course_events.event_city",
+            "status": "exposed"
+          },
+          {
+            "contract": "course_events.event_language",
+            "status": "exposed"
+          },
+          {
+            "contract": "rpc/events_discovery_page",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0023",
+        "checks": [
+          {
+            "contract": "rpc/can_manage_academy",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0024",
+        "checks": [
+          {
+            "contract": "course_events.cover_path",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0025",
+        "checks": [
+          {
+            "contract": "course_events.audience_roles",
+            "status": "exposed"
+          },
+          {
+            "contract": "course_events.expectations",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0026",
+        "checks": [
+          {
+            "contract": "course_events.agenda_days",
+            "status": "exposed"
+          },
+          {
+            "contract": "course_events.speakers",
+            "status": "exposed"
+          },
+          {
+            "contract": "rpc/valid_event_program",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0027",
+        "checks": [
+          {
+            "contract": "course_events.event_address",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0028",
+        "checks": [
+          {
+            "contract": "course_events.event_platform",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0029",
+        "checks": [
+          {
+            "contract": "rpc/jobs_discovery_page",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0030",
+        "checks": [
+          {
+            "contract": "rpc/can_manage_jobs",
+            "status": "exposed"
+          },
+          {
+            "contract": "rpc/can_apply_jobs",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0031",
+        "checks": [
+          {
+            "contract": "SQL_ONLY_INDEXES",
+            "status": "requires SQL inspection"
+          }
+        ]
+      },
+      {
+        "migration": "0032",
+        "checks": [
+          {
+            "contract": "jobs.professional_roles",
+            "status": "exposed"
+          },
+          {
+            "contract": "jobs.welder_types",
+            "status": "exposed"
+          },
+          {
+            "contract": "jobs.welding_positions",
+            "status": "exposed"
+          },
+          {
+            "contract": "jobs.inspection_methods",
+            "status": "exposed"
+          },
+          {
+            "contract": "rpc/jobs_discovery_technical_page",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0033",
+        "checks": [
+          {
+            "contract": "jobs.salary_period",
+            "status": "exposed"
+          },
+          {
+            "contract": "rpc/jobs_discovery_salary_page",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0034",
+        "checks": [
+          {
+            "contract": "course_events.course_roles",
+            "status": "exposed"
+          },
+          {
+            "contract": "course_events.course_language",
+            "status": "exposed"
+          },
+          {
+            "contract": "rpc/academy_discovery_page",
+            "status": "exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0035",
+        "checks": [
+          {
+            "contract": "SQL_ONLY_INDEXES",
+            "status": "requires SQL inspection"
+          }
+        ]
+      },
+      {
+        "migration": "0036",
+        "checks": [
+          {
+            "contract": "post_reposts",
+            "status": "not exposed"
+          },
+          {
+            "contract": "rpc/create_feed_repost",
+            "status": "not exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0037",
+        "checks": [
+          {
+            "contract": "rpc/save_profile_photo_v23",
+            "status": "not exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0038",
+        "checks": [
+          {
+            "contract": "professional_profiles.cover_position_x",
+            "status": "not exposed"
+          },
+          {
+            "contract": "professional_profiles.cover_position_y",
+            "status": "not exposed"
+          },
+          {
+            "contract": "companies.cover_position_x",
+            "status": "not exposed"
+          },
+          {
+            "contract": "training_providers.cover_position_x",
+            "status": "not exposed"
+          },
+          {
+            "contract": "rpc/save_profile_cover_v23",
+            "status": "not exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0039",
+        "checks": [
+          {
+            "contract": "professional_profiles.current_status",
+            "status": "not exposed"
+          },
+          {
+            "contract": "rpc/save_profile_status_v23",
+            "status": "not exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0040",
+        "checks": [
+          {
+            "contract": "professional_profiles.experience_entries",
+            "status": "not exposed"
+          },
+          {
+            "contract": "rpc/save_profile_experience_v23",
+            "status": "not exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0041",
+        "checks": [
+          {
+            "contract": "professional_profiles.education_entries",
+            "status": "not exposed"
+          },
+          {
+            "contract": "rpc/save_profile_education_v23",
+            "status": "not exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0042",
+        "checks": [
+          {
+            "contract": "likes.reaction_emoji",
+            "status": "not exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0043",
+        "checks": [
+          {
+            "contract": "post_event_shares",
+            "status": "not exposed"
+          },
+          {
+            "contract": "rpc/share_event_to_feed",
+            "status": "not exposed"
+          }
+        ]
+      },
+      {
+        "migration": "0044",
+        "checks": [
+          {
+            "contract": "SQL_ONLY_FUNCTION_BODY",
+            "status": "requires SQL inspection"
+          }
+        ]
+      },
+      {
+        "migration": "0045",
+        "checks": [
+          {
+            "contract": "SQL_ONLY_STORAGE_TRIGGER_FUNCTION_BODY",
+            "status": "requires SQL inspection"
+          }
+        ]
+      },
+      {
+        "migration": "0046",
+        "checks": [
+          {
+            "contract": "course_events.hidden_previous_status",
+            "status": "not exposed"
+          },
+          {
+            "contract": "rpc/set_event_visibility",
+            "status": "not exposed"
+          }
+        ]
+      }
+    ],
+    "localFlags": {
+      "WELDOO_PROFILE_SKILLS_V21_ENABLED": false,
+      "WELDOO_ORGANISATION_PROFILE_V21_ENABLED": false,
+      "WELDOO_NETWORK_MUTUALS_V21_ENABLED": false,
+      "WELDOO_EVENTS_DISCOVERY_V21_ENABLED": false,
+      "WELDOO_EVENT_COVERS_V21_ENABLED": false,
+      "WELDOO_EVENT_CONTENT_V21_ENABLED": false,
+      "WELDOO_EVENT_PROGRAM_V21_ENABLED": false,
+      "WELDOO_EVENT_LOCATION_V21_ENABLED": false,
+      "WELDOO_EVENT_PLATFORM_V21_ENABLED": false,
+      "WELDOO_JOBS_DISCOVERY_V21_ENABLED": false,
+      "WELDOO_JOBS_TECHNICAL_V21_ENABLED": false,
+      "WELDOO_JOBS_SALARY_V21_ENABLED": false,
+      "WELDOO_ACADEMY_DISCOVERY_V21_ENABLED": false,
+      "WELDOO_PROFILE_PHOTO_V23_ENABLED": false,
+      "WELDOO_PROFILE_COVER_V23_ENABLED": false,
+      "WELDOO_PROFILE_STATUS_V23_ENABLED": false,
+      "WELDOO_PROFILE_EXPERIENCE_V23_ENABLED": false,
+      "WELDOO_PROFILE_EDUCATION_V23_ENABLED": false,
+      "WELDOO_ACTIVITY_REACTIONS_V23_ENABLED": false,
+      "WELDOO_EVENT_FEED_SHARING_V23_ENABLED": false,
+      "WELDOO_EVENT_AGENDA_V23_ENABLED": false,
+      "WELDOO_EVENT_SPEAKER_PHOTOS_V23_ENABLED": false,
+      "WELDOO_EVENT_VISIBILITY_V23_ENABLED": false
+    },
+    "limitations": "Metadata does not prove migration history, grants, RLS, storage policies, indexes, trigger/function bodies or data validity. No member data or writes."
+  },
+  "validation": {
+    "suites": [
+      {
+        "test": "test-v23-auth-providers.cjs",
+        "exitCode": 0
+      },
+      {
+        "test": "test-v23-sign-up.cjs",
+        "exitCode": 0
+      },
+      {
+        "test": "test-v23-feed-actions.cjs",
+        "exitCode": 0
+      },
+      {
+        "test": "test-v23-profile-rollout-integration.cjs",
+        "exitCode": 0
+      },
+      {
+        "test": "test-v21-network-integrated-sql.cjs",
+        "exitCode": 0
+      },
+      {
+        "test": "test-v23-invitations-api-sql.cjs",
+        "exitCode": 0
+      },
+      {
+        "test": "test-v23-events-migrations-integrated-sql.cjs",
+        "exitCode": 0
+      },
+      {
+        "test": "test-v21-events-integrated-sql.cjs",
+        "exitCode": 0
+      },
+      {
+        "test": "test-v21-jobs-management-sql.cjs",
+        "exitCode": 0
+      },
+      {
+        "test": "test-v21-academy-integrated-sql.cjs",
+        "exitCode": 0
+      }
+    ],
+    "lint": {
+      "errors": 0,
+      "warnings": 7,
+      "warningScope": "Unused imports in two test scripts"
+    },
+    "build": "E20 production build passed earlier on 24 October; no application source changes since. Not rerun for this read-only review."
+  },
+  "productionDependencyAudit": {
+    "installedZod": "4.4.3",
+    "metadata": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 1,
+      "critical": 0,
+      "total": 1
+    },
+    "advisory": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+    "patchedVersion": "4.6.6",
+    "remediation": "Update to a patched compatible version and lockfile; rerun affected validations, build and audit before publishing."
+  },
+  "releaseBlockers": [
+    "Security finding in installed Zod.",
+    "Freeze and review the accumulated candidate; do not push main as a preview step.",
+    "Verify actual Preview database, environment variables, password gate, OAuth callback URLs and migration history/RLS/storage; metadata alone is insufficient.",
+    "Repost has no activation flag and its RPC/table are not exposed; profile photo/cover controls allow submission while disabled endpoints reject it. Resolve activation/availability before presenting these actions as usable.",
+    "Complete smoke tests with Professional, Company and School in the target environment."
+  ],
+  "deferredProductGaps": [
+    "Event registration, Attending and participant counts.",
+    "Company event creation, Weldoo room, Other language and prototype draft minimum.",
+    "Native speaker photo selection/replacement visual check.",
+    "Automatic external-calendar synchronization requires agreed scope; prototype only opens links.",
+    "Feed video persistence, email invitations and clipboard verification.",
+    "Profile header/About editors, Products/organisation skill fields, completed training and real analytics.",
+    "Message before accepting an invitation and ambiguous prototype Save behavior.",
+    "Apple scope, organisation name during onboarding and external OAuth/recovery acceptance.",
+    "Remaining v23 Jobs, Academy, Marketplace and Settings work."
+  ],
+  "nextSteps": [
+    "Patch the security dependency and freeze a reproducible candidate.",
+    "Identify Preview configuration and reconcile schema/history with read-only preflights.",
+    "Apply only missing approved migrations, preserve data and enable validated features in dependency order.",
+    "Validate protected Preview with three roles, persistence, permissions and mobile flows.",
+    "Decide production promotion after Preview acceptance; retain prior deployment and non-destructive rollback plan."
+  ],
+  "subsequentResolution": {
+    "record": "v23-production-deployment-2026-10-24.json",
+    "zod": "4.6.6; zero vulnerabilities",
+    "production": "Published following subsequent explicit user authorization",
+    "liveProductionBefore": "Direct Vercel inspection confirmed Oct 20 deployment dpl_BiNgLUTGbgnW4iJ13UJcoyrfytYL; GitHub deployment list omitted this manual promotion."
+  }
+}

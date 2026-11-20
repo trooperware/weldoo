@@ -1,13 +1,18 @@
 "use client";
+import { useRouter } from "next/navigation";
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 
+import { OrganisationDetailsEditor } from "@/components/profile/organisation-details-editor";
+import type { OrganisationStatus } from "@/lib/constants/organisation-profile";
 import { ProfileMediaUploadField } from "@/components/profile/profile-media-upload-field";
 import { AutoDismissNotice, Button, FormError, Input, Textarea } from "@/components/ui";
 import type { CompanyProfileFieldErrors } from "@/lib/validators/company-profile";
 
 type CompanyProfileFormValues = {
+  businessTypes?: string[];
+  currentStatus?: OrganisationStatus;
   companySize?: string | null;
   contactEmail?: string | null;
   coverUrl?: string | null;
@@ -20,6 +25,7 @@ type CompanyProfileFormValues = {
 };
 
 type CompanyProfileFormProps = {
+  organisationDetailsEnabled?: boolean;
   defaultValues: CompanyProfileFormValues;
   publicProfileUrl?: string | null;
 };
@@ -34,8 +40,10 @@ type SaveState = {
 
 export function CompanyProfileForm({
   defaultValues,
+  organisationDetailsEnabled = false,
   publicProfileUrl,
 }: CompanyProfileFormProps) {
+  const router = useRouter();
   const [pending, setPending] = useState(false);
   const [state, setState] = useState<SaveState>({});
 
@@ -56,6 +64,7 @@ export function CompanyProfileForm({
         return;
       }
 
+      router.refresh();
       setState({
         companyId: payload.companyId,
         message: payload.message ?? "Company profile saved.",
@@ -75,17 +84,20 @@ export function CompanyProfileForm({
   const savedPublicUrl = state.publicProfileUrl ?? publicProfileUrl;
 
   return (
-    <form className="space-y-6" onSubmit={handleSubmit}>
+    <form className="space-y-torch-24" onSubmit={handleSubmit}>
       <FormError>{state.status === "error" ? state.message : null}</FormError>
       <AutoDismissNotice message={state.status === "success" ? state.message : null} />
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      {organisationDetailsEnabled ? <OrganisationDetailsEditor businessTypes={defaultValues.businessTypes} currentStatus={defaultValues.currentStatus} errors={state.errors} /> : null}
+
+      <section className="grid gap-torch-16 torch-wide:grid-cols-2">
         <Input
           defaultValue={defaultValues.name}
           error={state.errors?.name}
           id="name"
           label="Company name"
           name="name"
+          maxLength={160}
           placeholder="Acme Welding"
         />
         <Input
@@ -133,15 +145,17 @@ export function CompanyProfileForm({
       </section>
 
       <Textarea
+        className="scroll-mt-32"
         defaultValue={defaultValues.description ?? ""}
         error={state.errors?.description}
         id="description"
         label="Company description"
         name="description"
+        maxLength={4000}
         placeholder="Describe your welding operations, sectors, materials, certifications, and hiring needs."
       />
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="grid gap-torch-16 torch-wide:grid-cols-2">
         <ProfileMediaUploadField
           bucket="avatars"
           currentUrl={defaultValues.logoUrl}
@@ -158,13 +172,13 @@ export function CompanyProfileForm({
         />
       </section>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-torch-12 torch-wide:flex-row">
         <Button disabled={pending} type="submit">
           {pending ? "Saving" : "Save company profile"}
         </Button>
         {savedPublicUrl ? (
           <Link
-            className="inline-flex h-11 items-center justify-center rounded-[var(--weldoo-radius-sm)] border border-[var(--weldoo-border-light)] bg-white px-5 text-sm font-semibold text-[var(--weldoo-slate)] transition hover:border-[var(--weldoo-indigo)] hover:text-[var(--weldoo-indigo)]"
+            className="inline-flex h-11 items-center justify-center rounded-torch-sm border border-[var(--torch-borderl)] bg-white px-torch-20 text-sm font-semibold text-torch-slate transition hover:border-[var(--torch-indigo)] hover:text-torch-indigo"
             href={savedPublicUrl}
           >
             View public profile

@@ -1,14 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { FormError } from "@/components/ui";
+import { PostRepost, type RepostOriginal } from "@/components/feed/post-repost";
+import { PostShare } from "@/components/feed/post-share";
 
 type FeedPostActionsProps = {
+  profileActivity?: boolean;
+  canInteract?: boolean;
+  canRepost?: boolean;
+  repostViewer?: { name?: string | null; avatar?: string | null };
+  repostOriginal?: RepostOriginal | null;
   initialIsLiked: boolean;
-  initialIsSaved: boolean;
   initialLikeCount: number;
+  commentCount?: number;
   postId: string;
 };
 
@@ -17,10 +24,8 @@ type ActionState = {
   status?: "error" | "success";
 };
 
-type InteractionKind = "like" | "save";
-
 const actionButtonClass =
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-1.5 py-[9px] text-[13px] font-medium transition hover:bg-weldoo-bg-strong hover:text-weldoo-indigo active:scale-[0.97] disabled:cursor-wait disabled:opacity-70";
+  "inline-flex cursor-pointer min-h-11 min-w-0 items-center justify-center gap-torch-6 rounded-torch-input px-torch-6 py-torch-8 text-size-meta font-medium torch-mobile:text-size-ui torch-mobile:font-semibold transition hover:bg-weldoo-bg-strong hover:text-weldoo-indigo active:scale-[0.97] disabled:cursor-wait disabled:opacity-70";
 
 function emitLikeCountChange(postId: string, likeCount: number) {
   window.dispatchEvent(
@@ -34,79 +39,38 @@ function emitLikeCountChange(postId: string, likeCount: number) {
 }
 
 export function FeedPostActions({
+  profileActivity = false,
+  canInteract = true,
+  canRepost = false,
+  repostViewer,
+  repostOriginal,
   initialIsLiked,
-  initialIsSaved,
   initialLikeCount,
+  commentCount = 0,
   postId,
 }: FeedPostActionsProps) {
   const router = useRouter();
+  const pendingRef = useRef(false);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
-  const [isSaved, setIsSaved] = useState(initialIsSaved);
   const [likeCount, setLikeCount] = useState(initialLikeCount);
-  const [pendingActions, setPendingActions] = useState<Record<InteractionKind, boolean>>({
-    like: false,
-    save: false,
-  });
+  const [pending, setPending] = useState(false);
   const [state, setState] = useState<ActionState>({});
 
-  async function submitInteraction(kind: InteractionKind, nextActive: boolean) {
-    if (pendingActions[kind]) return;
-
-    setPendingActions((current) => ({ ...current, [kind]: true }));
-    setState({});
-
-    const previousLiked = isLiked;
-    const previousSaved = isSaved;
-    const previousLikeCount = likeCount;
-
-    if (kind === "like") {
-      const nextLikeCount = Math.max(0, previousLikeCount + (nextActive ? 1 : -1));
-
-      setIsLiked(nextActive);
-      setLikeCount(nextLikeCount);
-      emitLikeCountChange(postId, nextLikeCount);
-    } else {
-      setIsSaved(nextActive);
-    }
-
+  async function submitInteraction(nextActive: boolean) {
+    if (pendingRef.current || !canInteract) return;
+    pendingRef.current = true; setPending(true); setState({});
+    const previousLiked = isLiked, previousCount = likeCount;
+    const nextCount = Math.max(0, likeCount + (nextActive ? 1 : -1));
+    setIsLiked(nextActive); setLikeCount(nextCount); emitLikeCountChange(postId, nextCount);
     try {
-      const response = await fetch(`/api/feed/posts/${postId}/${kind}`, {
-        method: nextActive ? "POST" : "DELETE",
-      });
-      const payload = (await response.json()) as ActionState;
-
-      if (!response.ok || payload.status === "error") {
-        if (kind === "like") {
-          setIsLiked(previousLiked);
-          setLikeCount(previousLikeCount);
-          emitLikeCountChange(postId, previousLikeCount);
-        } else {
-          setIsSaved(previousSaved);
-        }
-        setState({
-          message: payload.message ?? "Could not update post interaction.",
-          status: "error",
-        });
-        return;
-      }
-
+      const response = await fetch(`/api/feed/posts/${postId}/like`, { method: nextActive ? "POST" : "DELETE" });
+      const payload = await response.json() as ActionState;
+      if (!response.ok || payload.status !== "success") throw new Error(payload.message ?? "Could not update post interaction.");
       router.refresh();
-    } catch (error) {
-      if (kind === "like") {
-        setIsLiked(previousLiked);
-        setLikeCount(previousLikeCount);
-        emitLikeCountChange(postId, previousLikeCount);
-      } else {
-        setIsSaved(previousSaved);
-      }
-      setState({
-        message:
-          error instanceof Error ? error.message : "Could not update post interaction.",
-        status: "error",
-      });
-    } finally {
-      setPendingActions((current) => ({ ...current, [kind]: false }));
-    }
+    } catch {
+      setIsLiked(previousLiked); setLikeCount(previousCount); emitLikeCountChange(postId, previousCount);
+      setState({ message: "Could not update post interaction. Please try again.", status: "error" });
+    } finally { pendingRef.current = false; setPending(false); }
   }
 
   function focusCommentInput() {
@@ -124,20 +88,21 @@ export function FeedPostActions({
   return (
     <div className="w-full">
       <FormError>{state.status === "error" ? state.message : null}</FormError>
-      <div className="grid grid-cols-3">
+      <div className={`grid ${profileActivity || repostOriginal ? "grid-cols-4" : "grid-cols-3"}`}>
         <button
-          aria-busy={pendingActions.like}
+          aria-label="Like"
+          aria-busy={pending}
           aria-pressed={isLiked}
           className={`${actionButtonClass} ${
-            isLiked ? "text-weldoo-indigo" : "text-weldoo-ink"
+            isLiked ? "text-weldoo-indigo" : "text-weldoo-ink torch-mobile:text-torch-slate"
           }`}
-          disabled={pendingActions.like}
-          onClick={() => submitInteraction("like", !isLiked)}
+          disabled={pending || !canInteract}
+          onClick={() => submitInteraction(!isLiked)}
           type="button"
         >
           <svg
             aria-hidden="true"
-            className="h-[18px] w-[18px]"
+            className="h-[18px] w-[18px] torch-mobile:h-5 torch-mobile:w-5"
             fill={isLiked ? "currentColor" : "none"}
             viewBox="0 0 24 24"
             xmlns="http://www.w3.org/2000/svg"
@@ -157,16 +122,18 @@ export function FeedPostActions({
               strokeWidth="1.8"
             />
           </svg>
-          <span>Like</span>
+          <span className="hidden torch-wide:inline">Like</span><span className="torch-wide:hidden">{likeCount}</span>
         </button>
         <button
-          className={`${actionButtonClass} text-weldoo-ink`}
+          aria-label="Comment"
+          className={`${actionButtonClass} text-weldoo-ink torch-mobile:text-torch-slate`}
+          disabled={!canInteract}
           onClick={focusCommentInput}
           type="button"
         >
           <svg
             aria-hidden="true"
-            className="h-[18px] w-[18px]"
+            className="h-[18px] w-[18px] torch-mobile:h-5 torch-mobile:w-5"
             fill="none"
             viewBox="0 0 24 24"
             xmlns="http://www.w3.org/2000/svg"
@@ -179,35 +146,10 @@ export function FeedPostActions({
               strokeWidth="1.8"
             />
           </svg>
-          <span>Comment</span>
+          <span className="hidden torch-wide:inline">Comment</span><span className="torch-wide:hidden">{commentCount}</span>
         </button>
-        <button
-          aria-busy={pendingActions.save}
-          aria-pressed={isSaved}
-          className={`${actionButtonClass} ${
-            isSaved ? "text-weldoo-indigo" : "text-weldoo-ink"
-          }`}
-          disabled={pendingActions.save}
-          onClick={() => submitInteraction("save", !isSaved)}
-          type="button"
-        >
-          <svg
-            aria-hidden="true"
-            className="h-[18px] w-[18px]"
-            fill={isSaved ? "currentColor" : "none"}
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M6 4.5C6 3.67 6.67 3 7.5 3H16.5C17.33 3 18 3.67 18 4.5V21L12 17.5L6 21V4.5Z"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.8"
-            />
-          </svg>
-          <span>{isSaved ? "Saved" : "Save"}</span>
-        </button>
+        {!profileActivity && repostOriginal ? <PostRepost enabled={canRepost && canInteract} original={repostOriginal} viewer={repostViewer} /> : null}
+        {!profileActivity ? <PostShare canSend postId={postId} /> : null}
       </div>
     </div>
   );

@@ -1,0 +1,58 @@
+{
+  "date": "2026-10-24",
+  "appliedRemotely": true,
+  "order": [
+    {
+      "file": "src/db/migrations/0036_feed_reposts.sql",
+      "sha256": "e9ea0a224304186992db59a2791bdea656e24c014556f05c6ff22f886e6e8996"
+    },
+    {
+      "file": "src/db/migrations/0037_profile_photo_v23.sql",
+      "sha256": "ae7917d4bfb991238c52090197b09fbb1102e758f9540b0c27bc03bbb1ae5643"
+    },
+    {
+      "file": "src/db/migrations/0038_profile_cover_v23.sql",
+      "sha256": "62a0791337f47b1a5d4e38336794b89152e4b39db1de384b67e55308c37dbb4e"
+    },
+    {
+      "file": "src/db/migrations/0039_profile_status_v23.sql",
+      "sha256": "3b2aa899df9d53c0d1c6eb812c7add03a914b13a70a8675f5328408babfaa82a"
+    },
+    {
+      "file": "src/db/migrations/0040_profile_experience_v23.sql",
+      "sha256": "e592504c1f32a7e6204c7a47937ede46e9a15819852de4461c79d684109c88ec"
+    },
+    {
+      "file": "src/db/migrations/0041_profile_education_v23.sql",
+      "sha256": "fe057addf6a31eb0848da2dba6b6e9e197e764a981f093b06fd50d9bc9979334"
+    },
+    {
+      "file": "src/db/migrations/0042_activity_reaction_types_v23.sql",
+      "sha256": "430d6bb8afad2ee3686ad77fd2606ce9a0a8818d6d99f81fc8e3f6c62f2f4254"
+    },
+    {
+      "file": "src/db/migrations/0043_event_feed_sharing_v23.sql",
+      "sha256": "6365b92183a99cb3cb183991522ffa7c011fee9fa109fa4bcfd86a1e7d8965e4"
+    },
+    {
+      "file": "src/db/migrations/0044_event_agenda_details_v23.sql",
+      "sha256": "6f999f97656bde541b8fb6f60a21133c37d22ebadc1a602ef60949cbac1fc9ca"
+    },
+    {
+      "file": "src/db/migrations/0045_event_speaker_photos_v23.sql",
+      "sha256": "2196fc85772dd0313531d550989f0ff63d71100956125c652ce0134f72741426"
+    },
+    {
+      "file": "src/db/migrations/0046_event_visibility_v23.sql",
+      "sha256": "ef0241c1532ad2343b1959ffd3b97c6e19eee5f026152bb525cf38f6d3249240"
+    },
+    {
+      "file": "src/db/migrations/0047_event_visibility_execute_permissions.sql",
+      "sha256": "4383a66f538ca96a9a5f5602c3355fc62ed46aa6d6612566e43caf49bcbd46fc"
+    }
+  ],
+  "note": "0047 added after production preflight exposed direct anon grant from Supabase default privileges.",
+  "appliedProjectRef": "wukwwzuoqqectjpknkds",
+  "appliedAt": "2026-10-24T09:53:10Z",
+  "evidence": "v23-production-activation-2026-10-24.json"
+}

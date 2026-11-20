@@ -1,15 +1,28 @@
+import {academyCatalogEnabled} from "@/lib/academy/catalog";
+import { academyDiscoveryEnabled, academyDate, COURSE_LANGUAGES, COURSE_ROLES } from "@/lib/academy/discovery";
+import type { EventPlatformData } from "@/lib/events/platform";
+import type { EventAddressData } from "@/lib/events/location";
+import type { EventProgram } from "@/lib/events/program";
+import type { EventContent } from "@/lib/events/content";
+import { eventCoversEnabled } from "@/lib/events/covers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database, Enums, Tables } from "@/types/database";
 
 export type AcademyFilters = {
+  dateFrom?: string;
+  dateTo?: string;
+  language?: string;
+  role?: string;
+  page?: number;
+  invalid?: boolean;
   level?: Enums<"course_level">;
   location?: string;
   process?: string;
   provider?: string;
   query?: string;
   topic?: string;
-  type?: Enums<"course_event_type">;
+  type?: Exclude<Enums<"course_event_type">, "sector_event">;
 };
 
 type TrainingProviderSummary = Pick<
@@ -43,11 +56,16 @@ export type AcademyItem = Pick<
   | "welding_processes"
 > & {
   provider: TrainingProviderSummary | null;
+  cover_path?: string | null;
+  rating?: number | null;
+  enrolled_count?: number;
 };
 
 export type AcademyListingResult = {
   items: AcademyItem[];
   totalCount: number;
+  page?: number;
+  paginated?: boolean;
 };
 
 export type EventFilters = {
@@ -85,19 +103,18 @@ export type AcademyDetail = Pick<
   | "welding_processes"
 > & {
   provider: TrainingProviderDetail | null;
-};
+} & {course_roles?:string[];course_language?:string|null;course_instructor?:string|null} & EventPlatformData & EventAddressData & EventProgram & EventContent & { cover_path?: string | null } & Partial<Pick<Tables<"course_events">, "event_country" | "event_city" | "event_language">>;
 
 const courseTypes = [
   "online_course",
   "webinar",
   "in_person_course",
   "workshop",
-  "sector_event",
-] as const;
+ ] as const;
 const courseLevels = ["basic", "intermediate", "advanced"] as const;
 
-function normalizeFilter(value?: string) {
-  const normalized = value?.trim();
+function normalizeFilter(value?: string | string[]) {
+  const normalized = typeof value === "string" ? value.trim() : undefined;
   return normalized ? normalized.slice(0, 120) : undefined;
 }
 
@@ -105,27 +122,25 @@ function normalizeLike(value: string) {
   return `%${value.replaceAll("%", "\\%").replaceAll("_", "\\_")}%`;
 }
 
-function isCourseType(value?: string): value is Enums<"course_event_type"> {
-  return courseTypes.includes(value as Enums<"course_event_type">);
+function isCourseType(value?: string): value is (typeof courseTypes)[number] {
+  return courseTypes.includes(value as (typeof courseTypes)[number]);
 }
 
 function isCourseLevel(value?: string): value is Enums<"course_level"> {
   return courseLevels.includes(value as Enums<"course_level">);
 }
 
-export function parseAcademyFilters(params: {
-  level?: string;
-  location?: string;
-  process?: string;
-  provider?: string;
-  q?: string;
-  topic?: string;
-  type?: string;
-}): AcademyFilters {
+export function parseAcademyFilters(params: Record<string, string | string[] | undefined>): AcademyFilters {
   const type = normalizeFilter(params.type);
   const level = normalizeFilter(params.level);
 
+  const dateFrom = academyDate(params.from), dateTo = academyDate(params.to);
+  const language = normalizeFilter(params.language), role = normalizeFilter(params.role);
+  const page = typeof params.page === "string" && /^[1-9]\d{0,3}$/.test(params.page) ? Number(params.page) : 1;
+  const invalid = Object.values(params).some(Array.isArray) || Boolean(params.from && !dateFrom || params.to && !dateTo || dateFrom && dateTo && dateFrom > dateTo || language && !COURSE_LANGUAGES.includes(language as typeof COURSE_LANGUAGES[number]) || role && !COURSE_ROLES.some(r=>r.value===role) || params.page && String(page)!==params.page || type && !isCourseType(type) || level && !isCourseLevel(level));
   return {
+    dateFrom: dateFrom && dateTo && dateFrom > dateTo ? undefined : dateFrom, dateTo: dateFrom && dateTo && dateFrom > dateTo ? undefined : dateTo, language: COURSE_LANGUAGES.includes(language as typeof COURSE_LANGUAGES[number]) ? language : undefined,
+    role: COURSE_ROLES.some(r=>r.value===role) ? role : undefined, page, invalid,
     level: isCourseLevel(level) ? level : undefined,
     location: normalizeFilter(params.location),
     process: normalizeFilter(params.process),
@@ -139,6 +154,11 @@ export function parseAcademyFilters(params: {
 export function getAcademyHref(filters: AcademyFilters) {
   const params = new URLSearchParams();
 
+  if (filters.dateFrom) params.set("from", filters.dateFrom);
+  if (filters.dateTo) params.set("to", filters.dateTo);
+  if (filters.language) params.set("language", filters.language);
+  if (filters.role) params.set("role", filters.role);
+  if (filters.page && filters.page > 1) params.set("page", String(filters.page));
   if (filters.query) params.set("q", filters.query);
   if (filters.type) params.set("type", filters.type);
   if (filters.level) params.set("level", filters.level);
@@ -153,7 +173,7 @@ export function getAcademyHref(filters: AcademyFilters) {
 
 export function hasActiveAcademyFilters(filters: AcademyFilters) {
   return Boolean(
-    filters.query ||
+    filters.dateFrom || filters.dateTo || filters.language || filters.role || filters.query ||
       filters.type ||
       filters.level ||
       filters.location ||
@@ -163,19 +183,15 @@ export function hasActiveAcademyFilters(filters: AcademyFilters) {
   );
 }
 
-export function parseEventFilters(params: {
-  location?: string;
-  mode?: string;
-  q?: string;
-  topic?: string;
-}): EventFilters {
-  const mode = normalizeFilter(params.mode);
+export function parseEventFilters(params: Record<string, string | string[] | undefined>): EventFilters {
+  const normalized = (value: string | string[] | undefined) => typeof value === "string" ? normalizeFilter(value) : undefined;
+  const mode = normalized(params.mode);
 
   return {
-    location: normalizeFilter(params.location),
+    location: normalized(params.location),
     mode: mode === "in_person" || mode === "virtual" ? mode : undefined,
-    query: normalizeFilter(params.q),
-    topic: normalizeFilter(params.topic),
+    query: normalized(params.q),
+    topic: normalized(params.topic),
   };
 }
 
@@ -195,10 +211,27 @@ export function hasActiveEventFilters(filters: EventFilters) {
   return Boolean(filters.query || filters.location || filters.mode || filters.topic);
 }
 
+async function withCatalogMetadata(supabase:SupabaseClient<Database>, items:AcademyItem[]) {
+ if(!academyCatalogEnabled()||!items.length)return items;
+ const {data,error}=await supabase.rpc('academy_catalog_metadata' as never,{course_ids:items.map(item=>item.id)} as never);
+ if(error||!Array.isArray(data))throw new Error('Course metadata could not load.');
+ const metadata=new Map((data as unknown as Array<{id:string;cover_path:string|null;rating:number|null;enrolled_count:number}>).map(item=>[item.id,item]));
+ return items.map(item=>({...item,...metadata.get(item.id)}));
+}
+
 export async function getAcademyListing(
   supabase: SupabaseClient<Database>,
   filters: AcademyFilters,
 ): Promise<AcademyListingResult> {
+  if (academyDiscoveryEnabled()) {
+    const selection = Object.fromEntries(Object.entries(filters).filter(([key,value])=>key!=="page" && key!=="invalid" && value !== undefined));
+    const page = filters.page ?? 1;
+    const {data,error} = await supabase.rpc((academyCatalogEnabled()?"academy_discovery_v23_page":"academy_discovery_page") as never, {filters: selection, page_number: page} as never);
+    if (error || !data || typeof data !== "object" || Array.isArray(data)) throw new Error("Courses could not load.");
+    const result = data as unknown as AcademyListingResult;
+    if (!Array.isArray(result.items) || typeof result.totalCount !== "number" || !Number.isInteger(result.page)) throw new Error("Courses could not load.");
+    return {...result,items:await withCatalogMetadata(supabase,result.items),paginated:true};
+  }
   let query = supabase
     .from("course_events")
     .select(
@@ -206,8 +239,10 @@ export async function getAcademyListing(
       { count: "exact" },
     )
     .eq("status", "published")
+    .neq("type", "sector_event")
     .order("starts_at", { ascending: true, nullsFirst: false })
     .order("published_at", { ascending: false, nullsFirst: false })
+    .order("id", { ascending: true })
     .limit(100);
 
   if (filters.query) {
@@ -256,7 +291,7 @@ export async function getAcademyListing(
     );
 
   return {
-    items,
+    items:await withCatalogMetadata(supabase,items),
     totalCount: items.length,
   };
 }
@@ -268,7 +303,7 @@ export async function getEventsListing(
   let query = supabase
     .from("course_events")
     .select(
-      "id, training_provider_id, type, level, title, description, topics, welding_processes, location, online_url, external_registration_url, starts_at, ends_at, duration_text, capacity, price_text, published_at, created_at, training_providers(id, name, location, logo_url)",
+      "id, training_provider_id, type, level, title, description, topics, welding_processes, location, online_url, external_registration_url, starts_at, ends_at, duration_text, capacity, price_text, published_at, created_at, training_providers(id, name, location, logo_url)" + (eventCoversEnabled() ? ", cover_path" : ""),
       { count: "exact" },
     )
     .eq("status", "published")
@@ -318,11 +353,12 @@ export async function getEventsListing(
 export async function getPublishedAcademyItemById(
   supabase: SupabaseClient<Database>,
   courseEventId: string,
+  options: { courseMetadata?: boolean; eventMetadata?: boolean; eventCover?: boolean; eventContent?: boolean; eventProgram?: boolean; eventAddress?: boolean; eventPlatform?: boolean } = {},
 ) {
   const { data, error } = await supabase
     .from("course_events")
     .select(
-      "id, training_provider_id, type, level, title, description, agenda, topics, welding_processes, location, online_url, external_registration_url, recording_url, starts_at, ends_at, duration_text, capacity, price_text, published_at, created_at, training_providers(id, name, location, description, website_url, contact_email, logo_url)",
+      "id, training_provider_id, type, level, title, description, agenda, topics, welding_processes, location, online_url, external_registration_url, recording_url, starts_at, ends_at, duration_text, capacity, price_text, published_at, created_at, training_providers(id, name, location, description, website_url, contact_email, logo_url)" + (options.courseMetadata ? ", course_roles, course_language" + (academyCatalogEnabled() ? ", course_instructor" : "") : "") + (options.eventMetadata ? ", event_country, event_city, event_language" : "") + (options.eventCover ? ", cover_path" : "") + (options.eventContent ? ", audience_roles, expectations" : "") + (options.eventProgram ? ", agenda_days, speakers" : "") + (options.eventAddress ? ", event_address" : "") + (options.eventPlatform ? ", event_platform" : ""),
     )
     .eq("id", courseEventId)
     .eq("status", "published")

@@ -40,7 +40,7 @@ Correspondencia de nombres: *School* en el documento = `training_provider` en el
 
 Supabase expone las tablas vía PostgREST con la clave anónima. Si Freemium se bloquea solo ocultando botones o en las rutas API de Next, un usuario Freemium puede comentar, conectar o aplicar llamando directamente a la API REST (es el mismo patrón que el fallo de escalada a admin corregido en la 0072). **Las políticas RLS de escritura deben comprobar el plan.**
 
-### 3.2 Modelo de datos (migración 0073, detrás de flag)
+### 3.2 Modelo de datos (siguiente migración libre, detrás de flag)
 
 - `public.account_plans`: catálogo (`free`, `professional`, `company`, `school`), con los precios de Stripe por intervalo (mensual/anual).
 - `public.account_subscriptions`: una fila por perfil con `plan`, `status` (`active`, `trialing`, `past_due`, `canceled`, `incomplete`), `current_period_end`, `stripe_customer_id`, `stripe_subscription_id`, `updated_at`. Solo la escribe el *service role* (webhook). El usuario solo puede leer la suya.
@@ -71,7 +71,7 @@ Supabase expone las tablas vía PostgREST con la clave anónima. Si Freemium se 
 | --- | --- | --- | --- |
 | **F0 — Decisiones** | Responder la sección 5 con Victor y el cliente; fijar precios | — | — |
 | **F1 — Matriz de permisos** | (a) Badge de tipo en posts y cabecera de perfil; (b) Company puede crear y gestionar eventos: migración que relaja `course_organisation_check` para `sector_event` + RLS + `management-access` + "Create event" para Company; (c) lista de asistentes o interesados para el creador; (d) revisar campos de perfil por tipo | F0 (solo 5.6 para c) | Independiente, sin Stripe |
-| **F2 — Modelo de planes** | Migración 0073 (tablas, `profile_can_interact`, sin tocar RLS todavía), tipos generados, flag `WELDOO_ACCOUNT_PLANS_ENABLED` | F0 | Flag apagado |
+| **F2 — Modelo de planes** | Migración de planes (tablas, `profile_can_interact`, sin tocar RLS todavía), tipos generados, flag `WELDOO_ACCOUNT_PLANS_ENABLED` | F0 | Flag apagado |
 | **F3 — Stripe** | Checkout, webhook idempotente, portal, pestaña Plan y facturación, Stripe Tax; tests del webhook con fixtures | F2 | Modo test en staging |
 | **F4 — Freemium en vigor** | Migración que añade `profile_can_interact` a la RLS de escritura y a los RPC `security definer`; gating en API y UI; banner y modales de conversión; backfill de usuarios existentes (5.2) | F2, F3 | Activación por flag + comunicación a usuarios |
 | **F5 — Company/School de pago** | Onboarding de organización con checkout obligatorio; estado "pendiente de pago" (5.4); bloqueo de publicar jobs, eventos, cursos y productos sin suscripción | F3, F4 | Flag |

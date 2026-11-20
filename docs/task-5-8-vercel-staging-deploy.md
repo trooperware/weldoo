@@ -1,18 +1,18 @@
 # Task 5.8 - Vercel staging deploy
 
-This document prepares Weldoo for the first shared Vercel deployment.
+This document records Weldoo's initial shared Vercel setup. For the existing project's next release, follow the [current release preparation](release-v21-n02-deploy-preparation.md); do not create a duplicate project or push directly to the production branch as a staging step.
 
 ## Deployment Shape
 
-- Repository root: `weldoo`
-- Vercel Root Directory: `app`
+- Repository: `trooperware/weldoo`; `package.json` is at its root.
+- Vercel Root Directory: repository root (`.`), not `app`.
 - Framework Preset: `Next.js`
-- Install Command: `npm install`
+- Install Command: `npm ci`
 - Build Command: `npm run build`
 - Output Directory: leave default for Next.js
-- Runtime: Vercel-managed Node.js runtime
+- Runtime: Node.js `24.x`, matching `package.json` and `.nvmrc`.
 
-The app is a standard Next.js App Router project inside the `app/` folder. Do not deploy from the repository root unless Vercel is configured with `app` as the root directory.
+The local checkout lives in the workspace's `app/` folder, but that folder is itself the Git repository root. GitHub was checked on 17 October 2026: its root contains `package.json`, `src/` and `public/`. Do not configure an additional `app` subdirectory in Vercel. For v21 deployment and migration activation, use the [current release preparation](release-v21-n02-deploy-preparation.md).
 
 ## Required Vercel Environment Variables
 
@@ -61,12 +61,14 @@ Notes:
 
 ## Supabase Database and Storage
 
-Apply migrations in this order before testing the deployed app:
+For a new database, apply all migrations in `src/db/migrations/` in numeric order through 0018. The original storage setup consists of:
 
 1. `src/db/migrations/0001_initial_schema.sql`
 2. `src/db/migrations/0002_row_level_security.sql`
 3. `src/db/migrations/0003_profile_media_storage.sql`
 4. `src/db/migrations/0004_feed_media_storage.sql`
+
+An existing database must only receive missing migrations, after checking its history/schema. Do not rerun 0001–0016 or reset the shared database. The v21 candidate has independent server flags for migrations 0017/0018; leave both false until their target-environment checks pass. The [release preparation](release-v21-n02-deploy-preparation.md) records the observed target state.
 
 Storage buckets created by migrations:
 
@@ -92,18 +94,18 @@ Seeds require at least one relevant owner profile:
 Run from `app/`:
 
 ```bash
-npm install
+npm ci
 npm run lint
 npm run build
 ```
 
 The production health route `/api/dev/health` intentionally returns 404 in production.
 
-## Vercel Deployment Steps
+## Initial Vercel Project Setup
 
 1. Push the current repository to GitHub/GitLab/Bitbucket.
 2. In Vercel, create a new project from the repository.
-3. Set Root Directory to `app`.
+3. Use the repository root (`.`) as Root Directory.
 4. Confirm Framework Preset is `Next.js`.
 5. Add the required environment variables.
 6. Deploy.

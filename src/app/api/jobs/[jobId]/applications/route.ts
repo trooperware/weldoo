@@ -1,7 +1,9 @@
+import { jobDeadlinePassed } from "@/lib/jobs/deadlines";
+import { requireJobMember, jobActionFailure } from "@/lib/jobs/access";
+import { z } from "zod";
 import { NextResponse } from "next/server";
 
 import { publishNotificationEvent } from "@/lib/notifications/events";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   getJobApplicationFieldErrors,
   jobApplicationSchema,
@@ -15,8 +17,10 @@ type RouteContext = {
 
 export async function POST(request: Request, context: RouteContext) {
   try {
+    const {supabase,user}=await requireJobMember(request,"professional");
     const { jobId } = await context.params;
     const formData = await request.formData();
+    for(const key of formData.keys())if(!["message","externalCvUrl"].includes(key)||formData.getAll(key).length!==1||typeof formData.get(key)!=="string")return NextResponse.json({status:"error",message:"The form contains unsupported or repeated fields."},{status:400});
     const parsed = jobApplicationSchema.safeParse({
       externalCvUrl: formData.get("externalCvUrl") || "",
       message: formData.get("message"),
@@ -29,42 +33,10 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
-    const supabase = await createSupabaseServerClient();
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser();
-
-    if (userError || !user) {
-      return NextResponse.json(
-        { message: "You must be signed in to apply.", status: "error" },
-        { status: 401 },
-      );
-    }
-
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("id, profile_type")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (profileError) {
-      return NextResponse.json(
-        { message: `Could not load profile: ${profileError.message}`, status: "error" },
-        { status: 400 },
-      );
-    }
-
-    if (!profile || (profile as { profile_type?: string }).profile_type !== "professional") {
-      return NextResponse.json(
-        { message: "Only professional profiles can apply to jobs.", status: "error" },
-        { status: 403 },
-      );
-    }
-
+    if(!z.string().uuid().safeParse(jobId).success)return NextResponse.json({status:"error",message:"Invalid job."},{status:400});
     const { data: job, error: jobError } = await supabase
       .from("jobs")
-      .select("id, application_mode, created_by_profile_id, title")
+      .select("id, application_mode, application_deadline, created_by_profile_id, title")
       .eq("id", jobId)
       .eq("status", "published")
       .maybeSingle();
@@ -90,6 +62,7 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
+    if (jobDeadlinePassed((job as {application_deadline?:string}).application_deadline)) return NextResponse.json({status:"error",message:"The application deadline has passed."},{status:409});
     const data = parsed.data;
     const { data: application, error } = await supabase
       .from("job_applications")
@@ -130,7 +103,7 @@ export async function POST(request: Request, context: RouteContext) {
         subject: jobRow.title,
         targetPath: "/company/applications",
         type: "job_application",
-      });
+      }).catch(()=>undefined);
     }
 
     return NextResponse.json({
@@ -138,14 +111,5 @@ export async function POST(request: Request, context: RouteContext) {
       message: "Application submitted.",
       status: "success",
     });
-  } catch (error) {
-    return NextResponse.json(
-      {
-        message:
-          error instanceof Error ? error.message : "Could not submit application.",
-        status: "error",
-      },
-      { status: 500 },
-    );
-  }
+  } catch (error) { return jobActionFailure(error); }
 }

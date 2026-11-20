@@ -5,12 +5,14 @@ import { cn } from "@/lib/utils";
 type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   label: string;
   icon: ReactNode;
+  count?: number;
 };
 
 export function IconButton({
   className,
   icon,
   label,
+  count,
   type = "button",
   ...props
 }: IconButtonProps) {
@@ -18,7 +20,7 @@ export function IconButton({
     <button
       aria-label={label}
       className={cn(
-        "inline-flex h-10 w-10 items-center justify-center rounded-full border border-weldoo-border-light bg-white text-weldoo-muted shadow-weldoo-sm transition hover:border-weldoo-border hover:bg-weldoo-bg hover:text-weldoo-indigo disabled:cursor-not-allowed disabled:opacity-50",
+        "torch-icon-button",
         className,
       )}
       title={label}
@@ -26,6 +28,7 @@ export function IconButton({
       {...props}
     >
       {icon}
+      {count !== undefined && count > 0 ? <span aria-hidden="true" className="torch-icon-count">{count > 99 ? "99+" : count}</span> : null}
     </button>
   );
 }

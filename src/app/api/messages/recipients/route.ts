@@ -1,32 +1,15 @@
 import { NextResponse } from "next/server";
-
 import { searchMessageRecipients } from "@/lib/messages/queries";
+import { MessageAccessError, messageErrorResponse, privateMessageHeaders, requireMessageActor } from "@/lib/messages/access";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function GET(request: Request) {
   try {
     const supabase = await createSupabaseServerClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json(
-        { message: "Sign in to search recipients.", status: "error" },
-        { status: 401 },
-      );
-    }
-
-    const url = new URL(request.url);
-    const query = url.searchParams.get("q") ?? "";
-    const recipients = await searchMessageRecipients(supabase, user.id, query);
-
-    return NextResponse.json({ recipients, status: "success" });
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Unable to search recipients.";
-
-    return NextResponse.json({ message, status: "error" }, { status: 500 });
-  }
+    const actor = await requireMessageActor(supabase);
+    const params = new URL(request.url).searchParams;
+    const query = params.get("q") ?? "";
+    if (query.length > 80 || params.getAll("q").length > 1) throw new MessageAccessError("Use a search of up to 80 characters.", 400);
+    return NextResponse.json({ recipients: await searchMessageRecipients(supabase, actor, query), status: "success" }, { headers: privateMessageHeaders });
+  } catch (error) { return messageErrorResponse(error); }
 }

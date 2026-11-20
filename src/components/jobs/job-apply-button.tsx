@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
-import { AutoDismissNotice, Button, FormError, Modal } from "@/components/ui";
+import { Button, FormError } from "@/components/ui";
+import { FeedDialog } from "@/components/feed/feed-dialog";
+import { z } from "zod";
 import { cn } from "@/lib/utils";
 import type { JobApplicationFieldErrors } from "@/lib/validators/job-application";
 
@@ -15,6 +17,7 @@ type ApplyState = {
 };
 
 type JobApplyButtonProps = {
+  viewerId?: string|null;
   existingApplication?: {
     createdAt: string;
     status: string;
@@ -42,10 +45,10 @@ function formatDate(value: string) {
 }
 
 const jobActionButtonClass =
-  "inline-flex h-9 items-center justify-center rounded-full px-5 text-[12px] font-semibold leading-none tracking-[-0.01em] transition";
+  "inline-flex min-h-11 items-center justify-center rounded-full px-torch-20 text-size-caption font-semibold leading-none tracking-[-0.01em] transition";
 
 const primaryJobActionButtonClass =
-  "bg-[linear-gradient(135deg,#3d3db4_0%,#5558e8_100%)] text-white shadow-[0_2px_8px_rgba(61,61,180,0.25)] hover:brightness-105";
+  "bg-torch-gradient-indigo text-white shadow-torch-cta hover:brightness-105";
 
 function ApplyIcon() {
   return (
@@ -63,8 +66,10 @@ export function JobApplyButton({
   jobSummary,
   profileSummary,
   profileType,
+  viewerId,
 }: JobApplyButtonProps) {
   const router = useRouter();
+  const submitting = useRef(false);
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [submittedAt, setSubmittedAt] = useState<string | null>(null);
@@ -78,10 +83,11 @@ export function JobApplyButton({
           jobActionButtonClass,
           "border-[1.5px] border-weldoo-indigo text-weldoo-indigo opacity-80",
         )}
+        title={`Applied ${formatDate(appliedAt)}`}
         disabled
         type="button"
       >
-        Applied {formatDate(appliedAt)}
+        ✓ Applied
       </button>
     );
   }
@@ -90,7 +96,7 @@ export function JobApplyButton({
     return (
       <>
         <button
-          className={cn(jobActionButtonClass, primaryJobActionButtonClass, "gap-1.5")}
+          className={cn(jobActionButtonClass, primaryJobActionButtonClass, "gap-torch-6")}
           onClick={() => setOpen(true)}
           type="button"
         >
@@ -98,43 +104,46 @@ export function JobApplyButton({
           Apply now
         </button>
 
-        <Modal
+        <FeedDialog
           description={
             profileType
               ? "Only professional profiles can apply to jobs on Weldoo."
               : "Sign in with a professional profile to apply to this job."
           }
           footer={null}
-          onOpenChange={setOpen}
+          onOpenChange={value=>{if(!pending)setOpen(value);}}
+          busy={pending}
           open={open}
           title={profileType ? "Professional profile required" : "Sign in to apply"}
         >
-          <div className="space-y-4">
-            <p className="text-sm leading-6 text-weldoo-muted">
+          <div className="space-y-torch-16">
+            <p className="text-sm leading-torch-1-4 text-weldoo-muted">
               {profileType
                 ? "Company and training provider accounts can browse jobs, but applications are limited to professional profiles."
                 : "After signing in, you can confirm your application and share your professional profile with the employer."}
             </p>
-            <div className="flex justify-end gap-2">
-              <Button onClick={() => setOpen(false)} type="button" variant="ghost">
+            <div className="flex justify-end gap-torch-8">
+              <Button disabled={pending} onClick={() => setOpen(false)} type="button" variant="ghost">
                 Cancel
               </Button>
               {!profileType ? (
                 <Link
-                  className="inline-flex h-10 items-center justify-center rounded-weldoo-sm bg-weldoo-indigo px-4 text-sm font-semibold text-white shadow-weldoo-md transition hover:brightness-105"
-                  href="/auth/sign-in"
+                  className="inline-flex min-h-11 items-center justify-center rounded-weldoo-sm bg-weldoo-indigo px-torch-16 text-sm font-semibold text-white shadow-weldoo-md transition hover:brightness-105"
+                  href={`/auth/sign-in?redirectTo=${encodeURIComponent(`/jobs/${jobId}`)}`}
                 >
                   Sign in
                 </Link>
               ) : null}
             </div>
           </div>
-        </Modal>
+        </FeedDialog>
       </>
     );
   }
 
   async function handleConfirm() {
+    if (submitting.current) return;
+    submitting.current=true;
     setPending(true);
     setState({});
 
@@ -148,18 +157,29 @@ export function JobApplyButton({
 
       const response = await fetch(`/api/jobs/${jobId}/applications`, {
         body: formData,
+        headers:viewerId?{"X-Weldoo-Viewer":viewerId}:{},
         method: "POST",
       });
-      const payload = (await response.json()) as ApplyState;
+      const rawPayload: unknown = await response.json().catch(()=>null);
+      const parsedPayload = z.object({status:z.enum(["error","success"]),message:z.string().optional(),applicationId:z.string().optional(),errors:z.object({message:z.string().optional(),externalCvUrl:z.string().optional()}).optional()}).safeParse(rawPayload);
+      if (!parsedPayload.success) {
+        setState({status:"error",message:"The application could not be confirmed. Reopen this job to check its status before retrying."});
+        return;
+      }
+      const payload = parsedPayload.data;
 
-      if (!response.ok || payload.status === "error") {
-        setState(payload);
+      if (!response.ok || payload.status !== "success") {
+        setState({...payload,status:"error",message:payload.message??"Could not submit application."});
         if (response.status === 409) {
           router.refresh();
         }
         return;
       }
 
+      if (!z.object({status:z.literal("success"),applicationId:z.string().uuid()}).safeParse(payload).success) {
+        setState({status:"error",message:"The application could not be confirmed. Reopen this job to check its status before retrying."});
+        return;
+      }
       setState({
         message: payload.message ?? "Application submitted.",
         status: "success",
@@ -173,6 +193,7 @@ export function JobApplyButton({
         status: "error",
       });
     } finally {
+      submitting.current=false;
       setPending(false);
     }
   }
@@ -180,7 +201,7 @@ export function JobApplyButton({
   return (
     <>
       <button
-        className={cn(jobActionButtonClass, primaryJobActionButtonClass, "gap-1.5")}
+        className={cn(jobActionButtonClass, primaryJobActionButtonClass, "gap-torch-6")}
         onClick={() => setOpen(true)}
         type="button"
       >
@@ -188,22 +209,22 @@ export function JobApplyButton({
         Apply now
       </button>
 
-      <Modal
+      <FeedDialog
         footer={null}
-        onOpenChange={setOpen}
+        onOpenChange={value=>{if(!pending)setOpen(value);}}
+          busy={pending}
         open={open}
         title="Confirm application"
       >
-        <div className="space-y-4">
+        <div className="space-y-torch-16">
           <FormError>{state.status === "error" ? state.message : null}</FormError>
-          <AutoDismissNotice message={state.status === "success" ? state.message : null} />
           {state.errors?.message || state.errors?.externalCvUrl ? (
             <FormError>
               {state.errors.message ?? state.errors.externalCvUrl ?? null}
             </FormError>
           ) : null}
-          <div className="flex items-center gap-3.5 rounded-xl bg-[#f7f7fb] px-4 py-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white text-base font-extrabold text-weldoo-indigo">
+          <div className="flex items-center gap-torch-14 rounded-xl bg-[var(--torch-bg)] px-torch-16 py-torch-14">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-torch-input bg-white text-base font-extrabold text-weldoo-indigo">
               {jobSummary?.logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -216,16 +237,16 @@ export function JobApplyButton({
               )}
             </div>
             <div className="min-w-0">
-              <div className="truncate text-[14.5px] font-bold text-weldoo-ink">
+              <div className="truncate text-size-body-long font-bold text-weldoo-ink">
                 {jobSummary?.title ?? "Selected job"}
               </div>
-              <div className="mt-0.5 truncate text-[12.5px] text-weldoo-muted">
+              <div className="mt-torch-2 truncate text-size-meta text-weldoo-muted">
                 {jobSummary?.company ?? "Weldoo company"}
                 {jobSummary?.location ? ` · ${jobSummary.location}` : ""}
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-torch-12">
             <div className="flex h-[42px] w-[42px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-weldoo-indigo text-sm font-bold text-white">
               {profileSummary?.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -239,22 +260,23 @@ export function JobApplyButton({
               )}
             </div>
             <div className="min-w-0">
-              <div className="truncate text-[13.5px] font-bold text-weldoo-ink">
+              <div className="truncate text-size-ui font-bold text-weldoo-ink">
                 {profileSummary?.displayName ?? "Weldoo professional"}
               </div>
-              <div className="mt-0.5 truncate text-xs text-weldoo-muted">
+              <div className="mt-torch-2 truncate text-xs text-weldoo-muted">
                 {profileSummary?.headline ?? "Professional profile"}
               </div>
             </div>
           </div>
-          <p className="text-[12.5px] leading-6 text-weldoo-muted">
+          <p className="text-size-meta leading-torch-1-4 text-weldoo-muted">
             Your profile (name, role, and current avatar) will be shared with the employer as your application.
           </p>
-          <div className="flex justify-end gap-2">
-            <Button onClick={() => setOpen(false)} type="button" variant="ghost">
+          <div className="flex justify-end gap-torch-8">
+            <Button disabled={pending} onClick={() => setOpen(false)} type="button" variant="ghost">
               Cancel
             </Button>
             <Button
+              className=""
               disabled={pending || state.status === "success"}
               onClick={handleConfirm}
               type="button"
@@ -263,7 +285,7 @@ export function JobApplyButton({
             </Button>
           </div>
         </div>
-      </Modal>
+      </FeedDialog>
     </>
   );
 }

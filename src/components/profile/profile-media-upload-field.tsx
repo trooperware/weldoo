@@ -1,4 +1,5 @@
 "use client";
+import { PUBLIC_IMAGE_CACHE_SECONDS } from "@/lib/response-cache";
 
 import { useId, useState, type ChangeEvent } from "react";
 
@@ -83,8 +84,8 @@ export function ProfileMediaUploadField({
       const extension = getFileExtension(file);
       const path = `${user.id}/${name}-${Date.now()}.${extension}`;
       const { error: uploadError } = await supabase.storage.from(bucket).upload(path, file, {
-        cacheControl: "3600",
-        upsert: true,
+        cacheControl: PUBLIC_IMAGE_CACHE_SECONDS,
+        upsert: false,
       });
 
       if (uploadError) {
@@ -106,16 +107,16 @@ export function ProfileMediaUploadField({
   const isCover = bucket === "covers";
 
   return (
-    <div className="space-y-3 rounded-[var(--weldoo-radius-sm)] border border-[var(--weldoo-border-light)] bg-[var(--weldoo-bg)] p-3">
+    <div className="space-y-torch-12 rounded-torch-sm border border-[var(--torch-borderl)] bg-[var(--torch-bg)] p-torch-12">
       <input name={name} type="hidden" value={url} />
       <div>
         <label
-          className="block text-sm font-semibold text-[var(--weldoo-ink)]"
+          className="block text-sm font-semibold text-torch-ink"
           htmlFor={inputId}
         >
           {label}
         </label>
-        <p className="mt-1 text-xs leading-5 text-[var(--weldoo-muted)]">{description}</p>
+        <p className="mt-torch-4 text-xs leading-torch-1-4 text-torch-muted">{description}</p>
       </div>
 
       {url ? (
@@ -124,7 +125,7 @@ export function ProfileMediaUploadField({
           alt=""
           className={
             isCover
-              ? "h-28 w-full rounded-[var(--weldoo-radius-sm)] object-cover"
+              ? "h-28 w-full rounded-torch-sm object-cover"
               : "h-20 w-20 rounded-full object-cover"
           }
           src={url}
@@ -133,7 +134,7 @@ export function ProfileMediaUploadField({
 
       <input
         accept="image/jpeg,image/png,image/webp"
-        className="block w-full text-sm text-[var(--weldoo-muted)] file:mr-3 file:h-9 file:rounded-[var(--weldoo-radius-sm)] file:border-0 file:bg-white file:px-3 file:text-sm file:font-semibold file:text-[var(--weldoo-slate)]"
+        className="block w-full text-sm text-torch-muted file:mr-torch-12 file:h-9 file:rounded-torch-sm file:border-0 file:bg-white file:px-torch-12 file:text-sm file:font-semibold file:text-torch-slate"
         disabled={status === "uploading"}
         id={inputId}
         onChange={handleFileChange}
@@ -145,7 +146,7 @@ export function ProfileMediaUploadField({
           className={
             status === "error"
               ? "text-xs font-semibold text-red-600"
-              : "text-xs font-semibold text-[var(--weldoo-muted)]"
+              : "text-xs font-semibold text-torch-muted"
           }
           role={status === "error" ? "alert" : "status"}
         >

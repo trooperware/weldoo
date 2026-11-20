@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/app/app-shell";
 import { ContactRequestActions } from "@/components/contact/contact-request-actions";
 import { Badge } from "@/components/ui";
-import { getAppShellAuthForUser, requireCompletedOnboarding } from "@/lib/auth/session";
+import { getAppShellAuth, requireCompletedOnboarding } from "@/lib/auth/session";
 import {
   getContactRequestsForProfile,
   type ContactRequestListItem,
@@ -122,14 +122,14 @@ function MessageListItem({
   return (
     <Link
       className={[
-        "relative flex items-start gap-3 border-b border-weldoo-border-light px-4 py-3.5 transition hover:bg-weldoo-bg-strong sm:px-[18px]",
+        "relative flex items-start gap-torch-12 border-b border-weldoo-border-light px-torch-16 py-torch-14 transition hover:bg-weldoo-bg-strong torch-wide:px-torch-16",
         active
           ? "bg-weldoo-indigo/[0.06] before:absolute before:bottom-0 before:left-0 before:top-0 before:w-[3px] before:rounded-r-sm before:bg-weldoo-indigo"
           : "",
       ].join(" ")}
       href={`/contact-requests?request=${item.id}`}
     >
-      <div className="flex h-[46px] w-[46px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#3d3db4,#5558e8)] text-base font-bold text-white">
+      <div className="flex h-[46px] w-[46px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-torch-gradient-indigo text-base font-bold text-white">
         {profile?.avatar_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img alt="" className="h-full w-full object-cover" src={profile.avatar_url} />
@@ -138,31 +138,31 @@ function MessageListItem({
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="mb-[3px] flex items-baseline justify-between gap-2">
+        <div className="mb-torch-2 flex items-baseline justify-between gap-torch-8">
           <span
             className={[
-              "min-w-0 truncate text-[13.5px] text-weldoo-ink",
+              "min-w-0 truncate text-size-ui text-weldoo-ink",
               unread ? "font-bold" : "font-semibold",
             ].join(" ")}
           >
             {name}
           </span>
-          <span className="shrink-0 text-[11px] text-weldoo-muted">
+          <span className="shrink-0 text-size-badge text-weldoo-muted">
             {formatShortDate(item.created_at)}
           </span>
         </div>
         <p
           className={[
-            "truncate text-[12.5px] leading-[1.4]",
+            "truncate text-size-meta leading-torch-1-4",
             unread ? "font-semibold text-weldoo-ink" : "text-weldoo-muted",
           ].join(" ")}
         >
           {mode === "incoming" ? item.message : `You: ${item.message}`}
         </p>
-        <div className="mt-2 flex items-center gap-2">
+        <div className="mt-torch-8 flex items-center gap-torch-8">
           <span
             className={[
-              "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.05em]",
+              "rounded-full px-torch-8 py-torch-2 text-size-badge font-bold uppercase tracking-[0.05em]",
               unread
                 ? "bg-weldoo-indigo/[0.08] text-weldoo-indigo"
                 : item.archived_at
@@ -175,7 +175,7 @@ function MessageListItem({
         </div>
       </div>
       {unread ? (
-        <span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-weldoo-indigo text-[10px] font-bold text-white">
+        <span className="mt-torch-2 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-weldoo-indigo text-size-badge font-bold text-white">
           1
         </span>
       ) : null}
@@ -185,18 +185,18 @@ function MessageListItem({
 
 function EmptyConversationList() {
   return (
-    <div className="flex min-h-[320px] flex-col items-center justify-center px-6 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-weldoo-bg-strong text-weldoo-muted">
+    <div className="flex min-h-[320px] flex-col items-center justify-center px-torch-24 text-center">
+      <div className="mb-torch-12 flex h-12 w-12 items-center justify-center rounded-full bg-weldoo-bg-strong text-weldoo-muted">
         <div className="h-6 w-6">
           <MessageIcon />
         </div>
       </div>
       <h2 className="text-sm font-bold text-weldoo-ink">No contact requests yet</h2>
-      <p className="mt-1 max-w-[260px] text-sm leading-6 text-weldoo-muted">
+      <p className="mt-torch-4 max-w-[260px] text-sm leading-torch-1-4 text-weldoo-muted">
         Requests from profiles and Network cards will appear here.
       </p>
       <Link
-        className="mt-4 inline-flex h-9 items-center justify-center rounded-full bg-weldoo-indigo px-4 text-[13px] font-bold text-white shadow-weldoo-sm transition hover:brightness-105"
+        className="mt-torch-16 inline-flex h-9 items-center justify-center rounded-full bg-weldoo-indigo px-torch-16 text-size-meta font-bold text-white shadow-weldoo-sm transition hover:brightness-105"
         href="/network"
       >
         Browse Network
@@ -207,11 +207,11 @@ function EmptyConversationList() {
 
 function EmptyConversationDetail() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center text-weldoo-muted">
+    <div className="flex flex-1 flex-col items-center justify-center gap-torch-12 px-torch-24 text-center text-weldoo-muted">
       <div className="h-[52px] w-[52px] opacity-20">
         <MessageIcon />
       </div>
-      <p className="max-w-[220px] text-sm leading-[1.6]">
+      <p className="max-w-[220px] text-sm leading-torch-1-6">
         Select a contact request to review the message.
       </p>
     </div>
@@ -240,16 +240,16 @@ function ConversationDetail({
 
   return (
     <>
-      <div className="flex shrink-0 items-center gap-3 border-b border-weldoo-border-light px-4 py-3.5 sm:px-5">
+      <div className="flex shrink-0 items-center gap-torch-12 border-b border-weldoo-border-light px-torch-16 py-torch-14 torch-wide:px-torch-20">
         {showBackLink ? (
           <Link
-            className="inline-flex h-8 items-center justify-center rounded-full border border-weldoo-border-light px-3 text-[12px] font-bold text-weldoo-slate transition hover:border-weldoo-indigo hover:text-weldoo-indigo lg:hidden"
+            className="inline-flex h-8 items-center justify-center rounded-full border border-weldoo-border-light px-torch-12 text-size-caption font-bold text-weldoo-slate transition hover:border-weldoo-indigo hover:text-weldoo-indigo torch-desktop:hidden"
             href="/contact-requests"
           >
             Back
           </Link>
         ) : null}
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#3d3db4,#5558e8)] text-sm font-bold text-white">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-torch-gradient-indigo text-sm font-bold text-white">
           {profile?.avatar_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img alt="" className="h-full w-full object-cover" src={profile.avatar_url} />
@@ -279,26 +279,26 @@ function ConversationDetail({
         ) : null}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-white px-4 py-5 sm:px-6">
-        <div className="relative my-4 text-center text-[11px] font-semibold uppercase tracking-[0.07em] text-weldoo-muted before:absolute before:left-0 before:right-0 before:top-1/2 before:h-px before:bg-weldoo-border-light">
-          <span className="relative z-10 bg-white px-3">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-white px-torch-16 py-torch-20 torch-wide:px-torch-24">
+        <div className="relative my-torch-16 text-center text-size-badge font-semibold uppercase tracking-[0.07em] text-weldoo-muted before:absolute before:left-0 before:right-0 before:top-1/2 before:h-px before:bg-weldoo-border-light">
+          <span className="relative z-torch-raised bg-white px-torch-12">
             {formatShortDate(item.created_at)}
           </span>
         </div>
-        <div className="mb-5 flex items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#3d3db4,#5558e8)] text-xs font-bold text-white">
+        <div className="mb-torch-20 flex items-start gap-torch-12">
+          <div className="mt-torch-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-torch-gradient-indigo text-xs font-bold text-white">
             {initial}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="mb-1 flex flex-wrap items-baseline gap-2">
-              <span className="text-[13.5px] font-bold text-weldoo-ink">
+            <div className="mb-torch-4 flex flex-wrap items-baseline gap-torch-8">
+              <span className="text-size-ui font-bold text-weldoo-ink">
                 {senderName}
               </span>
               <span className="text-xs font-normal text-weldoo-muted">
                 · {formatFullDate(item.created_at)}
               </span>
             </div>
-            <div className="rounded-[18px] rounded-tl-sm bg-weldoo-bg-strong px-4 py-3 text-sm leading-[1.65] text-weldoo-ink">
+            <div className="rounded-torch-fab rounded-tl-sm bg-weldoo-bg-strong px-torch-16 py-torch-12 text-sm leading-torch-1-6 text-weldoo-ink">
               {item.message}
             </div>
           </div>
@@ -310,21 +310,21 @@ function ConversationDetail({
             read={Boolean(item.read_at)}
           />
         ) : (
-          <div className="mt-4 rounded-[14px] border border-weldoo-border-light bg-weldoo-bg-strong px-4 py-3 text-sm leading-6 text-weldoo-muted">
+          <div className="mt-torch-16 rounded-torch-cta border border-weldoo-border-light bg-weldoo-bg-strong px-torch-16 py-torch-12 text-sm leading-torch-1-4 text-weldoo-muted">
             This request is waiting for the recipient to review it.
           </div>
         )}
       </div>
 
-      <div className="flex shrink-0 items-end gap-2.5 border-t border-weldoo-border-light px-4 py-3.5 sm:px-[18px]">
+      <div className="flex shrink-0 items-end gap-torch-10 border-t border-weldoo-border-light px-torch-16 py-torch-14 torch-wide:px-torch-16">
         <textarea
-          className="min-h-[72px] flex-1 resize-none rounded-[20px] border-[1.5px] border-weldoo-border-light bg-weldoo-bg-strong px-4 py-2.5 text-[13.5px] leading-[1.45] text-weldoo-muted outline-none"
+          className="min-h-[72px] flex-1 resize-none rounded-torch-fab border-[1.5px] border-weldoo-border-light bg-weldoo-bg-strong px-torch-16 py-torch-10 text-size-ui leading-torch-1-4 text-weldoo-muted outline-none"
           disabled
           placeholder="Replies will be available with advanced chat."
           rows={3}
         />
         <button
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#3d3db4_0%,#5558e8_100%)] opacity-50 shadow-[0_2px_8px_rgba(61,61,180,0.25)]"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-torch-gradient-indigo opacity-50 shadow-torch-cta"
           disabled
           type="button"
         >
@@ -338,15 +338,13 @@ function ConversationDetail({
 export default async function ContactRequestsPage({
   searchParams,
 }: ContactRequestsPageProps) {
-  const [params, { profile, user }] = await Promise.all([
+  const [params, { profile }, appShellAuth] = await Promise.all([
     searchParams,
     requireCompletedOnboarding(),
+    getAppShellAuth(),
   ]);
   const supabase = await createSupabaseServerClient();
-  const [appShellAuth, { incoming, outgoing }] = await Promise.all([
-    getAppShellAuthForUser(user, profile, supabase),
-    getContactRequestsForProfile(supabase, profile.id),
-  ]);
+  const { incoming, outgoing } = await getContactRequestsForProfile(supabase, profile.id);
   const conversations: Conversation[] = [
     ...incoming.map((item) => ({ item, mode: "incoming" as const })),
     ...outgoing.map((item) => ({ item, mode: "outgoing" as const })),
@@ -365,28 +363,28 @@ export default async function ContactRequestsPage({
 
   return (
     <AppShell auth={appShellAuth}>
-      <main className="mx-auto grid max-w-[1128px] grid-cols-1 items-start gap-6 px-4 pb-6 pt-7 lg:grid-cols-[225px_minmax(0,1fr)]">
-        <aside className="hidden flex-col gap-3 lg:sticky lg:top-20 lg:flex">
+      <main className="mx-auto grid max-w-[1128px] grid-cols-1 items-start gap-torch-24 px-torch-16 pb-torch-24 pt-torch-24 torch-desktop:grid-cols-[225px_minmax(0,1fr)]">
+        <aside className="hidden flex-col gap-torch-12 torch-desktop:sticky torch-desktop:top-20 torch-desktop:flex">
           <section className="overflow-hidden rounded-weldoo-md border border-weldoo-border-light bg-white shadow-weldoo-sm">
-            <div className="h-16 bg-[linear-gradient(135deg,#2a2a8a_0%,#3d3db4_35%,#42b8d4_70%,#5ce8b4_100%)]" />
-            <div className="px-4 pb-4">
-              <div className="-mt-[22px] mb-2.5 flex h-12 w-12 items-center justify-center rounded-weldoo-md bg-[linear-gradient(135deg,#3d3db4_0%,#5558e8_100%)] text-base font-bold text-white shadow-weldoo-sm">
+            <div className="h-16 bg-torch-gradient-ocean" />
+            <div className="px-torch-16 pb-torch-16">
+              <div className="-mt-torch-20 mb-torch-10 flex h-12 w-12 items-center justify-center rounded-weldoo-md bg-torch-gradient-indigo text-base font-bold text-white shadow-weldoo-sm">
                 {getInitial(appShellAuth?.displayName ?? "W")}
               </div>
-              <h2 className="mb-0.5 truncate text-[15px] font-bold tracking-[-0.01em] text-weldoo-ink">
+              <h2 className="mb-torch-2 truncate text-size-body font-bold tracking-[-0.01em] text-weldoo-ink">
                 {appShellAuth?.displayName ?? "Weldoo member"}
               </h2>
-              <p className="mb-3 text-xs font-normal leading-[1.45] text-weldoo-slate">
+              <p className="mb-torch-12 text-xs font-normal leading-torch-1-4 text-weldoo-slate">
                 Review contact requests before advanced chat is implemented.
               </p>
-              <div className="grid grid-cols-2 gap-2 border-t border-weldoo-border-light pt-3 text-center">
+              <div className="grid grid-cols-2 gap-torch-8 border-t border-weldoo-border-light pt-torch-12 text-center">
                 <div>
                   <p className="text-base font-extrabold text-weldoo-ink">{unreadCount}</p>
-                  <p className="text-[11px] font-semibold text-weldoo-muted">New</p>
+                  <p className="text-size-badge font-semibold text-weldoo-muted">New</p>
                 </div>
                 <div>
                   <p className="text-base font-extrabold text-weldoo-ink">{archivedCount}</p>
-                  <p className="text-[11px] font-semibold text-weldoo-muted">Archived</p>
+                  <p className="text-size-badge font-semibold text-weldoo-muted">Archived</p>
                 </div>
               </div>
             </div>
@@ -394,34 +392,34 @@ export default async function ContactRequestsPage({
         </aside>
 
         <section className="min-w-0">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="mb-torch-16 flex flex-wrap items-center justify-between gap-torch-12">
             <div>
-              <h1 className="text-[20px] font-extrabold tracking-[-0.3px] text-weldoo-ink">
+              <h1 className="text-size-section-title font-extrabold tracking-[-0.3px] text-weldoo-ink">
                 Messages
               </h1>
-              <p className="mt-1 text-sm text-weldoo-muted">
+              <p className="mt-torch-4 text-sm text-weldoo-muted">
                 Contact requests from profiles and Network.
               </p>
             </div>
             <Link
-              className="inline-flex h-9 items-center justify-center rounded-full border-[1.5px] border-weldoo-border-light bg-white px-4 text-[13px] font-bold text-weldoo-slate shadow-weldoo-sm transition hover:border-weldoo-indigo hover:text-weldoo-indigo"
+              className="inline-flex h-9 items-center justify-center rounded-full border-[1.5px] border-weldoo-border-light bg-white px-torch-16 text-size-meta font-bold text-weldoo-slate shadow-weldoo-sm transition hover:border-weldoo-indigo hover:text-weldoo-indigo"
               href="/network"
             >
               Browse Network
             </Link>
           </div>
 
-          <div className="grid min-h-[calc(100vh-180px)] overflow-hidden rounded-[16px] border border-weldoo-border-light bg-white shadow-weldoo-sm lg:h-[calc(100vh-160px)] lg:grid-cols-[340px_1fr]">
+          <div className="grid min-h-[calc(100vh-180px)] overflow-hidden rounded-torch-lg border border-weldoo-border-light bg-white shadow-weldoo-sm torch-desktop:h-[calc(100vh-160px)] torch-desktop:grid-cols-[340px_1fr]">
             <div
               className={[
-                "min-h-0 flex-col overflow-hidden border-weldoo-border-light lg:flex lg:border-r",
-                requestedConversation ? "hidden lg:flex" : "flex",
+                "min-h-0 flex-col overflow-hidden border-weldoo-border-light torch-desktop:flex torch-desktop:border-r",
+                requestedConversation ? "hidden torch-desktop:flex" : "flex",
               ].join(" ")}
             >
-              <div className="shrink-0 border-b border-weldoo-border-light bg-white px-4 pb-3.5 pt-[18px] sm:px-[18px]">
-                <div className="mb-3 flex items-center justify-between gap-3">
+              <div className="shrink-0 border-b border-weldoo-border-light bg-white px-torch-16 pb-torch-14 pt-torch-16 torch-wide:px-torch-16">
+                <div className="mb-torch-12 flex items-center justify-between gap-torch-12">
                   <div>
-                    <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-weldoo-muted">
+                    <p className="text-size-meta font-bold uppercase tracking-[0.08em] text-weldoo-muted">
                       Inbox
                     </p>
                     <p className="text-sm font-semibold text-weldoo-ink">
@@ -429,15 +427,15 @@ export default async function ContactRequestsPage({
                     </p>
                   </div>
                   {unreadCount ? (
-                    <span className="rounded-full bg-weldoo-indigo px-2.5 py-1 text-[11px] font-bold text-white">
+                    <span className="rounded-full bg-weldoo-indigo px-torch-10 py-torch-4 text-size-badge font-bold text-white">
                       {unreadCount} new
                     </span>
                   ) : null}
                 </div>
-                <div className="flex h-9 items-center gap-2 rounded-full border-[1.5px] border-transparent bg-weldoo-bg-strong px-3.5 transition focus-within:border-weldoo-indigo focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(61,61,180,0.09)]">
+                <div className="flex h-9 items-center gap-torch-8 rounded-full border-[1.5px] border-transparent bg-weldoo-bg-strong px-torch-14 transition focus-within:border-weldoo-indigo focus-within:bg-white focus-within:shadow-torch-ring">
                   <SearchIcon />
                   <input
-                    className="min-w-0 flex-1 bg-transparent text-[13px] text-weldoo-ink outline-none placeholder:text-[#b0b0cc]"
+                    className="min-w-0 flex-1 bg-transparent text-size-meta text-weldoo-ink outline-none placeholder:text-torch-placeholder"
                     placeholder="Search messages..."
                     type="search"
                   />
@@ -461,7 +459,7 @@ export default async function ContactRequestsPage({
             <div
               className={[
                 "min-h-0 flex-col overflow-hidden",
-                requestedConversation ? "flex" : "hidden lg:flex",
+                requestedConversation ? "flex" : "hidden torch-desktop:flex",
               ].join(" ")}
             >
               <ConversationDetail

@@ -1,0 +1,109 @@
+/* Migration bridge: legacy class names resolve only to Torch values. */
+@theme inline {
+  --color-*: initial;
+  --spacing: var(--torch-space-4);
+  --breakpoint-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --color-amber-100: var(--torch-bg2);
+  --color-amber-200: var(--torch-star);
+  --color-amber-300: var(--torch-star);
+  --color-amber-50: var(--torch-bg2);
+  --color-amber-500: var(--torch-star);
+  --color-amber-700: var(--torch-slate);
+  --color-amber-800: var(--torch-slate);
+  --color-black: var(--torch-ink);
+  --color-current: currentColor;
+  --color-cyan-500: var(--torch-indigo);
+  --color-emerald-200: var(--torch-success);
+  --color-emerald-50: var(--torch-success-bg);
+  --color-emerald-500: var(--torch-success);
+  --color-emerald-600: var(--torch-success-ink);
+  --color-emerald-700: var(--torch-success-ink);
+  --color-emerald-800: var(--torch-success-ink);
+  --color-green-200: var(--torch-success);
+  --color-green-50: var(--torch-success-bg);
+  --color-green-700: var(--torch-success-ink);
+  --color-green-800: var(--torch-success-ink);
+  --color-indigo-50: var(--torch-indigo-wash);
+  --color-red-100: var(--torch-danger-bg);
+  --color-red-200: var(--torch-danger);
+  --color-red-300: var(--torch-danger);
+  --color-red-400: var(--torch-danger);
+  --color-red-50: var(--torch-danger-bg);
+  --color-red-500: var(--torch-danger);
+  --color-red-600: var(--torch-danger);
+  --color-red-700: var(--torch-danger);
+  --color-sky-200: var(--torch-indigo-tint);
+  --color-sky-50: var(--torch-indigo-wash);
+  --color-sky-700: var(--torch-indigo-d);
+  --color-slate-100: var(--torch-bg);
+  --color-slate-600: var(--torch-slate);
+  --color-transparent: transparent;
+  --color-white: var(--torch-white);
+  --color-yellow-400: var(--torch-star);
+  --color-yellow-50: var(--torch-bg2);
+  --color-yellow-700: var(--torch-slate);
+  --radius-xs: var(--torch-radius-xs);
+  --radius-sm: var(--torch-radius-sm);
+  --radius-md: var(--torch-radius-md);
+  --radius-lg: var(--torch-radius-lg);
+  --radius-xl: var(--torch-radius-lg);
+  --radius-2xl: var(--torch-radius-sheet);
+  --radius-3xl: var(--torch-radius-sheet);
+  --radius-4xl: var(--torch-radius-sheet);
+  --radius-full: var(--torch-radius-pill);
+  --shadow-2xs: var(--torch-sh-sm);
+  --shadow-xs: var(--torch-sh-sm);
+  --shadow-sm: var(--torch-sh-sm);
+  --shadow-md: var(--torch-sh-md);
+  --shadow-lg: var(--torch-sh-lg);
+  --shadow-xl: var(--torch-sh-xl);
+  --shadow-2xl: var(--torch-sh-xl);
+  --text-xs: var(--torch-fs-caption);
+  --text-xs--line-height: var(--torch-lh-caption);
+  --text-sm: var(--torch-fs-body-long);
+  --text-sm--line-height: var(--torch-lh-body-long);
+  --text-base: var(--torch-fs-lead);
+  --text-base--line-height: var(--torch-lh-lead);
+  --text-lg: var(--torch-fs-section-title);
+  --text-lg--line-height: var(--torch-lh-section-title);
+  --text-xl: var(--torch-fs-auth-title);
+  --text-xl--line-height: var(--torch-lh-auth-title);
+  --text-2xl: var(--torch-fs-title);
+  --text-2xl--line-height: var(--torch-lh-title);
+  --text-3xl: var(--torch-fs-auth-title-m);
+  --text-3xl--line-height: var(--torch-lh-auth-title-m);
+  --text-4xl: var(--torch-fs-number);
+  --text-4xl--line-height: var(--torch-lh-number);
+  --text-5xl: var(--torch-fs-display);
+  --text-5xl--line-height: var(--torch-lh-display);
+  --text-size-badge: var(--torch-fs-badge);
+  --text-size-caption: var(--torch-fs-caption);
+  --text-size-meta: var(--torch-fs-meta);
+  --text-size-ui: var(--torch-fs-ui);
+  --text-size-body-long: var(--torch-fs-body-long);
+  --text-size-body: var(--torch-fs-body);
+  --text-size-lead: var(--torch-fs-lead);
+  --text-size-section-title: var(--torch-fs-section-title);
+  --text-size-auth-title: var(--torch-fs-auth-title);
+  --text-size-title: var(--torch-fs-title);
+  --text-size-auth-title-m: var(--torch-fs-auth-title-m);
+  --text-size-number: var(--torch-fs-number);
+  --text-size-display: var(--torch-fs-display);
+}
+@utility rounded-inherit { border-radius: inherit; }
+@utility leading-torch-1 { line-height: var(--torch-leading-1); }
+@utility leading-torch-1-2 { line-height: var(--torch-leading-1-2); }
+@utility leading-torch-1-4 { line-height: var(--torch-leading-1-4); }
+@utility leading-torch-1-6 { line-height: var(--torch-leading-1-6); }
+@utility leading-torch-1-75 { line-height: var(--torch-leading-1-75); }
+
+/* Explicit line-height scale from Torch README, including paragraph 1.6. */
+:root {
+  --torch-leading-1: 1;
+  --torch-leading-1-2: 1.2;
+  --torch-leading-1-4: 1.4;
+  --torch-leading-1-6: 1.6;
+  --torch-leading-1-75: 1.75;
+}

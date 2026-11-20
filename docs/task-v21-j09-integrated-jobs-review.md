@@ -1,0 +1,15 @@
+> Validada por el usuario el 18-10-2026 al confirmar «Jobs validat». Las notas de aceptación pendiente del texto inferior describen el momento de la entrega.
+
+# J09 — Revisión integrada de Jobs y pendientes
+
+Revisión e implementación local completadas; aceptación del usuario pendiente. No equivale a declarar fidelidad completa de todas las ampliaciones del prototipo.
+
+Composición final: Role, Location, Job type, Salary anual EUR, Advanced filter, búsqueda y Post a job para empresa. Work mode se conserva dentro del diálogo avanzado; Area heredada solo aparece si está activa o en modo anterior. Cuenta de resultados visible/accesible y estados recuperables. Se conserva búsqueda, filtros reales y páginas, sin ocultar tarjetas mediante manipulación del DOM.
+
+Continuidad comprobada: tablero filtrado → nuevo formulario → volver al tablero con filtro; perfil propio Jobs página2 → detalle → volver a página2; elemento exacto del gestor fuera de su página; publicado/guardado/candidatura y acceso por rol probados en J04/J06. Publicar por centro no se habilita: el modelo autorizado mantiene ofertas de empresa y cursos/eventos de centro. No se amplían permisos por imitar botones de demo.
+
+Revisión visual: icono Share ya no queda comprimido por los dos paddings de Button; ancho44, SVG16, padding0 comprobados en DOM. El enlace funcional Open job page antes mostraba puntos suspensivos; ahora tiene icono de apertura y44px. No era una acción inerte ni se ha eliminado la navegación. Botones externos44px y etiquetas de salario adaptables. Moneda heredada inválida ya no se presenta falsamente como EUR. My Jobs añade retorno seguro al propio perfil para creados, candidaturas y guardados.
+
+Pruebas: lint/build correctos; detalle/retornos y regresiones PostgreSQL de discovery, campos técnicos, salario y Profile tabs. J04/J06 se ejecutaron en J08 con éxito. Se mantiene flag-off y no se modifica .env.local. 207 archivos ejecutables de main/copia iguales al verificar, excepto adaptadores aislados declarados. Navegador: composición, retornos, cancelación de selección avanzada,320px sin desbordamiento, apertura del detalle móvil y Share con URL canónica sin filtros. La UI confirmó que Clipboard API resolvió la copia; la lectura de clipboard del controlador no reflejó su contenido, por lo que no se afirma una prueba de pegado en otra aplicación. Capturas J09.
+
+Pendientes de alcance/rollout: aplicar secuencia SQL/flags solo con autorización de despliegue y comprobar Supabase/PostgREST real/planes de consulta; definir si salary_visible debe constituir confidencialidad también en acceso directo a tabla (hoy es presentación histórica); ocultar/eliminar historial/puestos cerrados y compartir a feed/contactos necesitan un flujo propio; no se simula matching verificado ni certificaciones. El detalle técnico usa datos reales separados, en lugar de checkmarks de cualificación ficticios del prototipo. Academy/Courses continúa como A01 — Composición y catálogo de Academy, luego filtros, detalle, gestión, pestaña Courses y revisión integrada. Los códigos son unidades de seguimiento, no títulos literales del changelog.

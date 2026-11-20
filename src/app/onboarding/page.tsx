@@ -63,19 +63,19 @@ export default async function OnboardingPage() {
         : null);
 
   return (
-    <main className="min-h-screen bg-[var(--weldoo-bg)] px-4 py-10 sm:px-6 lg:px-8">
-      <section className="mx-auto max-w-3xl rounded-[var(--weldoo-radius-md)] border border-[var(--weldoo-border)] bg-white p-6 shadow-weldoo-sm">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--weldoo-indigo)]">
+    <main className="min-h-screen bg-[var(--torch-bg)] px-torch-16 py-torch-40 torch-wide:px-torch-24 torch-desktop:px-torch-32">
+      <section className="mx-auto max-w-3xl rounded-torch-md border border-[var(--torch-border)] bg-white p-torch-24 shadow-weldoo-sm">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-torch-indigo">
           Weldoo onboarding
         </p>
-        <h1 className="mt-3 text-3xl font-bold tracking-normal text-[var(--weldoo-ink)]">
+        <h1 className="mt-torch-12 text-3xl font-bold tracking-normal text-torch-ink">
           Set up your account
         </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--weldoo-muted)]">
+        <p className="mt-torch-12 max-w-2xl text-sm leading-torch-1-4 text-torch-muted">
           Choose the role that best describes how you will use Weldoo. This creates
           your base profile and prepares the right setup path for the next sprint.
         </p>
-        <div className="mt-7">
+        <div className="mt-torch-24">
           <OnboardingForm
             defaultAvatarUrl={profile?.avatar_url ?? linkedInImport?.avatarUrl}
             defaultDisplayName={

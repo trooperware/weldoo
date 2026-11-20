@@ -1,0 +1,30 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Standalone Node harness for a temporary PostgreSQL runtime. */
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const base=process.env.PGLITE_PACKAGE_PATH ?? require('node:path').dirname(require('node:path').dirname(require.resolve('@electric-sql/pglite')));
+const {PGlite}=require(base);const {pg_trgm}=require(base+'/dist/contrib/pg_trgm.cjs');const {pgcrypto}=require(base+'/dist/contrib/pgcrypto.cjs');
+const db=new PGlite({extensions:{pg_trgm,pgcrypto}});const root=process.cwd();
+const owner='11000000-0000-4000-8000-000000000001',other='11000000-0000-4000-8000-000000000002',company='11000000-0000-4000-8000-000000000003',inactive='11000000-0000-4000-8000-000000000004';
+const baseData={display_name:'Local owner',bio:'Saved About\nSecond line',headline:'Engineer',location:'Barcelona'};
+const skill={group:'welding_process',value:'TIG',skill:true,certification:false};
+const details={availability:'open_to_opportunities',years_experience:8,welding_processes:['TIG','Legacy process'],materials:['Saved material'],positions:['Senior Welding Engineer'],certifications:['Legacy qualification'],professional_roles:['welder','welding_inspector'],skill_declarations:[skill,{group:'material',value:'Saved material',skill:true,certification:true}]};
+async function rpc(d=details,b=baseData){return db.query('select public.save_professional_profile_v21($1::jsonb,$2::jsonb)',[JSON.stringify(b),JSON.stringify(d)]);}
+async function uid(role,id){await db.exec('reset role');await db.query("select set_config('review.uid',$1,false)",[id??'']);await db.exec('set role '+role);}
+async function rejected(fn,code){try{await fn();assert.fail('Expected rejection');}catch(e){assert.equal(e.code,code);}}
+(async()=>{
+ await db.exec("create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('review.uid',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;");
+ for(const n of ['0001_initial_schema.sql','0002_row_level_security.sql'])await db.exec(fs.readFileSync(root+'/src/db/migrations/'+n,'utf8'));
+ await db.query('insert into auth.users values($1),($2),($3),($4)',[owner,other,company,inactive]);
+ await db.query("insert into public.profiles(id,profile_type,status,display_name,onboarding_completed) values($1,'professional','active','Old owner',true),($2,'professional','active','Other owner',true),($3,'company','active','Company',true),($4,'professional','deactivated','Inactive',true)",[owner,other,company,inactive]);
+ await db.query("insert into public.professional_profiles(profile_id,welding_processes,positions,certifications) values($1,array['Legacy process'],array['Senior Welding Engineer'],array['Legacy qualification'])",[owner]);
+ await db.exec(fs.readFileSync(root+'/src/db/migrations/0017_professional_roles_skills.sql','utf8'));
+ let row=(await db.query('select * from public.professional_profiles where profile_id=$1',[owner])).rows[0];assert.deepEqual(row.positions,['Senior Welding Engineer']);assert.deepEqual(row.professional_roles,[]);assert.deepEqual(row.skill_declarations,[]);console.log('PASS additive migration preserves legacy values');
+ await uid('anon',null);await rejected(()=>rpc(),'42501');await uid('authenticated',null);await rejected(()=>rpc(),'42501');await uid('authenticated',company);await rejected(()=>rpc(),'42501');await uid('authenticated',inactive);await rejected(()=>rpc(),'42501');console.log('PASS anonymous, missing identity, company and inactive denied');
+ await uid('authenticated',owner);await rpc({...details,profile_id:other},{...baseData,id:other});row=(await db.query('select * from public.professional_profiles where profile_id=$1',[owner])).rows[0];assert.deepEqual(row.professional_roles,details.professional_roles);assert.deepEqual(row.skill_declarations,details.skill_declarations);assert.deepEqual(row.welding_processes,details.welding_processes);assert.equal((await db.query('select display_name from public.profiles where id=$1',[other])).rows[0].display_name,'Other owner');console.log('PASS persistence, owner from auth.uid(), spoofed IDs ignored');
+ await rejected(()=>rpc({...details,skill_declarations:[{...skill,verified:true}]},{...baseData,display_name:'Rollback test'}),'23514');assert.equal((await db.query('select display_name from public.profiles where id=$1',[owner])).rows[0].display_name,'Local owner');
+ for(const invalid of [[{...skill,skill:false}],[skill,skill],[{...skill,group:'wrong'}],[{...skill,certification:'true'}],[{...skill,value:''}],Array.from({length:25},(_,i)=>({...skill,value:'item'+i}))])await rejected(()=>rpc({...details,skill_declarations:invalid}),'23514');
+ await rejected(()=>rpc({...details,professional_roles:['welder','welder']}),'23514');await rejected(()=>rpc({...details,professional_roles:['admin']}),'23514');console.log('PASS malformed, duplicate, excess and fake verification rejected; base write rolls back');
+ assert.equal((await db.query('update public.professional_profiles set professional_roles=$1 where profile_id=$2 returning profile_id',[['welding_engineer'],other])).rows.length,0);console.log('PASS RLS forbids another owner update');
+ await rpc({...details,professional_roles:[],skill_declarations:[],materials:[],positions:[],welding_processes:[]});assert.deepEqual((await db.query('select skill_declarations from public.professional_profiles where profile_id=$1',[owner])).rows[0].skill_declarations,[]);console.log('PASS explicit empty selections persist');
+ await uid('anon',null);assert.equal((await db.query('select professional_roles from public.professional_profiles where profile_id=$1',[owner])).rows.length,1);console.log('PASS public read retains existing active-profile policy');
+ await db.close();
+})().catch(async e=>{console.error(e.message,e.code);try{await db.close()}catch{}process.exitCode=1});

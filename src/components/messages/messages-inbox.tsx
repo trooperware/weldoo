@@ -1,13 +1,23 @@
 "use client";
+import { MobileFAB } from "@/components/ui/mobile-controls";
+import { ChatBubble } from "@/components/ui/chat-bubble";
+import { MessageListItem } from "@/components/ui/message-list-item";
+import { SearchField } from "@/components/ui/search-field";
+import { NetworkSidebar } from "@/components/network/network-sidebar";
+import { Textarea } from "@/components/ui/textarea";
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 import { AutoDismissNotice } from "@/components/ui/auto-dismiss-notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Modal } from "@/components/ui/modal";
-import { Textarea } from "@/components/ui/textarea";
+import { RepostPreview } from "@/components/feed/post-repost";
+import { sharedPostId } from "@/lib/messages/shared-post";
+import { FeedDialog } from "@/components/feed/feed-dialog";
+import { PublicProfileImage } from "@/components/profile/public-profile-image";
+
 import type {
   MessageConversationListItem,
   MessageItem,
@@ -16,8 +26,11 @@ import type {
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 type MessagesInboxProps = {
+  preferencesEnabled?:boolean;
   conversations: MessageConversationListItem[];
   currentProfile: {
+    publicProfileHref?: string|null;
+    location?: string|null;
     avatarUrl?: string | null;
     displayName: string;
     headline?: string | null;
@@ -26,6 +39,8 @@ type MessagesInboxProps = {
   currentProfileId: string;
   initialConversationId?: string | null;
   loadError?: string | null;
+  entryError?: string | null;
+  initialRecipient?: MessageRecipientSuggestion | null;
 };
 
 const quickReplies = [
@@ -87,16 +102,11 @@ function Avatar({
   return (
     <div
       className={[
-        "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#3d3db4,#5558e8)] font-bold text-white",
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-torch-gradient-indigo font-bold text-white",
         sizeClass,
       ].join(" ")}
     >
-      {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img alt="" className="h-full w-full object-cover" src={src} />
-      ) : (
-        getInitial(name)
-      )}
+      <PublicProfileImage className="h-full w-full object-cover" fallback={getInitial(name)} src={src} />
     </div>
   );
 }
@@ -161,15 +171,6 @@ function ComposeIcon() {
   );
 }
 
-function SearchIcon() {
-  return (
-    <svg aria-hidden="true" className="h-[15px] w-[15px] shrink-0 text-weldoo-muted" fill="none" viewBox="0 0 24 24">
-      <circle cx="11" cy="11" r="8" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-      <line x1="21" x2="16.65" y1="21" y2="16.65" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-    </svg>
-  );
-}
-
 function MessageIcon() {
   return (
     <svg aria-hidden="true" className="h-12 w-12" fill="none" viewBox="0 0 24 24">
@@ -178,20 +179,10 @@ function MessageIcon() {
   );
 }
 
-function StarIcon() {
+function StarIcon({active=false}:{active?:boolean}) {
   return (
-    <svg aria-hidden="true" className="h-[17px] w-[17px]" fill="none" viewBox="0 0 24 24">
+    <svg aria-hidden="true" className="h-[17px] w-[17px]" fill={active?"currentColor":"none"} viewBox="0 0 24 24">
       <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-    </svg>
-  );
-}
-
-function MoreIcon() {
-  return (
-    <svg aria-hidden="true" className="h-[17px] w-[17px]" fill="currentColor" viewBox="0 0 24 24">
-      <circle cx="5" cy="12" r="1.5" />
-      <circle cx="12" cy="12" r="1.5" />
-      <circle cx="19" cy="12" r="1.5" />
     </svg>
   );
 }
@@ -214,23 +205,37 @@ function BackIcon() {
 }
 
 export function MessagesInbox({
+  preferencesEnabled=false,
   conversations,
   currentProfile,
   currentProfileId,
   initialConversationId,
   loadError,
+  entryError,
+  initialRecipient,
 }: MessagesInboxProps) {
   const router = useRouter();
   const [conversationItems, setConversationItems] = useState(conversations);
+  const [serverConversations, setServerConversations] = useState(conversations);
+  if (serverConversations !== conversations) { setServerConversations(conversations); setConversationItems(conversations); }
+  const [inboxError, setInboxError] = useState(loadError ?? null);
+  const [readError, setReadError] = useState<string | null>(null);
+  const [recipientError, setRecipientError] = useState<string | null>(null);
+  const [recipientsLoading, setRecipientsLoading] = useState(false);
+  const [recipientAttempt, setRecipientAttempt] = useState(0);
+  const sendLock = useRef(false);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(
-    initialConversationId ?? conversations[0]?.id ?? null,
+    initialConversationId ?? null,
   );
+  const [inboxFilter,setInboxFilter]=useState<'all'|'unread'|'starred'>('all');
+  const [deleteOpen,setDeleteOpen]=useState(false),[preferenceBusy,setPreferenceBusy]=useState(false);
+  const preferenceLock=useRef(false);
   const [search, setSearch] = useState("");
   const [reply, setReply] = useState("");
-  const [composeOpen, setComposeOpen] = useState(false);
+  const [composeOpen, setComposeOpen] = useState(Boolean(initialRecipient));
   const [recipientQuery, setRecipientQuery] = useState("");
   const [recipientSuggestions, setRecipientSuggestions] = useState<MessageRecipientSuggestion[]>([]);
-  const [selectedRecipient, setSelectedRecipient] = useState<MessageRecipientSuggestion | null>(null);
+  const [selectedRecipient, setSelectedRecipient] = useState<MessageRecipientSuggestion | null>(initialRecipient ?? null);
   const [composeBody, setComposeBody] = useState("");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -246,15 +251,17 @@ export function MessagesInbox({
         signal,
       });
 
-      if (!response.ok) return;
+      if (!response.ok) throw new Error("Could not refresh messages.");
 
       const payload = (await response.json()) as MessagesInboxPayload;
 
-      if (payload.status !== "success" || !payload.conversations) return;
+      if (payload.status !== "success" || !payload.conversations) throw new Error("Could not refresh messages.");
 
       setConversationItems(payload.conversations);
+      setInboxError(null);
     } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
+      if (signal?.aborted || error instanceof DOMException && error.name === "AbortError") return;
+      setInboxError("Could not refresh messages. Please try again.");
     }
   }, []);
 
@@ -268,6 +275,17 @@ export function MessagesInbox({
       void refreshConversations();
     }, 160);
   }, [refreshConversations]);
+
+  async function changePreference(action:'star'|'delete',enabled=false){
+    if(!activeConversationId||preferenceLock.current)return;
+    const id=activeConversationId;preferenceLock.current=true;setPreferenceBusy(true);setErrorMessage(null);
+    try{const response=await fetch(`/api/messages/conversations/${id}/preferences`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(action==='star'?{action,enabled}:{action})});if(!response.ok)throw new Error('Could not save the conversation change. Refresh before trying again.');
+      if(action==='delete'){setConversationItems(items=>items.filter(item=>item.id!==id));setActiveConversationId(null);setDeleteOpen(false);router.replace('/messages?view=inbox',{scroll:false});}
+      else setConversationItems(items=>items.map(item=>item.id===id?{...item,starred:enabled}:item));
+      await refreshConversations();
+      router.refresh();
+    }catch(error){setErrorMessage(error instanceof Error?error.message:'Could not update conversation.');}finally{preferenceLock.current=false;setPreferenceBusy(false);}
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -343,11 +361,13 @@ export function MessagesInbox({
     let cancelled = false;
 
     async function markRead() {
-      await fetch(`/api/messages/conversations/${activeConversationId}/read`, {
-        method: "PATCH",
-      });
+      try {
+      const response = await fetch(`/api/messages/conversations/${activeConversationId}/read`, { method: "PATCH", signal: AbortSignal.timeout(15000) });
+      const payload = await response.json();
+      if (!response.ok || payload.status !== "success") throw new Error("Read update failed");
 
       if (cancelled) return;
+      setReadError(null);
 
       setConversationItems((items) =>
         items.map((item) =>
@@ -356,6 +376,7 @@ export function MessagesInbox({
             : item,
         ),
       );
+      } catch { if (!cancelled) setReadError("Could not mark this conversation as read. Try refreshing."); }
     }
 
     void markRead();
@@ -366,34 +387,40 @@ export function MessagesInbox({
   }, [activeConversationId, conversationItems]);
 
   useEffect(() => {
+    if (!composeOpen || selectedRecipient) return;
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
+        setRecipientsLoading(true); setRecipientError(null);
         const response = await fetch(
           `/api/messages/recipients?q=${encodeURIComponent(recipientQuery)}`,
           { signal: controller.signal },
         );
         const payload = (await response.json()) as {
           recipients?: MessageRecipientSuggestion[];
+          status?: string;
         };
+        if (controller.signal.aborted) return;
+        if (!response.ok || payload.status !== "success" || !payload.recipients) throw new Error("Recipient search failed");
         setRecipientSuggestions(payload.recipients ?? []);
       } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") return;
+        if (controller.signal.aborted || error instanceof DOMException && error.name === "AbortError") return;
         setRecipientSuggestions([]);
-      }
+        setRecipientError("Could not load recipients. Try searching again.");
+      } finally { if (!controller.signal.aborted) setRecipientsLoading(false); }
     }, 220);
 
     return () => {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [recipientQuery]);
+  }, [recipientQuery, composeOpen, recipientAttempt, selectedRecipient]);
 
   const filteredConversations = useMemo(() => {
     const query = normalize(search);
-    if (!query) return conversationItems;
-
     return conversationItems.filter((conversation) => {
+      if(inboxFilter==="unread"&&conversation.unreadCount===0)return false;
+      if(inboxFilter==="starred"&&!conversation.starred)return false;
       const participantText = conversation.participants
         .map((participant) => `${participant.display_name ?? ""} ${participant.headline ?? ""}`)
         .join(" ");
@@ -401,25 +428,19 @@ export function MessagesInbox({
 
       return normalize(`${participantText} ${messageText}`).includes(query);
     });
-  }, [conversationItems, search]);
+  }, [conversationItems, search, inboxFilter]);
 
   const activeConversation =
     conversationItems.find((conversation) => conversation.id === activeConversationId) ?? null;
   const activeConversationLastMessageId = activeConversation?.lastMessage?.id ?? null;
   const activeProfile = activeConversation?.otherParticipant;
-  const activeName = activeProfile?.display_name ?? "Weldoo member";
-  const profileTypeLabel =
-    currentProfile.profileType === "company"
-      ? "Company profile"
-      : currentProfile.profileType === "training_provider"
-        ? "Training provider"
-        : currentProfile.profileType === "professional"
-          ? "Weldoo professional"
-          : "Weldoo member";
+  const activeName = activeProfile?.display_name ?? "Unavailable member";
+
 
   function selectConversation(conversationId: string) {
-    if (conversationId === activeConversationId) return;
+    if (isPending || conversationId === activeConversationId) return;
 
+    setReply(""); setErrorMessage(null); setReadError(null);
     setActiveConversationId(conversationId);
     router.replace(`/messages?conversation=${conversationId}`, { scroll: false });
   }
@@ -439,127 +460,82 @@ export function MessagesInbox({
 
     lastAutoScrollTargetRef.current = scrollTarget;
     scrollContainer.scrollTo({
-      behavior: changedConversation ? "auto" : "smooth",
+      behavior: changedConversation || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
       top: scrollContainer.scrollHeight,
     });
   }, [activeConversationId, activeConversationLastMessageId]);
 
   async function sendReply() {
-    if (!activeConversation || isPending) return;
-
-    setErrorMessage(null);
-    setStatusMessage(null);
-
+    if (!activeConversation?.canReply || isPending || sendLock.current) return;
+    if (!reply.trim() || reply.trim().length > 4000) { setErrorMessage("Write a message of 1–4000 characters."); return; }
+    sendLock.current = true; setErrorMessage(null); setStatusMessage(null);
     startTransition(async () => {
-      const response = await fetch(
-        `/api/messages/conversations/${activeConversation.id}/messages`,
-        {
-          body: JSON.stringify({ message: reply }),
-          headers: { "Content-Type": "application/json" },
-          method: "POST",
-        },
-      );
-      const payload = await readMessageApiPayload(response);
-
-      if (!response.ok || !payload.sentMessage) {
-        setErrorMessage(payload.message ?? "Unable to send the message.");
-        return;
-      }
-
-      const sentMessage = payload.sentMessage;
-
-      setConversationItems((items) =>
-        items.map((item) =>
-          item.id === activeConversation.id
-            ? {
-                ...item,
-                lastMessage: sentMessage,
-                last_message_at: sentMessage.created_at,
-                messages: [...item.messages, sentMessage],
-              }
-            : item,
-        ),
-      );
-      setReply("");
-      setStatusMessage("Message sent.");
+      try {
+        const response = await fetch(`/api/messages/conversations/${activeConversation.id}/messages`, {
+          body: JSON.stringify({ message: reply }), headers: { "Content-Type": "application/json" }, method: "POST", signal: AbortSignal.timeout(15000),
+        });
+        const payload = await readMessageApiPayload(response);
+        if (!response.ok || payload.status !== "success" || !payload.sentMessage) {
+          setErrorMessage(payload.message ?? "Unable to send the message.");
+          if ([403,404,409].includes(response.status)) await refreshConversations();
+          return;
+        }
+        const sentMessage = payload.sentMessage;
+        setConversationItems((items) => items.map((item) => item.id === activeConversation.id ? {
+          ...item, lastMessage: sentMessage, last_message_at: sentMessage.created_at,
+          messages: item.messages.some((m) => m.id === sentMessage.id) ? item.messages : [...item.messages, sentMessage],
+        } : item));
+        setReply(""); setStatusMessage("Message sent.");
+        router.refresh();
+      } catch { setErrorMessage("Could not confirm delivery. Refresh the conversation before trying again."); }
+      finally { sendLock.current = false; }
     });
   }
 
   async function sendComposedMessage() {
-    if (!selectedRecipient || isPending) return;
-
-    setErrorMessage(null);
-    setStatusMessage(null);
-
+    if (!selectedRecipient || isPending || sendLock.current) return;
+    if (!composeBody.trim() || composeBody.trim().length > 4000) { setErrorMessage("Write a message of 1–4000 characters."); return; }
+    sendLock.current = true; setErrorMessage(null); setStatusMessage(null);
     startTransition(async () => {
-      const response = await fetch("/api/messages/conversations", {
-        body: JSON.stringify({
-          message: composeBody,
-          recipientProfileId: selectedRecipient.id,
-        }),
-        headers: { "Content-Type": "application/json" },
-        method: "POST",
-      });
-      const payload = await readMessageApiPayload(response);
-
-      if (!response.ok || !payload.conversationId) {
-        setErrorMessage(payload.message ?? "Unable to send the message.");
-        return;
-      }
-
-      setComposeOpen(false);
-      setComposeBody("");
-      setRecipientQuery("");
-      setSelectedRecipient(null);
-      setStatusMessage("Message sent.");
-      setActiveConversationId(payload.conversationId);
-      router.replace(`/messages?conversation=${payload.conversationId}`, { scroll: false });
-      await refreshConversations();
+      try {
+        const response = await fetch("/api/messages/conversations", {
+          body: JSON.stringify({ message: composeBody, recipientProfileId: selectedRecipient.id }),
+          headers: { "Content-Type": "application/json" }, method: "POST", signal: AbortSignal.timeout(15000),
+        });
+        const payload = await readMessageApiPayload(response);
+        if (!response.ok || payload.status !== "success" || !payload.conversationId) {
+          setErrorMessage(payload.message ?? "Unable to send the message.");
+          if ([403,404,409].includes(response.status)) { setSelectedRecipient(null); await refreshConversations(); }
+          return;
+        }
+        setComposeOpen(false); setComposeBody(""); setRecipientQuery(""); setSelectedRecipient(null);
+        setStatusMessage("Message sent."); setActiveConversationId(payload.conversationId);
+        router.replace(`/messages?conversation=${payload.conversationId}`, { scroll: false });
+        await refreshConversations();
+        router.refresh();
+      } catch { setErrorMessage("Could not confirm delivery. Check the inbox before trying again."); }
+      finally { sendLock.current = false; }
     });
   }
 
   return (
     <>
-      <section className="mx-auto h-[calc(100dvh-163px)] max-w-[1200px] overflow-hidden px-0 py-0 md:h-[calc(100dvh-93px)] md:px-8 md:py-8">
-        <div className="grid h-full min-h-0 gap-6 lg:grid-cols-[225px_minmax(0,1fr)]">
-          <aside className="hidden lg:block">
-            <div className="overflow-hidden rounded-[16px] border border-weldoo-border-light bg-white shadow-weldoo-sm">
-              <div className="h-[74px] bg-[linear-gradient(135deg,#3d3db4,#5558e8)]" />
-              <div className="px-5 pb-5">
-                <div className="-mt-8">
-                  <Avatar
-                    name={currentProfile.displayName}
-                    size="lg"
-                    src={currentProfile.avatarUrl}
-                  />
-                </div>
-                <h2 className="mt-3 truncate text-[16px] font-bold leading-tight text-weldoo-ink">
-                  {currentProfile.displayName}
-                </h2>
-                <p className="mt-2 line-clamp-2 text-[13px] leading-[1.55] text-weldoo-muted">
-                  {currentProfile.headline ?? profileTypeLabel}
-                </p>
-                <div className="mt-5 rounded-weldoo-sm bg-weldoo-bg px-3 py-2.5">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-weldoo-muted">
-                    Inbox
-                  </p>
-                  <p className="mt-1 text-[13px] font-semibold text-weldoo-ink">
-                    {conversationItems.length} conversation{conversationItems.length === 1 ? "" : "s"}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </aside>
+      {!activeConversation ? <MobileFAB label="New message" pencil disabled={isPending} onClick={() => { setErrorMessage(null); setComposeOpen(true); }} /> : null}
+      <section className="torch-messages-layout">
+        <div className="grid h-full min-h-0 min-w-0 grid-cols-1 gap-torch-24 torch-desktop:grid-cols-[225px_minmax(0,1fr)]">
+          <NetworkSidebar avatarUrl={currentProfile.avatarUrl} displayName={currentProfile.displayName} headline={currentProfile.headline} profileType={currentProfile.profileType} location={currentProfile.location} publicProfileHref={currentProfile.publicProfileHref} isAuthenticated/>
+
 
           <div className="flex min-h-0 min-w-0 flex-col">
-            <div className="mb-4 flex h-11 items-center justify-between gap-3 px-4 md:px-0">
-              <h1 className="text-[22px] font-bold tracking-tight text-weldoo-ink">
+            <div className="mb-torch-16 hidden torch-wide:flex h-11 items-center justify-between gap-torch-12 px-torch-16 torch-wide:px-0">
+              <h1 className="text-size-auth-title font-bold tracking-tight text-weldoo-ink">
                 Messages
               </h1>
+              <button className="ml-auto min-h-11 text-xs font-semibold text-weldoo-indigo disabled:opacity-50" disabled={isPending} onClick={() => void refreshConversations()} type="button">Refresh inbox</button>
               <button
                 aria-label="New message"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-weldoo-border-light bg-white text-weldoo-slate shadow-weldoo-sm transition hover:border-weldoo-indigo hover:text-weldoo-indigo focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-weldoo-indigo"
-                onClick={() => setComposeOpen(true)}
+                disabled={isPending} onClick={() => { setErrorMessage(null); setComposeOpen(true); }}
                 title="New message"
                 type="button"
               >
@@ -567,37 +543,28 @@ export function MessagesInbox({
               </button>
             </div>
 
-            <div className="grid min-h-0 flex-1 overflow-hidden border-weldoo-border-light bg-white shadow-weldoo-sm md:rounded-[18px] md:border lg:grid-cols-[340px_minmax(0,1fr)]">
+            {entryError ? <div className="mb-torch-12 rounded-xl bg-white px-torch-16 py-torch-12 text-sm text-weldoo-slate" role="alert">{entryError} <Link className="inline-flex min-h-11 items-center font-semibold text-weldoo-indigo" href="/network">Back to Network</Link></div> : null}
+            {inboxError || readError ? <div className="mb-torch-12 rounded-xl bg-red-50 px-torch-16 py-torch-8 text-sm text-red-700" role="alert"><p>{inboxError ?? readError}</p><button className="min-h-11 font-semibold underline" onClick={() => { setReadError(null); void refreshConversations(); }} type="button">Refresh messages</button></div> : null}
+            <div className="grid min-h-0 min-w-0 grid-cols-1 flex-1 overflow-hidden border-weldoo-border-light bg-white shadow-weldoo-sm torch-wide:rounded-torch-fab torch-wide:border torch-desktop:grid-cols-[340px_minmax(0,1fr)]">
               <aside
                 className={[
-                  "min-h-0 border-r border-weldoo-border-light bg-white",
-                  activeConversation ? "hidden lg:block" : "block",
+                  "min-h-0 min-w-0 border-r border-weldoo-border-light bg-white",
+                  activeConversation ? "hidden torch-desktop:block" : "block",
                 ].join(" ")}
               >
-                <div className="border-b border-weldoo-border-light p-4">
-                  {loadError ? (
-                    <p className="mb-3 rounded-weldoo-sm bg-red-50 px-3 py-2 text-sm font-medium leading-5 text-red-600">
-                      {loadError}
+                <div className="border-b border-weldoo-border-light p-torch-16">
+                  {inboxError ? (
+                    <p className="mb-torch-12 rounded-weldoo-sm bg-red-50 px-torch-12 py-torch-8 text-sm font-medium leading-torch-1-4 text-red-600">
+                      {inboxError}
                     </p>
                   ) : null}
-                  <label
-                    className="flex h-10 items-center gap-2 rounded-full border border-weldoo-border-light bg-weldoo-bg px-3 transition focus-within:border-weldoo-indigo focus-within:bg-white focus-within:ring-4 focus-within:ring-weldoo-indigo/10"
-                    htmlFor="messages-search"
-                  >
-                    <SearchIcon />
-                    <input
-                      aria-label="Search messages"
-                      className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-weldoo-ink outline-none placeholder:text-weldoo-muted/65"
-                      id="messages-search"
-                      onChange={(event) => setSearch(event.target.value)}
-                      placeholder="Search messages..."
-                      value={search}
-                    />
-                  </label>
+                  <SearchField aria-label="Search messages" id="messages-search" onChange={event=>setSearch(event.target.value)} placeholder="Search messages..." value={search}/>
+
                 </div>
 
+                {preferencesEnabled?<div className="flex gap-torch-6 border-b border-weldoo-border-light px-torch-16 pb-torch-12">{(['all','unread','starred'] as const).map(filter=><button key={filter} type="button" aria-pressed={inboxFilter===filter} onClick={()=>setInboxFilter(filter)} className={`torch-filter-chip ${inboxFilter===filter?'active':''}`}>{filter==='starred'?'★ ':''}{filter[0].toUpperCase()+filter.slice(1)}</button>)}</div>:null}
                 {filteredConversations.length ? (
-                  <div className="max-h-[calc(100dvh-14rem)] overflow-y-auto lg:max-h-none">
+                  <div className="max-h-[calc(100dvh-14rem)] overflow-y-auto torch-desktop:max-h-none">
                     {filteredConversations.map((conversation) => {
                       const profile = conversation.otherParticipant;
                       const name = profile?.display_name ?? "Weldoo member";
@@ -606,63 +573,19 @@ export function MessagesInbox({
                         lastMessage?.sender_profile_id === currentProfileId;
 
                       return (
-                        <button
-                          className={[
-                            "relative flex w-full items-start gap-3 border-b border-weldoo-border-light px-4 py-[15px] text-left transition hover:bg-weldoo-bg-strong",
-                            conversation.id === activeConversationId
-                              ? "bg-weldoo-indigo/[0.06] before:absolute before:bottom-0 before:left-0 before:top-0 before:w-[3px] before:bg-weldoo-indigo"
-                              : "",
-                          ].join(" ")}
-                          key={conversation.id}
-                          onClick={() => selectConversation(conversation.id)}
-                          type="button"
-                        >
-                          <Avatar name={name} src={profile?.avatar_url} />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-baseline justify-between gap-2">
-                              <span
-                                className={[
-                                  "min-w-0 truncate text-[13.5px] text-weldoo-ink",
-                                  conversation.unreadCount > 0 ? "font-bold" : "font-semibold",
-                                ].join(" ")}
-                              >
-                                {name}
-                              </span>
-                              <span className="shrink-0 text-[11px] text-weldoo-muted">
-                                {formatShortDate(conversation.last_message_at ?? conversation.created_at)}
-                              </span>
-                            </div>
-                            <p
-                              className={[
-                                "mt-1 truncate text-[12.5px] leading-5",
-                                conversation.unreadCount > 0
-                                  ? "font-semibold text-weldoo-ink"
-                                  : "text-weldoo-muted",
-                              ].join(" ")}
-                            >
-                              {lastMessage
-                                ? `${fromCurrentUser ? "You: " : ""}${lastMessage.body}`
-                                : "No messages yet"}
-                            </p>
-                          </div>
-                          {conversation.unreadCount > 0 ? (
-                            <span className="mt-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-weldoo-indigo px-1 text-[10px] font-bold text-white">
-                              {conversation.unreadCount > 9 ? "9+" : conversation.unreadCount}
-                            </span>
-                          ) : null}
-                        </button>
+                        <MessageListItem key={conversation.id} name={name} avatar={<Avatar name={name} src={profile?.avatar_url}/>} time={formatShortDate(conversation.last_message_at ?? conversation.created_at)} preview={lastMessage ? `${fromCurrentUser ? "You: " : ""}${sharedPostId(lastMessage.body) ? "Shared a post" : lastMessage.body}` : "No messages yet"} unreadCount={conversation.unreadCount} selected={conversation.id === activeConversationId} onSelect={()=>selectConversation(conversation.id)}/>
                       );
                     })}
                   </div>
                 ) : (
-                  <div className="flex min-h-[320px] flex-col items-center justify-center px-6 text-center">
-                    <div className="mb-3 text-weldoo-muted/40">
+                  <div className="flex min-h-[320px] flex-col items-center justify-center px-torch-24 text-center">
+                    <div className="mb-torch-12 text-weldoo-muted/40">
                       <MessageIcon />
                     </div>
                     <h2 className="text-sm font-bold text-weldoo-ink">No conversations found</h2>
-                    <p className="mt-1 max-w-[260px] text-sm leading-6 text-weldoo-muted">
-                      {loadError
-                        ? "Apply the Phase 2 messages migration before using the full inbox."
+                    <p className="mt-torch-4 max-w-[260px] text-sm leading-torch-1-4 text-weldoo-muted">
+                      {inboxError
+                        ? "Please try again to load your conversations."
                         : "Start a message from the compose button or clear your search."}
                     </p>
                   </div>
@@ -672,15 +595,16 @@ export function MessagesInbox({
               <main
                 className={[
                   "min-h-0 min-w-0 flex-col bg-white",
-                  activeConversation ? "flex" : "hidden lg:flex",
+                  activeConversation ? "flex" : "hidden torch-desktop:flex",
                 ].join(" ")}
               >
                 {activeConversation ? (
                   <>
-                    <div className="flex shrink-0 items-center gap-3 border-b border-weldoo-border-light bg-white px-4 py-3.5 sm:px-5">
+                    <div className="flex shrink-0 items-center gap-torch-12 border-b border-weldoo-border-light bg-white px-torch-16 py-torch-14 torch-wide:px-torch-20">
                       <button
-                        className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full border border-weldoo-border-light px-3 text-[12px] font-bold text-weldoo-slate transition hover:border-weldoo-indigo hover:text-weldoo-indigo lg:hidden"
-                        onClick={() => setActiveConversationId(null)}
+                        disabled={isPending}
+                        className="inline-flex h-8 items-center justify-center gap-torch-6 rounded-full border border-weldoo-border-light px-torch-12 text-size-caption font-bold text-weldoo-slate transition hover:border-weldoo-indigo hover:text-weldoo-indigo torch-desktop:hidden"
+                        onClick={() => { setActiveConversationId(null); setReply(""); router.replace("/messages?view=inbox", { scroll: false }); }}
                         type="button"
                       >
                         <BackIcon />
@@ -688,43 +612,42 @@ export function MessagesInbox({
                       </button>
                       <Avatar name={activeName} size="lg" src={activeProfile?.avatar_url} />
                       <div className="min-w-0 flex-1">
-                        <h2 className="truncate text-[15px] font-bold text-weldoo-ink">
-                          {activeName}
+                        <h2 className="truncate text-size-body font-bold text-weldoo-ink">
+                          {activeProfile?.href ? <Link className="hover:text-weldoo-indigo hover:underline" href={activeProfile.href}>{activeName}</Link> : activeName}
                         </h2>
-                        <p className="truncate text-[12px] text-weldoo-muted">
+                        <p className="truncate text-size-caption text-weldoo-muted">
                           {activeProfile?.headline ?? "Weldoo member"}
                         </p>
                       </div>
-                      <div className="hidden items-center gap-2 sm:flex">
+                      {preferencesEnabled?<div className="flex items-center gap-torch-8">
                         <button
-                          aria-label="Star conversation"
+                          aria-label={activeConversation.starred?"Unstar conversation":"Star conversation"}
+                          aria-pressed={Boolean(activeConversation.starred)} disabled={preferenceBusy} onClick={()=>void changePreference("star",!activeConversation.starred)}
                           className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-weldoo-border-light text-weldoo-muted transition hover:border-weldoo-indigo hover:text-weldoo-indigo"
                           type="button"
                         >
-                          <StarIcon />
+                          <span className={activeConversation.starred?"text-amber-500":""}><StarIcon active={activeConversation.starred}/></span>
                         </button>
                         <button
-                          aria-label="Conversation options"
+                          aria-label="Delete conversation" disabled={preferenceBusy} onClick={()=>setDeleteOpen(true)}
                           className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-weldoo-border-light text-weldoo-muted transition hover:border-weldoo-indigo hover:text-weldoo-indigo"
                           type="button"
                         >
-                          <MoreIcon />
+                          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>
                         </button>
-                      </div>
+                      </div>:null}
                     </div>
 
                     <div
-                      className="min-h-0 flex-1 overflow-y-auto bg-white px-4 py-5 sm:px-6"
+                      className="min-h-0 flex-1 overflow-y-auto bg-white px-torch-16 py-torch-20 torch-wide:px-torch-24"
                       ref={messagesScrollRef}
                     >
                       {activeConversation.messages.length ? (
                         activeConversation.messages.map((message, index) => {
                           const fromCurrentUser = message.sender_profile_id === currentProfileId;
-                          const senderName = fromCurrentUser ? currentProfile.displayName : activeName;
-                          const senderAvatar = fromCurrentUser
-                            ? currentProfile.avatarUrl
-                            : activeProfile?.avatar_url;
                           const previousMessage = activeConversation.messages[index - 1];
+                          const nextMessage = activeConversation.messages[index + 1];
+                          const endsGroup = !nextMessage || nextMessage.sender_profile_id !== message.sender_profile_id || getMessageDayKey(nextMessage.created_at) !== getMessageDayKey(message.created_at);
                           const showDaySeparator =
                             !previousMessage ||
                             getMessageDayKey(previousMessage.created_at) !==
@@ -733,24 +656,15 @@ export function MessagesInbox({
                           return (
                             <Fragment key={message.id}>
                               {showDaySeparator ? (
-                                <div className="relative my-5 text-center text-[11px] font-semibold uppercase tracking-[0.07em] text-weldoo-muted before:absolute before:left-0 before:right-0 before:top-1/2 before:h-px before:bg-weldoo-border-light">
-                                  <span className="relative z-[1] bg-white px-3">
+                                <div className="relative my-torch-20 text-center text-size-badge font-semibold uppercase tracking-[0.07em] text-weldoo-muted before:absolute before:left-0 before:right-0 before:top-1/2 before:h-px before:bg-weldoo-border-light">
+                                  <span className="relative z-torch-raised bg-white px-torch-12">
                                     {formatMessageDay(message.created_at)}
                                   </span>
                                 </div>
                               ) : null}
-                              <div className="mb-5 flex items-start gap-3">
-                                <Avatar name={senderName} size="sm" src={senderAvatar} />
-                                <div className="min-w-0 flex-1">
-                                  <div className="mb-1 flex items-baseline gap-2">
-                                    <span className="text-[13.5px] font-bold text-weldoo-ink">{senderName}</span>
-                                    <span className="text-[12px] text-weldoo-muted">· {formatShortDate(message.created_at)}</span>
-                                  </div>
-                                  <p className="whitespace-pre-wrap break-words text-sm leading-[1.65] text-weldoo-ink">
-                                    {message.body}
-                                  </p>
-                                </div>
-                              </div>
+                              <ChatBubble outgoing={fromCurrentUser} time={endsGroup ? formatShortDate(message.created_at) : undefined}>
+                                {sharedPostId(message.body) ? <div><p className="text-size-caption font-semibold">Shared a post</p><RepostPreview original={message.sharedPost ?? null}/></div> : message.body}
+                              </ChatBubble>
                             </Fragment>
                           );
                         })
@@ -762,32 +676,31 @@ export function MessagesInbox({
                     </div>
 
                     <div className="shrink-0 bg-white">
+                      {!activeConversation.canReply ? <p className="border-t border-weldoo-border-light px-torch-16 py-torch-12 text-sm text-weldoo-muted" role="status">Messaging is unavailable. An accepted connection with an active member is required. Your conversation history is kept.</p> : null}
                       <AutoDismissNotice
-                        className="mx-4 mb-3 sm:mx-5"
+                        className="mx-torch-16 mb-torch-12 torch-wide:mx-torch-20"
                         message={statusMessage}
                       />
-                      <AutoDismissNotice
-                        className="mx-4 mb-3 sm:mx-5"
-                        message={errorMessage}
-                        variant="error"
-                      />
-                      <div className="flex flex-wrap gap-2 px-4 pb-0 pt-2 sm:px-5">
+                      {errorMessage ? <div className="mx-torch-16 mb-torch-12 text-sm text-red-600" role="alert"><p>{errorMessage}</p><button className="min-h-11 font-semibold underline" onClick={() => void refreshConversations()} type="button">Refresh conversation</button></div> : null}
+                      <div className="torch-chat-quick-replies flex torch-wide:flex-wrap gap-torch-8 px-torch-16 pb-0 pt-torch-8 torch-wide:px-torch-20">
                         {quickReplies.map((text) => (
                           <button
-                            className="h-[30px] shrink-0 whitespace-nowrap rounded-full border-[1.5px] border-weldoo-indigo bg-white px-3.5 text-[12.5px] font-medium text-weldoo-indigo transition hover:bg-weldoo-indigo/[0.06]"
+                            className="h-torch-chip shrink-0 whitespace-nowrap rounded-full border-[1.5px] border-weldoo-indigo bg-white px-torch-14 text-size-meta font-medium text-weldoo-indigo transition hover:bg-weldoo-indigo/[0.06]"
                             key={text}
-                            onClick={() => setReply(text)}
+                            disabled={isPending || !activeConversation.canReply} onClick={() => setReply(text)}
                             type="button"
                           >
                             {text}
                           </button>
                         ))}
                       </div>
-                      <div className="mt-6 flex items-end gap-3 border-t border-weldoo-border-light px-4 py-3.5 sm:px-5">
+                      <div className="torch-chat-compose">
                         <div className="min-w-0 flex-1">
-                          <Textarea
+                          <textarea
                             aria-label="Message reply"
-                            className="min-h-[62px] resize-none bg-weldoo-bg"
+                            className="torch-field torch-textarea"
+                            disabled={isPending || !activeConversation.canReply}
+                            maxLength={4000}
                             id="message-reply"
                             onChange={(event) => setReply(event.target.value)}
                             placeholder="Write a message..."
@@ -796,20 +709,20 @@ export function MessagesInbox({
                         </div>
                         <button
                           aria-label="Send message"
-                          className="mb-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-weldoo-indigo text-white shadow-weldoo-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
-                          disabled={isPending || reply.trim().length === 0}
+                          className="torch-button torch-button-primary torch-button-lg torch-chat-send"
+                          disabled={isPending || !activeConversation.canReply || reply.trim().length === 0 || reply.trim().length > 4000}
                           onClick={sendReply}
                           type="button"
                         >
-                          <SendIcon />
+                          <SendIcon /><span>Send</span>
                         </button>
                       </div>
                     </div>
                   </>
                 ) : (
-                  <div className="flex flex-1 items-center justify-center px-6 text-center text-weldoo-muted">
+                  <div className="flex flex-1 items-center justify-center px-torch-24 text-center text-weldoo-muted">
                     <div>
-                      <div className="mx-auto mb-3 text-weldoo-muted/25">
+                      <div className="mx-auto mb-torch-12 text-weldoo-muted/25">
                         <MessageIcon />
                       </div>
                       <p className="text-sm font-semibold text-weldoo-ink">
@@ -824,7 +737,8 @@ export function MessagesInbox({
         </div>
       </section>
 
-      <Modal
+      <FeedDialog open={deleteOpen} busy={preferenceBusy} onOpenChange={setDeleteOpen} title="Delete conversation" size="compact" footer={<><Button variant="ghost" disabled={preferenceBusy} onClick={()=>setDeleteOpen(false)}>Cancel</Button><Button variant="danger" disabled={preferenceBusy} onClick={()=>void changePreference('delete')}>Delete</Button></>}><p className="text-sm leading-torch-1-4 text-weldoo-slate">Are you sure you want to delete your conversation with <strong>{activeConversation?.otherParticipant?.display_name??'this member'}</strong>? This action cannot be undone.</p>{errorMessage?<p role="alert" className="mt-torch-12 text-sm text-red-600">{errorMessage}</p>:null}</FeedDialog>
+      <FeedDialog mobileMode="detail" busy={isPending}
         description="Search accepted connections and send a short first message."
         footer={
           <>
@@ -836,7 +750,7 @@ export function MessagesInbox({
               Cancel
             </Button>
             <Button
-              disabled={isPending || !selectedRecipient || composeBody.trim().length === 0}
+              disabled={isPending || !selectedRecipient || composeBody.trim().length === 0 || composeBody.trim().length > 4000}
               onClick={sendComposedMessage}
             >
               Send message
@@ -847,7 +761,7 @@ export function MessagesInbox({
         open={composeOpen}
         title="New message"
       >
-        <div className="space-y-4">
+        <div className="space-y-torch-16">
           <Input
             id="recipient-search"
             label="To"
@@ -859,12 +773,11 @@ export function MessagesInbox({
             value={selectedRecipient?.display_name ?? recipientQuery}
           />
           <div className="max-h-52 overflow-y-auto rounded-weldoo-sm border border-weldoo-border-light">
-            {recipientSuggestions.length ? (
+            {selectedRecipient ? <div className="flex items-center justify-between gap-torch-12 px-torch-12 py-torch-8 text-sm"><span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{selectedRecipient.display_name}</span><button className="min-h-11 shrink-0 text-xs font-semibold text-weldoo-indigo" onClick={() => { setSelectedRecipient(null); setRecipientQuery(""); }} type="button">Change recipient</button></div> : recipientError ? <div className="p-torch-12 text-sm text-red-600" role="alert"><p>{recipientError}</p><button className="min-h-11 font-semibold underline" onClick={() => setRecipientAttempt(recipientAttempt + 1)} type="button">Retry recipients</button></div> : recipientsLoading ? <p className="p-torch-12 text-sm text-weldoo-muted" role="status">Loading connections…</p> : recipientSuggestions.length ? (
               recipientSuggestions.map((recipient) => (
                 <button
                   className={[
-                    "flex w-full items-center gap-3 border-b border-weldoo-border-light px-3 py-2.5 text-left last:border-b-0 hover:bg-weldoo-bg",
-                    selectedRecipient?.id === recipient.id ? "bg-weldoo-indigo/[0.06]" : "",
+                    "flex w-full items-center gap-torch-12 border-b border-weldoo-border-light px-torch-12 py-torch-10 text-left last:border-b-0 hover:bg-weldoo-bg",
                   ].join(" ")}
                   key={recipient.id}
                   onClick={() => setSelectedRecipient(recipient)}
@@ -875,19 +788,20 @@ export function MessagesInbox({
                     <p className="truncate text-sm font-bold text-weldoo-ink">
                       {recipient.display_name ?? "Weldoo member"}
                     </p>
-                    <p className="truncate text-[12px] text-weldoo-muted">
+                    <p className="truncate text-size-caption text-weldoo-muted">
                       {recipient.headline ?? "Weldoo member"}
                     </p>
                   </div>
                 </button>
               ))
             ) : (
-              <p className="px-3 py-4 text-sm text-weldoo-muted">
+              <p className="px-torch-12 py-torch-16 text-sm text-weldoo-muted">
                 No recipients found.
               </p>
             )}
           </div>
           <Textarea
+            aria-label="Message"
             id="compose-message"
             label="Message"
             maxLength={4000}
@@ -895,9 +809,9 @@ export function MessagesInbox({
             placeholder="Write a short message"
             value={composeBody}
           />
-          <AutoDismissNotice message={errorMessage} variant="error" />
+          {errorMessage ? <div className="text-sm text-red-600" role="alert">{errorMessage} <Link className="inline-flex min-h-11 items-center underline" href="/messages">Check inbox</Link></div> : null}
         </div>
-      </Modal>
+      </FeedDialog>
     </>
   );
 }

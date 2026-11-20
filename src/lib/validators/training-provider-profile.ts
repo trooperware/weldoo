@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { businessTypesSchema, organisationStatusSchema } from "@/lib/validators/organisation-profile";
+
 import { getFieldErrors, type AuthFieldErrors } from "@/lib/validators/auth";
 
 const optionalText = (max = 500) =>
@@ -20,6 +22,9 @@ const optionalEmail = z.preprocess(
 
 const commaList = z.preprocess((value) => {
   if (typeof value !== "string") return [];
+  if (value.trim().startsWith("[")) {
+    try { return JSON.parse(value); } catch { return value; }
+  }
   return value
     .split(",")
     .map((item) => item.trim())
@@ -27,6 +32,8 @@ const commaList = z.preprocess((value) => {
 }, z.array(z.string().min(1)).max(24));
 
 export const trainingProviderProfileSchema = z.object({
+  businessTypes: businessTypesSchema,
+  currentStatus: organisationStatusSchema,
   contactEmail: optionalEmail,
   coverUrl: optionalUrl,
   description: optionalText(4000),

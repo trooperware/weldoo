@@ -48,14 +48,14 @@ function normalize(value: string | number | null | undefined) {
 function ImagePreview({ value }: { value: string | null | undefined }) {
   if (!value) {
     return (
-      <div className="mt-1 flex h-16 w-16 items-center justify-center rounded-full bg-weldoo-bg text-[11.5px] font-semibold text-weldoo-muted">
+      <div className="mt-torch-4 flex h-16 w-16 items-center justify-center rounded-full bg-weldoo-bg text-size-caption font-semibold text-weldoo-muted">
         Empty
       </div>
     );
   }
 
   return (
-    <div className="mt-1 flex items-center rounded-weldoo-sm bg-weldoo-bg px-3 py-2">
+    <div className="mt-torch-4 flex items-center rounded-weldoo-sm bg-weldoo-bg px-torch-12 py-torch-8">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         alt=""
@@ -74,7 +74,7 @@ function FieldValue({ field, source }: { field: ImportField; source: "current" |
   }
 
   return (
-    <p className="mt-1 break-words rounded-weldoo-sm bg-weldoo-bg px-3 py-2 text-weldoo-ink">
+    <p className="mt-torch-4 break-words rounded-weldoo-sm bg-weldoo-bg px-torch-12 py-torch-8 text-weldoo-ink">
       {value?.toString() || (source === "current" ? "Empty" : "Not returned")}
     </p>
   );
@@ -94,7 +94,7 @@ function FieldComparison({
   return (
     <label
       className={[
-        "grid gap-3 rounded-weldoo-md border p-4 transition sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]",
+        "grid gap-torch-12 rounded-weldoo-md border p-torch-16 transition torch-wide:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]",
         checked
           ? "border-weldoo-indigo bg-weldoo-indigo/5"
           : "border-weldoo-border-light bg-white",
@@ -102,10 +102,10 @@ function FieldComparison({
       ].join(" ")}
     >
       <div>
-        <p className="text-[13.2px] font-bold text-weldoo-ink">{field.label}</p>
-        <p className="mt-1 text-[11.5px] leading-5 text-weldoo-muted">{field.description}</p>
+        <p className="text-size-ui font-bold text-weldoo-ink">{field.label}</p>
+        <p className="mt-torch-4 text-size-caption leading-torch-1-4 text-weldoo-muted">{field.description}</p>
       </div>
-      <div className="grid gap-2 text-[12.1px] sm:grid-cols-2 sm:gap-3">
+      <div className="grid gap-torch-8 text-size-meta torch-wide:grid-cols-2 torch-wide:gap-torch-12">
         <div>
           <p className="font-semibold text-weldoo-muted">Current</p>
           <FieldValue field={field} source="current" />
@@ -262,37 +262,37 @@ export function LinkedInImportReview({
   }
 
   return (
-    <form className="space-y-4" onSubmit={handleSubmit}>
+    <form className="space-y-torch-16" onSubmit={handleSubmit}>
       <FormError>{state.status === "error" ? state.message : null}</FormError>
 
-      <div className="rounded-weldoo-md border border-weldoo-border-light bg-white p-4">
-        <p className="text-[13.2px] font-bold text-weldoo-ink">LinkedIn account data</p>
-        <dl className="mt-3 grid gap-3 text-[12.1px] text-weldoo-muted sm:grid-cols-2">
+      <div className="rounded-weldoo-md border border-weldoo-border-light bg-white p-torch-16">
+        <p className="text-size-ui font-bold text-weldoo-ink">LinkedIn account data</p>
+        <dl className="mt-torch-12 grid gap-torch-12 text-size-meta text-weldoo-muted torch-wide:grid-cols-2">
           <div>
             <dt className="font-semibold text-weldoo-ink">First name</dt>
-            <dd className="mt-1">{importedProfile.firstName ?? "Not returned"}</dd>
+            <dd className="mt-torch-4">{importedProfile.firstName ?? "Not returned"}</dd>
           </div>
           <div>
             <dt className="font-semibold text-weldoo-ink">Last name</dt>
-            <dd className="mt-1">{importedProfile.lastName ?? "Not returned"}</dd>
+            <dd className="mt-torch-4">{importedProfile.lastName ?? "Not returned"}</dd>
           </div>
-          <div className="sm:col-span-2">
+          <div className="torch-wide:col-span-2">
             <dt className="font-semibold text-weldoo-ink">Email</dt>
-            <dd className="mt-1">{importedProfile.email ?? "Not returned"}</dd>
+            <dd className="mt-torch-4">{importedProfile.email ?? "Not returned"}</dd>
           </div>
         </dl>
-        <p className="mt-3 text-[11.5px] leading-5 text-weldoo-muted">
+        <p className="mt-torch-12 text-size-caption leading-torch-1-4 text-weldoo-muted">
           First name, last name, and email are shown for review. Weldoo currently stores
           a single display name, so name changes are applied through the display name field.
         </p>
-        <p className="mt-2 text-[11.5px] leading-5 text-weldoo-muted">
+        <p className="mt-torch-8 text-size-caption leading-torch-1-4 text-weldoo-muted">
           LinkedIn OpenID Connect normally returns only lite profile data. Bio, website,
           location, headline, years of experience, and work history are importable only when
           LinkedIn or Supabase returns them through official granted metadata.
         </p>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-torch-12">
         {fields.map((field) => {
           const disabled = normalize(field.imported).length === 0;
 
@@ -308,7 +308,7 @@ export function LinkedInImportReview({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-torch-12">
         <Button disabled={pending || selectedFields.size === 0} type="submit">
           {pending ? "Importing" : "Import selected fields"}
         </Button>
@@ -319,7 +319,7 @@ export function LinkedInImportReview({
         >
           {pending ? "Importing" : "Re import profile"}
         </Button>
-        <p className="text-[11.5px] leading-5 text-weldoo-muted">
+        <p className="text-size-caption leading-torch-1-4 text-weldoo-muted">
           Nothing is changed until you confirm this import.
         </p>
       </div>

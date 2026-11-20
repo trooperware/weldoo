@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { businessTypesSchema, organisationStatusSchema } from "@/lib/validators/organisation-profile";
+
 import { getFieldErrors, type AuthFieldErrors } from "@/lib/validators/auth";
 
 const optionalText = (max = 500) =>
@@ -19,6 +21,8 @@ const optionalEmail = z.preprocess(
 );
 
 export const companyProfileSchema = z.object({
+  businessTypes: businessTypesSchema,
+  currentStatus: organisationStatusSchema,
   companySize: optionalText(80),
   contactEmail: optionalEmail,
   coverUrl: optionalUrl,

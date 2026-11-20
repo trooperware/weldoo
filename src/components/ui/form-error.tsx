@@ -12,7 +12,7 @@ export function FormError({
   return (
     <div
       className={cn(
-        "rounded-weldoo-sm border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700",
+        "rounded-weldoo-sm border border-red-200 bg-red-50 px-torch-12 py-torch-8 text-sm font-medium text-red-700",
         className,
       )}
       role="alert"

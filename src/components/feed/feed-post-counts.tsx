@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { FeedCommentTrigger } from "@/components/feed/feed-comment-trigger";
 
 type FeedPostCountsProps = {
+  profileActivity?: boolean;
   commentCount: number;
   initialLikeCount: number;
   postId: string;
@@ -21,6 +22,7 @@ type CommentCountEvent = CustomEvent<{
 }>;
 
 export function FeedPostCounts({
+  profileActivity = false,
   commentCount,
   initialLikeCount,
   postId,
@@ -62,16 +64,18 @@ export function FeedPostCounts({
     };
   }, [postId]);
 
+  if (profileActivity) return <footer className="flex items-center justify-between px-torch-16 py-torch-8 text-xs text-weldoo-muted"><span aria-label={likeCount+" "+(likeCount===1?"like":"likes")}>{likeCount} {likeCount===1?"like":"likes"}</span><span>{visibleCommentCount} {visibleCommentCount===1?"comment":"comments"}</span></footer>;
+
   return (
-    <footer className="flex items-center justify-between px-[18px] py-2 text-xs tracking-[-0.01em] text-weldoo-muted">
+    <footer className="flex items-center justify-between px-torch-16 py-torch-8 torch-mobile:px-torch-16 torch-mobile:pt-torch-10 torch-mobile:pb-torch-6 torch-mobile:text-size-meta text-xs tracking-[-0.01em] text-weldoo-muted">
       <div className="flex min-h-[18px] items-center">
         {likeCount > 0 ? (
-          <span className="flex items-center gap-[3px]">
+          <span aria-label={`${likeCount} ${likeCount === 1 ? "like" : "likes"}`} className="flex items-center gap-torch-2">
             <svg
               aria-hidden="true"
               className="h-3.5 w-3.5"
-              fill="#3d3db4"
-              stroke="#3d3db4"
+              fill="var(--torch-indigo)"
+              stroke="var(--torch-indigo)"
               strokeWidth="1.5"
               viewBox="0 0 24 24"
             >

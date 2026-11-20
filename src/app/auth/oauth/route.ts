@@ -1,7 +1,8 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { getPostAuthRedirectPath } from "@/lib/auth/redirects";
+import { getPostAuthRedirectPath, getSafeRedirectPath } from "@/lib/auth/redirects";
+import { getAuthRequestOrigin } from "@/lib/auth/request-origin";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
 
@@ -16,8 +17,9 @@ function getOAuthProvider(value: string | null) {
 function getAuthErrorUrl(request: NextRequest, error: string, message?: string) {
   const source = request.nextUrl.searchParams.get("source");
   const path = source === "sign-up" ? "/auth/sign-up" : "/auth/sign-in";
-  const errorUrl = new URL(path, request.url);
+  const errorUrl = new URL(path, getAuthRequestOrigin(request));
   errorUrl.searchParams.set("error", error);
+  errorUrl.searchParams.set("redirectTo", getSafeRedirectPath(request.nextUrl.searchParams.get("redirectTo")));
 
   if (message) {
     errorUrl.searchParams.set("message", message);
@@ -37,8 +39,9 @@ export async function GET(request: NextRequest) {
     onboardingCompleted: false,
     redirectTo: request.nextUrl.searchParams.get("redirectTo"),
   });
-  const callbackPath = `/auth/callback?next=${encodeURIComponent(redirectTo)}`;
-  const callbackUrl = new URL(callbackPath, request.nextUrl.origin).toString();
+  const source = request.nextUrl.searchParams.get("source") === "sign-up" ? "sign-up" : "sign-in";
+  const callbackPath = `/auth/callback?next=${encodeURIComponent(redirectTo)}&source=${source}`;
+  const callbackUrl = new URL(callbackPath, getAuthRequestOrigin(request)).toString();
   const { anonKey, url } = getPublicSupabaseEnv();
   const cookiesToSet: Array<{ name: string; options: CookieOptions; value: string }> = [];
   const supabase = createServerClient<Database>(url, anonKey, {

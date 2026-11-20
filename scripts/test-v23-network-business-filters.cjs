@@ -1,0 +1,31 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Actual directory functions with bounded read fixtures; no shared data writes. */
+const fs=require('node:fs'),Module=require('node:module'),assert=require('node:assert/strict'),ts=require('typescript');
+const root=process.cwd(),resolve=Module._resolveFilename;
+Module._resolveFilename=function(n,...a){return resolve.call(this,n.startsWith('@/')?root+'/src/'+n.slice(2):n,...a)};
+for(const ext of ['.ts','.tsx'])require.extensions[ext]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,f);
+(async()=>{
+ const {tables,client,owner}=require('./test-support/network-directory-client.cjs');
+ const {parseNetworkFilters,activeNetworkFilterCount,unavailableNetworkFilters}=require(root+'/src/lib/network/filters.ts');
+ const {getNetworkHref}=require(root+'/src/lib/network/directory-navigation.ts');
+ const {getNetworkDirectoryPage}=require(root+'/src/lib/network/queries.ts');
+ process.env.WELDOO_ORGANISATION_PROFILE_V21_ENABLED='true';
+ for(const [i,row]of tables.companies.entries())row.business_types=[i?'distributor_wholesaler':'manufacturer_producer'];
+ for(const [i,row]of tables.training_providers.entries())row.business_types=[i?'service_provider':'manufacturer_producer'];
+ const filters={businessType:['manufacturer_producer','service_provider']};
+ const result=await getNetworkDirectoryPage(client(),1,filters,owner);
+ assert.equal(result.totalCount,3);assert.ok(result.items.every(item=>item.type!=='professional'));
+ assert.equal((await getNetworkDirectoryPage(client(),1,{...filters,type:'company'},owner)).totalCount,1);
+ assert.equal((await getNetworkDirectoryPage(client(),1,{...filters,type:'training_provider'},owner)).totalCount,2);
+ assert.equal((await getNetworkDirectoryPage(client(),1,{...filters,type:'professional'},owner)).totalCount,0);
+ assert.equal((await getNetworkDirectoryPage(client(),1,filters,tables.companies[0].owner_profile_id)).totalCount,2);
+ const parsed=new URL(getNetworkHref({...filters,query:'Welding & NDT'},2),'https://local.example');
+ assert.deepEqual(parsed.searchParams.getAll('businessType'),filters.businessType);assert.equal(activeNetworkFilterCount(filters),2);
+ assert.equal(parseNetworkFilters({businessType:['manufacturer_producer','manufacturer_producer']}).filters.businessType.length,1);
+ assert.equal(parseNetworkFilters({businessType:'unknown'}).invalid,true);
+ assert.equal(parseNetworkFilters({businessType:'manufacturer_producer',role:'welder'}).invalid,true);
+ assert.equal(unavailableNetworkFilters({businessType:['service_provider'],material:['Carbon steel']},true,true),true,'organisation technical fields unavailable must not become partial matches');
+ assert.equal(unavailableNetworkFilters(filters,true,false),true);
+ process.env.WELDOO_ORGANISATION_PROFILE_V21_ENABLED='false';
+ await assert.rejects(()=>getNetworkDirectoryPage(client(),1,filters,owner),/not available/);
+ console.log('PASS business OR filtering before counting/paging across Company/School, professional/owner exclusion, URL roundtrip, duplicate/unknown/mixed input and disabled rollout rejected.');
+})().catch(e=>{console.error(e);process.exitCode=1});

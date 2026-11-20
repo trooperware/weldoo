@@ -38,29 +38,12 @@ export async function POST(_request: Request, context: LikeRouteContext) {
 
     if (error) return error;
 
-    const [{ data: post }, { data: existingLike }] = await Promise.all([
-      supabase
-        .from("posts")
-        .select("id, author_profile_id")
-        .eq("id", postId)
-        .maybeSingle(),
-      supabase
-        .from("likes")
-        .select("id")
-        .eq("post_id", postId)
-        .eq("profile_id", user.id)
-        .maybeSingle(),
-    ]);
-
-    const { error: insertError } = await supabase.from("likes").upsert(
-      [
-        {
-          post_id: postId,
-          profile_id: user.id,
-        },
-      ] as never[],
-      { onConflict: "post_id,profile_id" },
-    );
+    // DO NOTHING on conflict avoids an UPDATE that RLS intentionally disallows.
+    // Returned rows identify the one request that actually inserted the like.
+    const { data: insertedLikes, error: insertError } = await supabase.from("likes").upsert(
+      [{ post_id: postId, profile_id: user.id }] as never[],
+      { onConflict: "post_id,profile_id", ignoreDuplicates: true },
+    ).select("id");
 
     if (insertError) {
       return NextResponse.json(
@@ -69,14 +52,18 @@ export async function POST(_request: Request, context: LikeRouteContext) {
       );
     }
 
-    const postRow = post as { author_profile_id?: string } | null;
-    if (!existingLike && postRow?.author_profile_id) {
-      await publishNotificationEvent({
-        actorProfileId: user.id,
-        recipientProfileId: postRow.author_profile_id,
-        targetPath: "/",
-        type: "post_like",
-      });
+    if (insertedLikes?.length) {
+      const { data: post } = await supabase.from("posts")
+        .select("author_profile_id").eq("id", postId).maybeSingle();
+      const postRow = post as { author_profile_id?: string } | null;
+      if (postRow?.author_profile_id) {
+        await publishNotificationEvent({
+          actorProfileId: user.id,
+          recipientProfileId: postRow.author_profile_id,
+          targetPath: "/",
+          type: "post_like",
+        });
+      }
     }
 
     return NextResponse.json({ message: "Post liked.", status: "success" });

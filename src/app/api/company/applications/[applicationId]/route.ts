@@ -1,7 +1,7 @@
+import { z } from "zod";
+import { requireJobCompany, jobActionFailure } from "@/lib/jobs/access";
 import { NextResponse } from "next/server";
 
-import { getOwnedCompanyForJobs } from "@/lib/jobs/company-management";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Enums } from "@/types/database";
 
 type RouteContext = {
@@ -19,42 +19,22 @@ function isStatus(value: unknown): value is (typeof statuses)[number] {
 export async function PATCH(request: Request, context: RouteContext) {
   try {
     const { applicationId } = await context.params;
-    const body = (await request.json()) as { status?: unknown };
+    if(!z.string().uuid().safeParse(applicationId).success)return NextResponse.json({status:"error",message:"Invalid application."},{status:400});
+    const body = (await request.json().catch(()=>null)) as { status?: unknown }|null;
 
-    if (!isStatus(body.status)) {
+    if (!body || Object.keys(body).some(k=>k!=="status") || !isStatus(body.status)) {
       return NextResponse.json(
         { message: "Unsupported application status.", status: "error" },
         { status: 400 },
       );
     }
 
-    const supabase = await createSupabaseServerClient();
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser();
-
-    if (userError || !user) {
-      return NextResponse.json(
-        { message: "You must be signed in as a company.", status: "error" },
-        { status: 401 },
-      );
-    }
-
-    const company = await getOwnedCompanyForJobs(supabase, user.id);
-
-    if (!company) {
-      return NextResponse.json(
-        { message: "Only company owners can update applications.", status: "error" },
-        { status: 403 },
-      );
-    }
-
+    const {supabase,company}=await requireJobCompany(request);
     const { data: application, error: readError } = await supabase
       .from("job_applications")
-      .select("id, jobs!inner(company_id)")
+      .select(`id, jobs!inner(${company.ownerColumn ?? "company_id"})`)
       .eq("id", applicationId)
-      .eq("jobs.company_id", company.id)
+      .eq(`jobs.${company.ownerColumn ?? "company_id"}`, company.id)
       .maybeSingle();
 
     if (readError) {
@@ -91,14 +71,5 @@ export async function PATCH(request: Request, context: RouteContext) {
       message: "Application status updated.",
       status: "success",
     });
-  } catch (error) {
-    return NextResponse.json(
-      {
-        message:
-          error instanceof Error ? error.message : "Could not update application.",
-        status: "error",
-      },
-      { status: 500 },
-    );
-  }
+  } catch (error) { return jobActionFailure(error); }
 }

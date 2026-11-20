@@ -1,5 +1,6 @@
 "use client";
 
+import { jobExternalUrl } from "@/lib/jobs/presentation";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -7,6 +8,7 @@ import { AutoDismissNotice, Button, FormError } from "@/components/ui";
 import type { JobApplicationSummary } from "@/lib/jobs/applications";
 
 type CompanyApplicationsManagerProps = {
+  viewerId: string;
   applications: JobApplicationSummary[];
 };
 
@@ -31,6 +33,7 @@ function statusLabel(status: string) {
 
 export function CompanyApplicationsManager({
   applications,
+  viewerId,
 }: CompanyApplicationsManagerProps) {
   const router = useRouter();
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -43,7 +46,7 @@ export function CompanyApplicationsManager({
     try {
       const response = await fetch(`/api/company/applications/${applicationId}`, {
         body: JSON.stringify({ status }),
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Weldoo-Viewer":viewerId },
         method: "PATCH",
       });
       const payload = (await response.json()) as SaveState;
@@ -71,9 +74,9 @@ export function CompanyApplicationsManager({
 
   if (!applications.length) {
     return (
-      <div className="rounded-[16px] border border-weldoo-border-light bg-white p-8 text-center shadow-weldoo-sm">
+      <div className="rounded-torch-lg border border-weldoo-border-light bg-white p-torch-32 text-center shadow-weldoo-sm">
         <h2 className="text-xl font-extrabold text-weldoo-ink">No applications yet</h2>
-        <p className="mt-2 text-sm text-weldoo-muted">
+        <p className="mt-torch-8 text-sm text-weldoo-muted">
           Applications to your published jobs will appear here.
         </p>
       </div>
@@ -81,41 +84,41 @@ export function CompanyApplicationsManager({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-torch-16">
       <FormError>{state.status === "error" ? state.message : null}</FormError>
       <AutoDismissNotice message={state.status === "success" ? state.message : null} />
 
       {applications.map((application) => (
         <article
-          className="rounded-[16px] border border-weldoo-border-light bg-white p-5 shadow-weldoo-sm"
+          className="rounded-torch-lg border border-weldoo-border-light bg-white p-torch-20 shadow-weldoo-sm"
           key={application.id}
         >
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-torch-16 torch-wide:flex-row torch-wide:items-start torch-wide:justify-between">
             <div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-torch-8">
                 <h2 className="text-lg font-extrabold text-weldoo-ink">
                   {application.applicant?.display_name ?? "Weldoo professional"}
                 </h2>
-                <span className="rounded-full bg-weldoo-indigo/10 px-2.5 py-1 text-[11px] font-bold text-weldoo-indigo">
+                <span className="rounded-full bg-weldoo-indigo/10 px-torch-10 py-torch-4 text-size-badge font-bold text-weldoo-indigo">
                   {statusLabel(application.status)}
                 </span>
               </div>
-              <p className="mt-1 text-[13px] text-weldoo-muted">
+              <p className="mt-torch-4 text-size-meta text-weldoo-muted">
                 {application.applicant?.headline ?? "Professional profile"} ·{" "}
                 {application.applicant?.location ?? "Location not set"}
               </p>
-              <p className="mt-1 text-[13px] font-semibold text-weldoo-ink">
+              <p className="mt-torch-4 text-size-meta font-semibold text-weldoo-ink">
                 {application.job?.title ?? "Job"}
               </p>
-              <p className="mt-1 text-[12px] text-weldoo-muted">
+              <p className="mt-torch-4 text-size-caption text-weldoo-muted">
                 Applied {formatDate(application.created_at)}
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-torch-8">
               <Button
                 disabled={pendingId === application.id}
                 onClick={() => updateStatus(application.id, "viewed")}
-                size="sm"
+                size="md"
                 type="button"
                 variant="ghost"
               >
@@ -124,7 +127,7 @@ export function CompanyApplicationsManager({
               <Button
                 disabled={pendingId === application.id}
                 onClick={() => updateStatus(application.id, "contacted")}
-                size="sm"
+                size="md"
                 type="button"
                 variant="secondary"
               >
@@ -133,7 +136,7 @@ export function CompanyApplicationsManager({
               <Button
                 disabled={pendingId === application.id}
                 onClick={() => updateStatus(application.id, "rejected")}
-                size="sm"
+                size="md"
                 type="button"
                 variant="danger"
               >
@@ -143,16 +146,16 @@ export function CompanyApplicationsManager({
           </div>
 
           {application.message ? (
-            <p className="mt-4 whitespace-pre-line rounded-weldoo-sm bg-weldoo-bg px-4 py-3 text-sm leading-6 text-weldoo-ink">
+            <p className="mt-torch-16 whitespace-pre-line rounded-weldoo-sm bg-weldoo-bg px-torch-16 py-torch-12 text-sm leading-torch-1-4 text-weldoo-ink">
               {application.message}
             </p>
           ) : null}
 
-          {application.external_cv_url ? (
+          {jobExternalUrl(application.external_cv_url) ? (
             <a
-              className="mt-3 inline-flex text-[12.5px] font-semibold text-weldoo-indigo hover:underline"
-              href={application.external_cv_url}
-              rel="noreferrer"
+              className="mt-torch-12 inline-flex text-size-meta font-semibold text-weldoo-indigo hover:underline"
+              href={jobExternalUrl(application.external_cv_url)!}
+              rel="noopener noreferrer"
               target="_blank"
             >
               Open external CV

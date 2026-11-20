@@ -1,3 +1,5 @@
+import { getCurrentUser } from "@/lib/auth/session";
+import { readWithVerifiedUser } from "@/lib/auth/verified-read";
 import { NextResponse } from "next/server";
 
 import {
@@ -11,30 +13,17 @@ type NotificationsPayload = {
 };
 
 export async function GET() {
+  const started = performance.now();
   const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ message: "Sign in to continue.", status: "error" }, { status: 401 });
-  }
-
+  let authMs = 0, dbMs = 0;
+  const timing = () => ({ "Cache-Control": "private, no-store", "Server-Timing": `auth;dur=${authMs.toFixed(1)}, db;dur=${dbMs.toFixed(1)}, total;dur=${(performance.now()-started).toFixed(1)}` });
   try {
-    const data = await getNotificationDropdownData(supabase, user.id);
-
-    return NextResponse.json({
-      data,
-      status: "success",
-    });
+    const result = await readWithVerifiedUser(supabase, id => getNotificationDropdownData(supabase, id), getCurrentUser);
+    if (!result) return NextResponse.json({ message: "Sign in to continue.", status: "error" }, { status: 401, headers: timing() });
+    authMs = result.authMs; dbMs = result.dbMs;
+    return NextResponse.json({ data: result.data, status: "success" }, { headers: timing() });
   } catch (error) {
-    return NextResponse.json(
-      {
-        message: error instanceof Error ? error.message : "Unable to load notifications.",
-        status: "error",
-      },
-      { status: 400 },
-    );
+    return NextResponse.json({ message: error instanceof Error ? error.message : "Unable to load notifications.", status: "error" }, { status: 400, headers: timing() });
   }
 }
 

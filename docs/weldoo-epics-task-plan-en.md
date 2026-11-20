@@ -1,5 +1,11 @@
 # Weldoo - Epics and Task Plan
 
+## Current v21 adaptation plan
+
+The [v21 area plan in Spanish](weldoo-v21-implementation-plan-es.md) defines the current sequence and detailed Base and Home tasks. Statuses updated on 4 October 2026 reflect local code evidence, not confirmed deployment or complete validation. `Implemented / Needs environment validation` means reuse the code and verify the target environment; `Implemented / Needs v21 validation` means verify parity and behavior; `Partial / Needs v21 adaptation` means the flow is partial. Legacy `Done` statuses remain historical and do not certify v21 parity.
+
+Keep task order and numbering stable: Jira derives source IDs from task positions. No Jira synchronization was performed for this planning update.
+
 ## How to Use This Document
 
 This document reorganizes Weldoo development around product epics. An epic represents a large product area, such as Feed, Login, Messages, or Jobs. A task represents an executable and validatable unit, such as Create post, Save job, or Create message.
@@ -105,22 +111,22 @@ Review and polish the forgot-password and reset-password flows. Keep Supabase pa
 
 ### Task 1.4 - OAuth login
 
-Status: `Planned`
+Status: `Implemented / Needs environment validation`
 
 Prompt:
 
 ```text
-Add OAuth login for Google and LinkedIn using Supabase Auth. Keep email/password auth intact. Add provider buttons to sign-in and sign-up pages, configure callback handling, redirect completed users to the feed, redirect incomplete users to onboarding, and document the required Supabase provider settings.
+Review the existing Google and LinkedIn OAuth flows and provider configuration. Validate callbacks and onboarding redirects in the target environment; do not recreate the existing flows.
 ```
 
 ### Task 1.6 - LinkedIn OAuth profile import
 
-Status: `Planned`
+Status: `Implemented / Needs environment validation`
 
 Prompt:
 
 ```text
-Implement LinkedIn OAuth profile import for new Weldoo users. When a user signs up with LinkedIn, use the official LinkedIn OpenID Connect/OAuth profile data returned by the provider through Supabase Auth to prefill Weldoo onboarding/profile fields where available: first name, last name, display name, profile image, email, and professional headline if available. Do not scrape LinkedIn pages. Do not assume access to full LinkedIn profile data unless the official API and granted scopes provide it. Let the user review and edit all imported fields before saving them to Weldoo. Document the required LinkedIn app product, scopes, Supabase provider configuration, privacy implications, and fallback behavior when LinkedIn does not return a field.
+Review existing LinkedIn import for new users using only fields returned by the official provider. Validate editable prefill and onboarding persistence in the target environment.
 ```
 
 Notes:
@@ -132,12 +138,12 @@ Notes:
 
 ### Task 1.7 - LinkedIn profile import for existing users
 
-Status: `Planned`
+Status: `Implemented / Needs environment validation`
 
 Prompt:
 
 ```text
-Implement LinkedIn profile import for existing Weldoo users who originally signed up with email/password, Google, or another method. Add a clear entry point from Settings and/or Profile Edit to connect LinkedIn. Use the official LinkedIn OAuth/OpenID Connect flow through Supabase Auth or a secure provider-linking flow. Import only the profile fields returned by the official API and granted scopes, such as first name, last name, display name, profile image, email, and professional headline if available. Do not scrape LinkedIn pages. Show a review screen comparing current Weldoo profile data with imported LinkedIn data, let the user choose which fields to update, and never overwrite existing profile data automatically. Document required scopes, privacy implications, fallback behavior, and how to disconnect LinkedIn if supported.
+Review existing LinkedIn import for existing users. Validate consent, selected fields, identity linking and persistence without overwriting unselected fields.
 ```
 
 Notes:
@@ -182,22 +188,22 @@ Review the My Profile dropdown menu. Ensure it matches the prototype structure, 
 
 ### Task 2.3 - Mobile bottom navigation
 
-Status: `Planned`
+Status: `Implemented / Needs v21 validation`
 
 Prompt:
 
 ```text
-Implement the mobile bottom navigation from the latest Weldoo prototype. Add Home, Network, Events, Jobs, and Academy actions with matching icons, active states, spacing, and safe-area handling. Keep desktop navigation unchanged and ensure the mobile nav does not overlap page content.
+Review the existing mobile bottom navigation against v21. Preserve routes and active states, check safe-area handling and page overlap, and follow the v21 area plan for shared layout changes.
 ```
 
 ### Task 2.4 - Mobile profile drawer
 
-Status: `Planned`
+Status: `Implemented / Needs v21 validation`
 
 Prompt:
 
 ```text
-Implement the mobile profile drawer from the latest prototype. It should open from the avatar/profile control, show the current user identity, primary navigation shortcuts, saved jobs, settings, and sign out. Use the existing modal/drawer styling rather than browser dialogs.
+Review the existing mobile profile drawer against v21. Preserve saved-item and management destinations until their replacements exist. Validate closing, keyboard and responsive behavior.
 ```
 
 ## Epic 3 - Feed
@@ -266,12 +272,12 @@ Review the report content flow for feed posts. Ensure the modal uses Weldoo UI s
 
 ### Task 3.7 - Infinite feed loading
 
-Status: `Planned`
+Status: `Implemented / Needs v21 validation`
 
 Prompt:
 
 ```text
-Implement infinite loading for the feed inspired by the latest prototype. Load posts in small batches, show a loading spinner near the end of the list, show an end-of-feed state, and avoid loading duplicate posts. Keep server queries efficient and indexed.
+Validate existing infinite feed loading across multiple pages, including duplicate prevention, error recovery and end-of-feed state. Polish its presentation without adding another pagination strategy.
 ```
 
 ## Epic 4 - Profiles
@@ -374,12 +380,12 @@ Review Network connection actions. Ensure Connect, Pending, Connected, and Conta
 
 ### Task 5.4 - Cancel invitation
 
-Status: `Planned`
+Status: `Implemented / Needs environment validation`
 
 Prompt:
 
 ```text
-Add the ability to cancel a pending connection invitation from Network. Use a Weldoo confirmation modal if the action removes an existing request. Update Supabase state, refresh the card state, and handle errors clearly.
+Review existing pending invitation cancellation UI and API. Validate requester ownership, confirmation, persistence and card refresh with two users; do not recreate the endpoint.
 ```
 
 ## Epic 6 - Messages and Contact Requests
@@ -408,22 +414,22 @@ Polish the contact requests inbox against the latest prototype messages directio
 
 ### Task 6.3 - Message icon unread count
 
-Status: `Planned`
+Status: `Implemented / Needs environment validation`
 
 Prompt:
 
 ```text
-Connect the header message icon badge to real unread contact request data. Show the count only when there are pending/unread contact requests for the logged-in user. Keep the query efficient and avoid hardcoded numbers.
+Validate the existing unread badge and realtime refresh for messages and contact requests. Check read state and self-sent messages with two users in the target environment.
 ```
 
 ### Task 6.4 - Full messages inbox
 
-Status: `Phase 2`
+Status: `Implemented / Needs environment validation`
 
 Prompt:
 
 ```text
-Implement the full Messages inbox from the latest prototype. Add conversations, message threads, conversation search, compose new message modal, quick replies, read states, and mobile overlays. Use a proper messages/conversations data model and RLS policies. This is Phase 2 and should not be mixed with basic contact requests.
+Review the existing full messages inbox, queries, API and migrations. Validate conversations, read state, mobile navigation and accepted-connection permissions with two users. Reuse it from profile People.
 ```
 
 ## Epic 7 - Notifications
@@ -432,32 +438,32 @@ Objective: inform users about relevant activity without building complex notific
 
 ### Task 7.1 - Notification dropdown shell
 
-Status: `Planned`
+Status: `Implemented / Needs v21 validation`
 
 Prompt:
 
 ```text
-Implement the notification dropdown shell from the latest prototype. Show a list of notification items from existing or demo data, empty state, unread styling, and a Mark all as read action. Keep it visually complete but avoid introducing real-time infrastructure.
+Review the existing notification popover and page against v21. Preserve real data, navigation, loading, empty and error states while polishing layout.
 ```
 
 ### Task 7.2 - Notification data integration
 
-Status: `Planned`
+Status: `Implemented / Needs environment validation`
 
 Prompt:
 
 ```text
-Connect the notification dropdown to Supabase notifications. Query notifications for the current user, show unread count in the header badge, support mark as read and mark all as read, and keep RLS policies secure.
+Validate existing notification data, read/unread actions and realtime subscriptions with two users. Confirm migrations and RLS in the target environment instead of creating duplicate integration.
 ```
 
 ### Task 7.3 - Notification infrastructure
 
-Status: `Phase 2`
+Status: `Implemented / Needs environment validation`
 
 Prompt:
 
 ```text
-Design and implement a scalable notifications infrastructure for Weldoo. Define notification events, background creation strategy, read/unread state, delivery channels, and future real-time support. Keep email/push notifications out unless explicitly requested.
+Review the existing notification event service and API integrations. Validate persisted in-app events and realtime updates in the target environment. Email, push and digests remain separate future tasks.
 ```
 
 ## Epic 8 - Jobs
@@ -618,12 +624,12 @@ Objective: give users basic control over account, privacy, and preferences.
 
 ### Task 11.1 - Settings visual shell
 
-Status: `Planned`
+Status: `Partial / Needs v21 adaptation`
 
 Prompt:
 
 ```text
-Implement the Settings visual shell from the latest prototype. Add tabs for Account, Notifications, Privacy, Appearance, and Subscription. Use real user data where available and placeholders where functionality is not yet implemented. Do not add billing or destructive actions yet.
+Adapt the existing Settings scaffold to v21 incrementally. Account and special-purpose tools exist, while preference tabs are not fully functional. Preserve existing tools and do not imply displayed preferences are persisted.
 ```
 
 ### Task 11.2 - Account settings
@@ -864,15 +870,4 @@ Create a security and abuse protection plan for Weldoo. Cover rate limiting, bot
 
 ## Recommended Execution Order
 
-1. Finish deployment readiness: `0.3`.
-2. Define the infrastructure baseline: `15.1`, `15.2`, `15.12`.
-3. Close auth visual QA and OAuth planning: `1.1`, `1.2`, `1.3`, `1.4`, `1.6`, `1.7`.
-4. Finish Phase 1 navigation: `2.1`, `2.2`, then `2.3`.
-5. Finish Feed parity: `3.1`, `3.2`, `3.7`.
-6. Finish public profile parity: `4.4`, then `4.5` only if needed.
-7. Close Network/Jobs/Academy/Events polish: `5.2`, `8.1`, `9.1`, `10.1`.
-8. Add message and notification counts/shells: `6.3`, `7.1`.
-9. Add Settings shell: `11.1`.
-10. Prepare admin/moderation: `13.1`.
-11. Prepare load testing and monitoring before a wider beta: `15.3`, `15.4`, `15.5`.
-12. Move Phase 2 work only after the MVP is shareable and validated.
+Follow the [v21 area sequence and acceptance criteria](weldoo-v21-implementation-plan-es.md): Base and Home, Profile, Network and People, Events, Jobs, Academy and Courses, then My Activity and Settings. Keep infrastructure, deployment and launch checks as separate release requirements. Reuse existing OAuth, mobile navigation, infinite feed, messages and notifications. Close each area with recorded validation before moving on.

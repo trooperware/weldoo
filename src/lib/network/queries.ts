@@ -1,29 +1,32 @@
+import { organisationDetailsColumns, organisationDetailsEnabled } from "@/lib/profile/organisation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database, Tables } from "@/types/database";
+import { profileStatusColumns, savedProfileStatus } from "@/lib/profile/status";
+import { availabilityLabel } from "@/lib/constants/profile-skills";
+import { hasProfessionalFilters, normalizeNetworkFilters, unavailableNetworkFilters, type NetworkDirectoryFilters } from "@/lib/network/filters";
+import { matchesProfessionalFilters } from "@/lib/network/professional-filter-match";
+import { professionalDetailsColumns, professionalSkillsEnabled } from "@/lib/profile/skills";
+import { attachMutualConnectionCounts } from "@/lib/network/mutual-connections";
 
 export const NETWORK_PAGE_SIZE = 12;
+export const NETWORK_INVITATIONS_PAGE_SIZE = 20;
 
 type ProfessionalProfileRow = Tables<"professional_profiles">;
 type ProfileRow = Tables<"profiles">;
 type CompanyRow = Tables<"companies">;
 type TrainingProviderRow = Tables<"training_providers">;
 type ConnectionRow = Tables<"connections">;
+type ProfessionalDirectoryProfile = Pick<ProfileRow, "avatar_url" | "cover_url" | "created_at" | "display_name" | "headline" | "id" | "location">;
 
-export type NetworkDirectoryFilters = {
-  availability?: string;
-  experience?: string;
-  location?: string;
-  process?: string;
-  query?: string;
-  type?: "all" | "professional" | "company" | "training_provider";
-};
+export type { NetworkDirectoryFilters } from "@/lib/network/filters";
 
 export type NetworkDirectoryItem = {
   avatarUrl: string | null;
   canConnect: boolean;
   connectionId: string | null;
   connectionStatus: "none" | "pending_sent" | "pending_received" | "accepted";
+  coverUrl: string | null;
   createdAt: string;
   description: string | null;
   href: string;
@@ -31,6 +34,9 @@ export type NetworkDirectoryItem = {
   initials: string;
   location: string | null;
   name: string;
+  organisationName?: string | null;
+  mutualCount?: number | null;
+  statusLabel: string | null;
   tags: string[];
   targetProfileId: string;
   type: "professional" | "company" | "training_provider";
@@ -54,11 +60,16 @@ export type NetworkInvitationItem = {
   name: string;
   profileId: string;
   role: string;
+  href?: string | null;
+  canAccept?: boolean;
+  mutualCount?: number | null;
 };
 
 export type NetworkInvitationsResult = {
   received: NetworkInvitationItem[];
   sent: NetworkInvitationItem[];
+  receivedCount: number;
+  sentCount: number;
 };
 
 export type ConnectionActionState = Pick<
@@ -104,7 +115,7 @@ function normalizeFilter(value?: string) {
 }
 
 function normalizeLike(value: string) {
-  return `%${value.replaceAll("%", "\\%").replaceAll("_", "\\_")}%`;
+  return `%${value.replaceAll("\\", "\\\\").replaceAll("%", "\\%").replaceAll("_", "\\_").replaceAll("*", "\\*")}%`;
 }
 
 function emptyResult<T>() {
@@ -118,7 +129,7 @@ function emptyResult<T>() {
 function professionalToItem(
   profile: Pick<
     ProfileRow,
-    "avatar_url" | "created_at" | "display_name" | "headline" | "id" | "location"
+    "avatar_url" | "cover_url" | "created_at" | "display_name" | "headline" | "id" | "location"
   >,
   details: ProfessionalProfileRow | null,
 ): NetworkDirectoryItem {
@@ -127,6 +138,7 @@ function professionalToItem(
     canConnect: false,
     connectionId: null,
     connectionStatus: "none",
+    coverUrl: profile.cover_url,
     createdAt: profile.created_at,
     description: profile.headline,
     href: `/professionals/${profile.id}`,
@@ -134,8 +146,9 @@ function professionalToItem(
     initials: getInitials(profile.display_name),
     location: profile.location,
     name: profile.display_name,
+    statusLabel: savedProfileStatus(details?.current_status,details?.availability)==="open_to_work"?"Open to work":savedProfileStatus(details?.current_status,details?.availability)==="hiring"?"Hiring":null,
     tags: compactTags([
-      details?.availability,
+      details?.availability ? availabilityLabel(details.availability) : null,
       ...(details?.welding_processes ?? []),
       ...(details?.materials ?? []),
     ]),
@@ -151,6 +164,7 @@ function companyToItem(company: CompanyRow): NetworkDirectoryItem {
     canConnect: false,
     connectionId: null,
     connectionStatus: "none",
+    coverUrl: company.cover_url,
     createdAt: company.created_at,
     description: company.sector,
     href: `/companies/${company.id}`,
@@ -158,6 +172,8 @@ function companyToItem(company: CompanyRow): NetworkDirectoryItem {
     initials: getInitials(company.name),
     location: company.location,
     name: company.name,
+    organisationName: company.name,
+    statusLabel: company.current_status === "hiring" ? "Hiring" : null,
     tags: compactTags([company.sector, company.company_size]),
     targetProfileId: company.owner_profile_id,
     type: "company",
@@ -171,6 +187,7 @@ function trainingProviderToItem(provider: TrainingProviderRow): NetworkDirectory
     canConnect: false,
     connectionId: null,
     connectionStatus: "none",
+    coverUrl: provider.cover_url,
     createdAt: provider.created_at,
     description: provider.training_types.length
       ? provider.training_types.join(", ")
@@ -180,6 +197,8 @@ function trainingProviderToItem(provider: TrainingProviderRow): NetworkDirectory
     initials: getInitials(provider.name),
     location: provider.location,
     name: provider.name,
+    organisationName: provider.name,
+    statusLabel: provider.current_status === "hiring" ? "Hiring" : null,
     tags: compactTags(provider.training_types),
     targetProfileId: provider.owner_profile_id,
     type: "training_provider",
@@ -239,25 +258,32 @@ export async function getConnectionActionState(
 export async function getNetworkInvitations(
   supabase: SupabaseClient<Database>,
   currentProfileId: string | null | undefined,
+  options: { page?: number; summary?: boolean } = {},
 ): Promise<NetworkInvitationsResult> {
   if (!currentProfileId) {
-    return { received: [], sent: [] };
+    return { received: [], sent: [], receivedCount: 0, sentCount: 0 };
   }
 
-  const [receivedResult, sentResult] = await Promise.all([
-    supabase
-      .from("connections")
-      .select("id, requester_profile_id, recipient_profile_id, message, created_at")
-      .eq("recipient_profile_id", currentProfileId)
-      .eq("status", "pending")
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("connections")
-      .select("id, requester_profile_id, recipient_profile_id, message, created_at")
-      .eq("requester_profile_id", currentProfileId)
-      .eq("status", "pending")
-      .order("created_at", { ascending: false }),
-  ]);
+  const page = Math.max(1, Math.floor(options.page ?? 1));
+  const size = options.summary ? 3 : NETWORK_INVITATIONS_PAGE_SIZE;
+  const start = options.summary ? 0 : (page - 1) * size;
+
+  async function readPending(direction:"recipient_profile_id"|"requester_profile_id"){
+    const query=()=>supabase.from("connections")
+      .select("id, requester_profile_id, recipient_profile_id, message, created_at",{count:"exact"})
+      .eq(direction,currentProfileId!).eq("status","pending")
+      .order("created_at",{ascending:false}).order("id",{ascending:false});
+    const result=await query().range(start,start+size-1);
+    // One tab can have many pages while the other has none. PostgREST returns
+    // 416 for its exhausted range; read that direction's count without losing
+    // the valid page of the selected direction.
+    if(result.error?.code==="PGRST103"&&start>0){
+      const countResult=await query().range(0,0);
+      return {...countResult,data:countResult.error?null:[]};
+    }
+    return result;
+  }
+  const [receivedResult,sentResult]=await Promise.all([readPending("recipient_profile_id"),readPending("requester_profile_id")]);
 
   if (receivedResult.error) throw new Error(receivedResult.error.message);
   if (sentResult.error) throw new Error(sentResult.error.message);
@@ -281,19 +307,19 @@ export async function getNetworkInvitations(
   const uniqueProfileIds = [...new Set(profileIds)];
 
   if (!uniqueProfileIds.length) {
-    return { received: [], sent: [] };
+    return { received: [], sent: [], receivedCount: receivedResult.count ?? 0, sentCount: sentResult.count ?? 0 };
   }
 
   const { data: profileRows, error: profilesError } = await supabase
     .from("profiles")
-    .select("id, display_name, headline, location, avatar_url")
-    .in("id", uniqueProfileIds);
+    .select("id, display_name, headline, location, avatar_url, profile_type")
+    .in("id", uniqueProfileIds).eq("status", "active").eq("onboarding_completed", true);
 
   if (profilesError) throw new Error(profilesError.message);
 
-  const profilesById = ((profileRows ?? []) as Array<
-    Pick<ProfileRow, "avatar_url" | "display_name" | "headline" | "id" | "location">
-  >).reduce<Record<string, Pick<ProfileRow, "avatar_url" | "display_name" | "headline" | "id" | "location">>>(
+  type InvitationProfile = Pick<ProfileRow, "avatar_url" | "display_name" | "headline" | "id" | "location" | "profile_type">;
+  const availableProfiles = (profileRows ?? []) as InvitationProfile[];
+  const profilesById = availableProfiles.reduce<Record<string, InvitationProfile>>(
     (accumulator, profile) => {
       accumulator[profile.id] = profile;
       return accumulator;
@@ -301,20 +327,36 @@ export async function getNetworkInvitations(
     {},
   );
 
-  return {
+  const links = new Map(availableProfiles.filter((profile) => profile.profile_type === "professional").map((profile) => [profile.id, `/professionals/${profile.id}`]));
+  const companyOwners = availableProfiles.filter((profile) => profile.profile_type === "company").map((profile) => profile.id);
+  const schoolOwners = availableProfiles.filter((profile) => profile.profile_type === "training_provider").map((profile) => profile.id);
+  const entities = await Promise.all([
+    companyOwners.length ? supabase.from("companies").select("id, owner_profile_id").in("owner_profile_id", companyOwners).order("created_at", { ascending: true }).order("id", { ascending: true }) : Promise.resolve(emptyResult<CompanyRow>()),
+    schoolOwners.length ? supabase.from("training_providers").select("id, owner_profile_id").in("owner_profile_id", schoolOwners).order("created_at", { ascending: true }).order("id", { ascending: true }) : Promise.resolve(emptyResult<TrainingProviderRow>()),
+  ]);
+  entities.forEach((result, index) => {
+    if (result.error) throw new Error(result.error.message);
+    for (const row of (result.data ?? []) as { id: string; owner_profile_id: string }[]) {
+      if (!links.has(row.owner_profile_id)) links.set(row.owner_profile_id, `/${index === 0 ? "companies" : "training-providers"}/${row.id}`);
+    }
+  });
+  function invitationItem(connection: typeof receivedConnections[number], profileId: string): NetworkInvitationItem {
+    const profile = profilesById[profileId];
+    return profile ? { ...profileToInvitationItem(connection, profile), href: links.get(profileId) ?? null, canAccept: true } : {
+      connectionId: connection.id, createdAt: connection.created_at, message: connection.message,
+      avatarUrl: null, initials: "?", name: "Unavailable member", role: "This profile is no longer available.", profileId, href: null, canAccept: false,
+    };
+  }
+  const result: NetworkInvitationsResult = {
     received: receivedConnections
-      .map((connection) => {
-        const profile = profilesById[connection.requester_profile_id];
-        return profile ? profileToInvitationItem(connection, profile) : null;
-      })
-      .filter((item): item is NetworkInvitationItem => Boolean(item)),
+      .map((connection) => invitationItem(connection, connection.requester_profile_id)),
     sent: sentConnections
-      .map((connection) => {
-        const profile = profilesById[connection.recipient_profile_id];
-        return profile ? profileToInvitationItem(connection, profile) : null;
-      })
-      .filter((item): item is NetworkInvitationItem => Boolean(item)),
+      .map((connection) => invitationItem(connection, connection.recipient_profile_id)),
+    receivedCount: receivedResult.count ?? 0,
+    sentCount: sentResult.count ?? 0,
   };
+  await attachMutualConnectionCounts(supabase, [...result.received, ...result.sent].filter((item) => item.canAccept), (item) => item.profileId);
+  return result;
 }
 
 export async function getNetworkDirectoryPage(
@@ -323,37 +365,44 @@ export async function getNetworkDirectoryPage(
   filters: NetworkDirectoryFilters = {},
   currentProfileId?: string | null,
 ): Promise<DirectoryQueryResult> {
+  const normalized = normalizeNetworkFilters(filters);
+  if (normalized.invalid) throw new Error("Invalid Network filters.");
+  filters = normalized.filters;
+  const structuredEnabled = professionalSkillsEnabled();
+  if (unavailableNetworkFilters(filters, structuredEnabled, organisationDetailsEnabled())) throw new Error("These profile filters are not available yet.");
+  const professionalFilters = hasProfessionalFilters(filters);
   const normalizedPage = Number.isFinite(page) && page > 0 ? Math.floor(page) : 1;
   const fetchLimit = normalizedPage * NETWORK_PAGE_SIZE;
   const query = normalizeFilter(filters.query);
   const location = normalizeFilter(filters.location);
-  const process = normalizeFilter(filters.process);
-  const availability = normalizeFilter(filters.availability);
-  const experience = normalizeFilter(filters.experience);
+
   const type = filters.type ?? "all";
 
-  const includeProfessionals = type === "all" || type === "professional";
+  const includeProfessionals = (type === "all" || type === "professional") && !filters.businessType?.length;
   const includeCompanies =
-    (type === "all" || type === "company") && !process && !availability && !experience;
+    (type === "all" || type === "company") && !professionalFilters;
   const includeTrainingProviders =
     (type === "all" || type === "training_provider") &&
-    !process &&
-    !availability &&
-    !experience;
+    !professionalFilters;
 
   let professionalProfilesQuery = supabase
     .from("profiles")
-    .select("id, display_name, headline, location, avatar_url, created_at", {
+    .select("id, display_name, headline, location, avatar_url, cover_url, created_at", {
       count: "exact",
     })
     .eq("profile_type", "professional")
     .eq("status", "active")
     .eq("onboarding_completed", true)
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(fetchLimit);
 
+  if (currentProfileId) {
+    professionalProfilesQuery = professionalProfilesQuery.neq("id", currentProfileId);
+  }
+
   if (query) {
-    const like = normalizeLike(query);
+    const like = JSON.stringify(normalizeLike(query));
     professionalProfilesQuery = professionalProfilesQuery.or(
       `display_name.ilike.${like},headline.ilike.${like},location.ilike.${like}`,
     );
@@ -365,50 +414,54 @@ export async function getNetworkDirectoryPage(
     );
   }
 
-  let professionalDetailsQuery = supabase
-    .from("professional_profiles")
-    .select(
-      "profile_id, years_experience, availability, welding_processes, materials, positions, certifications, work_preferences, travel_availability, created_at, updated_at",
-    );
+  let professionalDetailsRows: ProfessionalProfileRow[] = [];
+  async function loadProfessionals() {
+    if (!includeProfessionals) return emptyResult<ProfessionalDirectoryProfile>();
+    if (!professionalFilters) return await professionalProfilesQuery;
 
-  if (process) {
-    professionalDetailsQuery = professionalDetailsQuery.contains("welding_processes", [
-      process,
-    ]);
-  }
-  if (availability) {
-    professionalDetailsQuery = professionalDetailsQuery.eq("availability", availability);
-  }
-  if (experience === "0-2") {
-    professionalDetailsQuery = professionalDetailsQuery
-      .gte("years_experience", 0)
-      .lte("years_experience", 2);
-  }
-  if (experience === "3-5") {
-    professionalDetailsQuery = professionalDetailsQuery
-      .gte("years_experience", 3)
-      .lte("years_experience", 5);
-  }
-  if (experience === "6-10") {
-    professionalDetailsQuery = professionalDetailsQuery
-      .gte("years_experience", 6)
-      .lte("years_experience", 10);
-  }
-  if (experience === "10+") {
-    professionalDetailsQuery = professionalDetailsQuery.gte("years_experience", 10);
+    // Filter authorized candidates in bounded batches. JSON and legacy values are
+    // compared literally, so custom commas/quotes never enter PostgREST grammar.
+    // Read every candidate batch to keep counts and later pages complete.
+    const rows: ProfessionalDirectoryProfile[] = [];
+    let count = 0;
+    const batchSize = 200;
+    for (let offset = 0; ; offset += batchSize) {
+      const batch = await professionalProfilesQuery.range(offset, offset + batchSize - 1);
+      if (batch.error) throw new Error(batch.error.message);
+      const candidates = (batch.data ?? []) as ProfessionalDirectoryProfile[];
+      if (!candidates.length) break;
+      const detailsResult = await supabase.from("professional_profiles")
+        .select(professionalDetailsColumns())
+        .in("profile_id", candidates.map((profile) => profile.id));
+      if (detailsResult.error) throw new Error(detailsResult.error.message);
+      const byId = new Map(((detailsResult.data ?? []) as unknown as ProfessionalProfileRow[]).map((row) => [row.profile_id, row]));
+      for (const profile of candidates) {
+        const details = byId.get(profile.id);
+        if (!details || !matchesProfessionalFilters(details, filters, structuredEnabled)) continue;
+        count++;
+        if (rows.length < fetchLimit) { rows.push(profile); professionalDetailsRows.push(details); }
+      }
+      if (candidates.length < batchSize) break;
+    }
+    return { data: rows, count, error: null };
   }
 
   let companiesQuery = supabase
     .from("companies")
     .select(
-      "id, owner_profile_id, name, sector, company_size, location, description, website_url, contact_email, logo_url, cover_url, created_at, updated_at",
+      profileStatusColumns(organisationDetailsColumns("id, owner_profile_id, name, sector, company_size, location, description, website_url, contact_email, logo_url, cover_url, created_at, updated_at")),
       { count: "exact" },
     )
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(fetchLimit);
 
+  if(filters.businessType?.length)companiesQuery=companiesQuery.overlaps("business_types",filters.businessType);
+
+  if (currentProfileId) companiesQuery = companiesQuery.neq("owner_profile_id", currentProfileId);
+
   if (query) {
-    const like = normalizeLike(query);
+    const like = JSON.stringify(normalizeLike(query));
     companiesQuery = companiesQuery.or(
       `name.ilike.${like},sector.ilike.${like},location.ilike.${like},description.ilike.${like}`,
     );
@@ -420,14 +473,19 @@ export async function getNetworkDirectoryPage(
   let trainingProvidersQuery = supabase
     .from("training_providers")
     .select(
-      "id, owner_profile_id, name, location, description, website_url, contact_email, training_types, logo_url, cover_url, created_at, updated_at",
+      profileStatusColumns(organisationDetailsColumns("id, owner_profile_id, name, location, description, website_url, contact_email, training_types, logo_url, cover_url, created_at, updated_at")),
       { count: "exact" },
     )
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(fetchLimit);
 
+  if(filters.businessType?.length)trainingProvidersQuery=trainingProvidersQuery.overlaps("business_types",filters.businessType);
+
+  if (currentProfileId) trainingProvidersQuery = trainingProvidersQuery.neq("owner_profile_id", currentProfileId);
+
   if (query) {
-    const like = normalizeLike(query);
+    const like = JSON.stringify(normalizeLike(query));
     trainingProvidersQuery = trainingProvidersQuery.or(
       `name.ilike.${like},location.ilike.${like},description.ilike.${like}`,
     );
@@ -441,16 +499,10 @@ export async function getNetworkDirectoryPage(
 
   const [
     professionalProfilesResult,
-    professionalDetailsResult,
     companiesResult,
     trainingProvidersResult,
   ] = await Promise.all([
-    includeProfessionals
-      ? professionalProfilesQuery
-      : Promise.resolve(emptyResult<ProfileRow>()),
-    includeProfessionals && Boolean(process || availability || experience)
-      ? professionalDetailsQuery
-      : Promise.resolve(emptyResult<ProfessionalProfileRow>()),
+    loadProfessionals(),
     includeCompanies ? companiesQuery : Promise.resolve(emptyResult<CompanyRow>()),
     includeTrainingProviders
       ? trainingProvidersQuery
@@ -459,9 +511,6 @@ export async function getNetworkDirectoryPage(
 
   if (professionalProfilesResult.error) {
     throw new Error(professionalProfilesResult.error.message);
-  }
-  if (professionalDetailsResult.error) {
-    throw new Error(professionalDetailsResult.error.message);
   }
   if (companiesResult.error) {
     throw new Error(companiesResult.error.message);
@@ -473,24 +522,18 @@ export async function getNetworkDirectoryPage(
   const professionalProfileRows = (professionalProfilesResult.data ?? []) as Array<
     Pick<
       ProfileRow,
-      "avatar_url" | "created_at" | "display_name" | "headline" | "id" | "location"
+      "avatar_url" | "cover_url" | "created_at" | "display_name" | "headline" | "id" | "location"
     >
   >;
-  let professionalDetailsRows =
-    (professionalDetailsResult.data ?? []) as ProfessionalProfileRow[];
   const shouldLoadVisibleProfessionalDetails =
     includeProfessionals &&
-    !process &&
-    !availability &&
-    !experience &&
+    !professionalFilters &&
     professionalProfileRows.length > 0;
 
   if (shouldLoadVisibleProfessionalDetails) {
     const { data: visibleDetailsData, error: visibleDetailsError } = await supabase
       .from("professional_profiles")
-      .select(
-        "profile_id, years_experience, availability, welding_processes, materials, positions, certifications, work_preferences, travel_availability, created_at, updated_at",
-      )
+      .select(professionalDetailsColumns())
       .in(
         "profile_id",
         professionalProfileRows.map((profile) => profile.id),
@@ -509,16 +552,9 @@ export async function getNetworkDirectoryPage(
     accumulator[profile.profile_id] = profile;
     return accumulator;
   }, {});
-  const filteredProfessionalIds =
-    process || availability || experience
-      ? new Set(professionalDetailsRows.map((profile) => profile.profile_id))
-      : null;
-
-  const professionals = professionalProfileRows
-    .filter((profile) => !filteredProfessionalIds || filteredProfessionalIds.has(profile.id))
-    .map((profile) =>
-      professionalToItem(profile, professionalDetailsById[profile.id] ?? null),
-    );
+  const professionals = professionalProfileRows.map((profile) =>
+    professionalToItem(profile, professionalDetailsById[profile.id] ?? null),
+  );
 
   const companies = ((companiesResult.data ?? []) as CompanyRow[]).map(companyToItem);
   const trainingProviders = (
@@ -526,7 +562,7 @@ export async function getNetworkDirectoryPage(
   ).map(trainingProviderToItem);
 
   const allItems = [...professionals, ...companies, ...trainingProviders].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() || b.id.localeCompare(a.id),
   );
   const browsableItems = currentProfileId
     ? allItems.filter((item) => item.targetProfileId !== currentProfileId)
@@ -603,20 +639,15 @@ export async function getNetworkDirectoryPage(
         item.canConnect = true;
       }
     });
+    await attachMutualConnectionCounts(supabase, visibleItems, (item) => item.targetProfileId);
   }
 
-  const professionalCount = filteredProfessionalIds
-    ? professionals.length
-    : (professionalProfilesResult.count ?? 0);
-  const ownItemsCount = currentProfileId
-    ? allItems.filter((item) => item.targetProfileId === currentProfileId).length
-    : 0;
+  const professionalCount = professionalProfilesResult.count ?? 0;
   const totalCount = Math.max(
     0,
     professionalCount +
       (companiesResult.count ?? 0) +
-      (trainingProvidersResult.count ?? 0) -
-      ownItemsCount,
+      (trainingProvidersResult.count ?? 0),
   );
   const totalPages = Math.max(1, Math.ceil(totalCount / NETWORK_PAGE_SIZE));
   return {

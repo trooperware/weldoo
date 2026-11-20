@@ -1,108 +1,23 @@
 import { NextResponse } from "next/server";
-
-import {
-  getMessagesInbox,
-  sendDirectMessage,
-} from "@/lib/messages/queries";
+import { getMessagesInbox, sendDirectMessage } from "@/lib/messages/queries";
+import { directMessageSchema, MessageAccessError, messageErrorResponse, privateMessageHeaders, requireMessageActor } from "@/lib/messages/access";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-function getApiErrorMessage(error: unknown) {
-  const message =
-    error instanceof Error ? error.message : "Unable to send the message.";
-
-  if (message.includes("<!DOCTYPE html>") || message.includes("Connection timed out")) {
-    return "Supabase is not responding right now. Please try again in a few minutes.";
-  }
-
-  return message;
-}
 
 export async function GET() {
   try {
     const supabase = await createSupabaseServerClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json(
-        { message: "Sign in to load messages.", status: "error" },
-        { status: 401 },
-      );
-    }
-
-    const conversations = await getMessagesInbox(supabase, user.id);
-
-    return NextResponse.json({
-      conversations,
-      status: "success",
-    });
-  } catch (error) {
-    return NextResponse.json(
-      {
-        message:
-          error instanceof Error ? error.message : "Unable to load messages.",
-        status: "error",
-      },
-      { status: 500 },
-    );
-  }
+    const actor = await requireMessageActor(supabase);
+    return NextResponse.json({ conversations: await getMessagesInbox(supabase, actor), status: "success" }, { headers: privateMessageHeaders });
+  } catch (error) { return messageErrorResponse(error); }
 }
 
 export async function POST(request: Request) {
   try {
     const supabase = await createSupabaseServerClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json(
-        { message: "Sign in to send a message.", status: "error" },
-        { status: 401 },
-      );
-    }
-
-    const body = (await request.json()) as {
-      message?: unknown;
-      recipientProfileId?: unknown;
-    };
-    const recipientProfileId =
-      typeof body.recipientProfileId === "string" ? body.recipientProfileId : "";
-    const message = typeof body.message === "string" ? body.message : "";
-
-    if (!recipientProfileId) {
-      return NextResponse.json(
-        { message: "Choose a recipient before sending.", status: "error" },
-        { status: 400 },
-      );
-    }
-
-    if (recipientProfileId === user.id) {
-      return NextResponse.json(
-        { message: "Choose another Weldoo member.", status: "error" },
-        { status: 400 },
-      );
-    }
-
-    const { conversationId, sentMessage } = await sendDirectMessage(
-      supabase,
-      recipientProfileId,
-      message,
-    );
-
-    return NextResponse.json({
-      conversationId,
-      message: "Message sent.",
-      sentMessage,
-      status: "success",
-    });
-  } catch (error) {
-    return NextResponse.json(
-      { message: getApiErrorMessage(error), status: "error" },
-      { status: 500 },
-    );
-  }
+    const actor = await requireMessageActor(supabase);
+    const body = directMessageSchema.safeParse(await request.json().catch(() => null));
+    if (!body.success || body.data.recipientProfileId === actor) throw new MessageAccessError("Choose another member and write a message of 1–4000 characters.", 400);
+    const result = await sendDirectMessage(supabase, body.data.recipientProfileId, body.data.message, actor);
+    return NextResponse.json({ ...result, message: "Message sent.", status: "success" }, { headers: privateMessageHeaders });
+  } catch (error) { return messageErrorResponse(error); }
 }

@@ -1,0 +1,3008 @@
+{
+  "review_date": "2026-10-23",
+  "scope": "Source declaration inventory, not a runtime or feature-completeness assertion. Includes nested and repeated names. HTML/CSS/data/window assignments reviewed separately.",
+  "prototype": "prototype/weldoov23/weldoo-v23.html",
+  "sha256": "ec4f56b18b181aefd45ff3cbd3a00aec2bd301848fe575a58591e5f264b079d5",
+  "comparison": "prototype/weldoov21/weldoo-v21.html",
+  "declarations": [
+    {
+      "name": "goTo",
+      "line": 3903,
+      "end_line": 3915,
+      "comparison": "same"
+    },
+    {
+      "name": "mbnGo",
+      "line": 3919,
+      "end_line": 3945,
+      "comparison": "changed"
+    },
+    {
+      "name": "buildNav",
+      "line": 3947,
+      "end_line": 3986,
+      "comparison": "changed"
+    },
+    {
+      "name": "pushHash",
+      "line": 4005,
+      "end_line": 4011,
+      "comparison": "same"
+    },
+    {
+      "name": "navigateToHash",
+      "line": 4013,
+      "end_line": 4042,
+      "comparison": "changed"
+    },
+    {
+      "name": "setSection",
+      "line": 4050,
+      "end_line": 4072,
+      "comparison": "changed"
+    },
+    {
+      "name": "showFeed",
+      "line": 4074,
+      "end_line": 4107,
+      "comparison": "same"
+    },
+    {
+      "name": "switchTab",
+      "line": 4108,
+      "end_line": 4113,
+      "comparison": "same"
+    },
+    {
+      "name": "togglePw",
+      "line": 4114,
+      "end_line": 4119,
+      "comparison": "same"
+    },
+    {
+      "name": "doLogin",
+      "line": 4122,
+      "end_line": 4180,
+      "comparison": "same"
+    },
+    {
+      "name": "selectType",
+      "line": 4184,
+      "end_line": 4190,
+      "comparison": "same"
+    },
+    {
+      "name": "onTypeNext",
+      "line": 4192,
+      "end_line": 4206,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleSignupRole",
+      "line": 4208,
+      "end_line": 4217,
+      "comparison": "same"
+    },
+    {
+      "name": "finishSignupRole",
+      "line": 4219,
+      "end_line": 4225,
+      "comparison": "same"
+    },
+    {
+      "name": "buildFeed",
+      "line": 4228,
+      "end_line": 4276,
+      "comparison": "same"
+    },
+    {
+      "name": "loadBatch",
+      "line": 4278,
+      "end_line": 4294,
+      "comparison": "same"
+    },
+    {
+      "name": "renderPost",
+      "line": 4296,
+      "end_line": 4410,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleText",
+      "line": 4412,
+      "end_line": 4425,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleShareMenu",
+      "line": 4427,
+      "end_line": 4447,
+      "comparison": "same"
+    },
+    {
+      "name": "closeMenu",
+      "line": 4443,
+      "end_line": 4445,
+      "comparison": "same"
+    },
+    {
+      "name": "copyPostLink",
+      "line": 4449,
+      "end_line": 4457,
+      "comparison": "same"
+    },
+    {
+      "name": "shareToFeed",
+      "line": 4459,
+      "end_line": 4462,
+      "comparison": "same"
+    },
+    {
+      "name": "sendToContact",
+      "line": 4464,
+      "end_line": 4505,
+      "comparison": "same"
+    },
+    {
+      "name": "filterSendContacts",
+      "line": 4507,
+      "end_line": 4514,
+      "comparison": "same"
+    },
+    {
+      "name": "submitSendToContact",
+      "line": 4516,
+      "end_line": 4554,
+      "comparison": "same"
+    },
+    {
+      "name": "showFeedToast",
+      "line": 4556,
+      "end_line": 4562,
+      "comparison": "same"
+    },
+    {
+      "name": "openRepostModal",
+      "line": 4565,
+      "end_line": 4618,
+      "comparison": "same"
+    },
+    {
+      "name": "submitRepost",
+      "line": 4620,
+      "end_line": 4654,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleLike",
+      "line": 4656,
+      "end_line": 4698,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleSave",
+      "line": 4699,
+      "end_line": 4716,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleComments",
+      "line": 4717,
+      "end_line": 4728,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleCommentInput",
+      "line": 4729,
+      "end_line": 4737,
+      "comparison": "same"
+    },
+    {
+      "name": "showAllComments",
+      "line": 4739,
+      "end_line": 4745,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleCommentMenu",
+      "line": 4748,
+      "end_line": 4755,
+      "comparison": "same"
+    },
+    {
+      "name": "editComment",
+      "line": 4760,
+      "end_line": 4776,
+      "comparison": "same"
+    },
+    {
+      "name": "cancelEditComment",
+      "line": 4778,
+      "end_line": 4783,
+      "comparison": "same"
+    },
+    {
+      "name": "saveEditComment",
+      "line": 4785,
+      "end_line": 4792,
+      "comparison": "same"
+    },
+    {
+      "name": "deleteComment",
+      "line": 4794,
+      "end_line": 4817,
+      "comparison": "same"
+    },
+    {
+      "name": "submitComment",
+      "line": 4819,
+      "end_line": 4821,
+      "comparison": "same"
+    },
+    {
+      "name": "submitCommentBtn",
+      "line": 4823,
+      "end_line": 4873,
+      "comparison": "same"
+    },
+    {
+      "name": "rightSidebarHTML",
+      "line": 4877,
+      "end_line": 4916,
+      "comparison": "changed"
+    },
+    {
+      "name": "sidebarHTML",
+      "line": 4918,
+      "end_line": 4933,
+      "comparison": "changed"
+    },
+    {
+      "name": "buildNetwork",
+      "line": 5445,
+      "end_line": 5529,
+      "comparison": "same"
+    },
+    {
+      "name": "getPersonTag",
+      "line": 5450,
+      "end_line": 5454,
+      "comparison": "same"
+    },
+    {
+      "name": "openConnectModal",
+      "line": 5534,
+      "end_line": 5567,
+      "comparison": "same"
+    },
+    {
+      "name": "closeConnectModal",
+      "line": 5569,
+      "end_line": 5573,
+      "comparison": "same"
+    },
+    {
+      "name": "sendConnectRequest",
+      "line": 5575,
+      "end_line": 5605,
+      "comparison": "same"
+    },
+    {
+      "name": "cancelInvitation",
+      "line": 5607,
+      "end_line": 5628,
+      "comparison": "same"
+    },
+    {
+      "name": "filterNetwork",
+      "line": 5630,
+      "end_line": 5635,
+      "comparison": "same"
+    },
+    {
+      "name": "getAdvGroups",
+      "line": 5651,
+      "end_line": 5661,
+      "comparison": "changed"
+    },
+    {
+      "name": "getJobsAdvGroups",
+      "line": 5663,
+      "end_line": 5671,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleAdvFilter",
+      "line": 5673,
+      "end_line": 5675,
+      "comparison": "same"
+    },
+    {
+      "name": "openAdvFilterModal",
+      "line": 5677,
+      "end_line": 5738,
+      "comparison": "changed"
+    },
+    {
+      "name": "closeAdvFilterModal",
+      "line": 5740,
+      "end_line": 5745,
+      "comparison": "same"
+    },
+    {
+      "name": "onAdvCheckChange",
+      "line": 5747,
+      "end_line": 5796,
+      "comparison": "changed"
+    },
+    {
+      "name": "clearAdvFilters",
+      "line": 5798,
+      "end_line": 5809,
+      "comparison": "same"
+    },
+    {
+      "name": "updateAdvBadge",
+      "line": 5811,
+      "end_line": 5824,
+      "comparison": "same"
+    },
+    {
+      "name": "personMatchesAdvFilters",
+      "line": 5826,
+      "end_line": 5862,
+      "comparison": "changed"
+    },
+    {
+      "name": "applyNetworkFilters",
+      "line": 5864,
+      "end_line": 5881,
+      "comparison": "same"
+    },
+    {
+      "name": "connectPerson",
+      "line": 5883,
+      "end_line": 5886,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleEvPanel",
+      "line": 5956,
+      "end_line": 5964,
+      "comparison": "same"
+    },
+    {
+      "name": "selectEvFilter",
+      "line": 5966,
+      "end_line": 5982,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleEvTypePanel",
+      "line": 5984,
+      "end_line": 5992,
+      "comparison": "same"
+    },
+    {
+      "name": "selectEvType",
+      "line": 5994,
+      "end_line": 6006,
+      "comparison": "same"
+    },
+    {
+      "name": "setEvTypeFilter",
+      "line": 6008,
+      "end_line": 6013,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleEvDatePanel",
+      "line": 6015,
+      "end_line": 6030,
+      "comparison": "same"
+    },
+    {
+      "name": "closeDatePanel",
+      "line": 6022,
+      "end_line": 6027,
+      "comparison": "same"
+    },
+    {
+      "name": "applyEvFilters",
+      "line": 6032,
+      "end_line": 6064,
+      "comparison": "same"
+    },
+    {
+      "name": "clearEvFilters",
+      "line": 6066,
+      "end_line": 6074,
+      "comparison": "same"
+    },
+    {
+      "name": "setEvView",
+      "line": 6076,
+      "end_line": 6093,
+      "comparison": "same"
+    },
+    {
+      "name": "openCalSyncModal",
+      "line": 6095,
+      "end_line": 6133,
+      "comparison": "same"
+    },
+    {
+      "name": "makeCalOption",
+      "line": 6135,
+      "end_line": 6142,
+      "comparison": "same"
+    },
+    {
+      "name": "syncToGoogle",
+      "line": 6144,
+      "end_line": 6149,
+      "comparison": "same"
+    },
+    {
+      "name": "syncToOutlook",
+      "line": 6151,
+      "end_line": 6156,
+      "comparison": "same"
+    },
+    {
+      "name": "downloadICS",
+      "line": 6158,
+      "end_line": 6172,
+      "comparison": "same"
+    },
+    {
+      "name": "buildEvCalendar",
+      "line": 6174,
+      "end_line": 6242,
+      "comparison": "same"
+    },
+    {
+      "name": "buildEvents",
+      "line": 6244,
+      "end_line": 6356,
+      "comparison": "changed"
+    },
+    {
+      "name": "autoAddBullet",
+      "line": 6365,
+      "end_line": 6367,
+      "comparison": "changed"
+    },
+    {
+      "name": "bulletKeydown",
+      "line": 6369,
+      "end_line": 6382,
+      "comparison": "same"
+    },
+    {
+      "name": "addBulletItem",
+      "line": 6384,
+      "end_line": 6394,
+      "comparison": "same"
+    },
+    {
+      "name": "autoAddBullet",
+      "line": 6396,
+      "end_line": 6398,
+      "comparison": "same"
+    },
+    {
+      "name": "removeBullet",
+      "line": 6400,
+      "end_line": 6410,
+      "comparison": "same"
+    },
+    {
+      "name": "addAgendaItem",
+      "line": 6412,
+      "end_line": 6432,
+      "comparison": "same"
+    },
+    {
+      "name": "addSpeakerItem",
+      "line": 6434,
+      "end_line": 6450,
+      "comparison": "same"
+    },
+    {
+      "name": "removeEvItem",
+      "line": 6452,
+      "end_line": 6456,
+      "comparison": "same"
+    },
+    {
+      "name": "renumberEvList",
+      "line": 6458,
+      "end_line": 6462,
+      "comparison": "same"
+    },
+    {
+      "name": "getEvHighlights",
+      "line": 6465,
+      "end_line": 6470,
+      "comparison": "same"
+    },
+    {
+      "name": "getEvAgenda",
+      "line": 6473,
+      "end_line": 6484,
+      "comparison": "same"
+    },
+    {
+      "name": "getEvSpeakers",
+      "line": 6487,
+      "end_line": 6500,
+      "comparison": "same"
+    },
+    {
+      "name": "initMyActivityDemo",
+      "line": 6509,
+      "end_line": 6551,
+      "comparison": "changed"
+    },
+    {
+      "name": "actPostCard",
+      "line": 6554,
+      "end_line": 6577,
+      "comparison": "same"
+    },
+    {
+      "name": "openMyCourses",
+      "line": 6581,
+      "end_line": 6588,
+      "comparison": "same"
+    },
+    {
+      "name": "initMyCoursesDemo",
+      "line": 6590,
+      "end_line": 6597,
+      "comparison": "same"
+    },
+    {
+      "name": "openFormEditModal",
+      "line": 6600,
+      "end_line": 6616,
+      "comparison": "added"
+    },
+    {
+      "name": "_patchFormModalBtns",
+      "line": 6617,
+      "end_line": 6633,
+      "comparison": "added"
+    },
+    {
+      "name": "closeFormEditModal",
+      "line": 6634,
+      "end_line": 6640,
+      "comparison": "added"
+    },
+    {
+      "name": "editDraftCourse",
+      "line": 6642,
+      "end_line": 6670,
+      "comparison": "changed"
+    },
+    {
+      "name": "editDraftEvent",
+      "line": 6672,
+      "end_line": 6738,
+      "comparison": "added"
+    },
+    {
+      "name": "showConfirmModal",
+      "line": 6741,
+      "end_line": 6763,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleHideEvent",
+      "line": 6766,
+      "end_line": 6777,
+      "comparison": "same"
+    },
+    {
+      "name": "confirmDeleteCreatedEvent",
+      "line": 6779,
+      "end_line": 6790,
+      "comparison": "same"
+    },
+    {
+      "name": "viewApplicants",
+      "line": 6796,
+      "end_line": 6833,
+      "comparison": "same"
+    },
+    {
+      "name": "renderAtsTab",
+      "line": 6835,
+      "end_line": 6842,
+      "comparison": "same"
+    },
+    {
+      "name": "switchAtsTab",
+      "line": 6844,
+      "end_line": 6860,
+      "comparison": "same"
+    },
+    {
+      "name": "renderAtsStageList",
+      "line": 6862,
+      "end_line": 6904,
+      "comparison": "same"
+    },
+    {
+      "name": "openApplicantProfile",
+      "line": 6906,
+      "end_line": 6938,
+      "comparison": "same"
+    },
+    {
+      "name": "moveApplicant",
+      "line": 6940,
+      "end_line": 6956,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleApplicantNote",
+      "line": 6958,
+      "end_line": 6973,
+      "comparison": "same"
+    },
+    {
+      "name": "cancelApplicantNote",
+      "line": 6975,
+      "end_line": 6978,
+      "comparison": "same"
+    },
+    {
+      "name": "saveApplicantNote",
+      "line": 6980,
+      "end_line": 6991,
+      "comparison": "same"
+    },
+    {
+      "name": "viewApplicants_old",
+      "line": 6993,
+      "end_line": 6993,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleHideJob",
+      "line": 6995,
+      "end_line": 7006,
+      "comparison": "same"
+    },
+    {
+      "name": "confirmDeleteJob",
+      "line": 7008,
+      "end_line": 7019,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleHideCourse",
+      "line": 7022,
+      "end_line": 7026,
+      "comparison": "same"
+    },
+    {
+      "name": "confirmDeleteCourse",
+      "line": 7028,
+      "end_line": 7038,
+      "comparison": "same"
+    },
+    {
+      "name": "buildMyCourses",
+      "line": 7040,
+      "end_line": 7109,
+      "comparison": "changed"
+    },
+    {
+      "name": "thumb",
+      "line": 7045,
+      "end_line": 7049,
+      "comparison": "same"
+    },
+    {
+      "name": "openCourseFromMyList",
+      "line": 7111,
+      "end_line": 7131,
+      "comparison": "same"
+    },
+    {
+      "name": "openMyEvents",
+      "line": 7133,
+      "end_line": 7140,
+      "comparison": "same"
+    },
+    {
+      "name": "initMyEventsDemo",
+      "line": 7142,
+      "end_line": 7173,
+      "comparison": "same"
+    },
+    {
+      "name": "buildMyEvents",
+      "line": 7175,
+      "end_line": 7274,
+      "comparison": "changed"
+    },
+    {
+      "name": "evRow",
+      "line": 7182,
+      "end_line": 7195,
+      "comparison": "same"
+    },
+    {
+      "name": "openEventsAndCreate",
+      "line": 7276,
+      "end_line": 7278,
+      "comparison": "same"
+    },
+    {
+      "name": "openCreateEvent",
+      "line": 7280,
+      "end_line": 7331,
+      "comparison": "same"
+    },
+    {
+      "name": "buildCreateEventForm",
+      "line": 7333,
+      "end_line": 7412,
+      "comparison": "changed"
+    },
+    {
+      "name": "addEvExpect",
+      "line": 7414,
+      "end_line": 7425,
+      "comparison": "same"
+    },
+    {
+      "name": "addEvAgendaDay",
+      "line": 7428,
+      "end_line": 7449,
+      "comparison": "changed"
+    },
+    {
+      "name": "addEvSpeaker",
+      "line": 7452,
+      "end_line": 7467,
+      "comparison": "changed"
+    },
+    {
+      "name": "updateSpInitial",
+      "line": 7469,
+      "end_line": 7474,
+      "comparison": "changed"
+    },
+    {
+      "name": "loadEvCover",
+      "line": 7476,
+      "end_line": 7486,
+      "comparison": "same"
+    },
+    {
+      "name": "loadCcWbCover",
+      "line": 7488,
+      "end_line": 7498,
+      "comparison": "same"
+    },
+    {
+      "name": "loadCcIpCover",
+      "line": 7500,
+      "end_line": 7510,
+      "comparison": "same"
+    },
+    {
+      "name": "loadCourseCover",
+      "line": 7512,
+      "end_line": 7522,
+      "comparison": "same"
+    },
+    {
+      "name": "selectEventType",
+      "line": 7524,
+      "end_line": 7537,
+      "comparison": "same"
+    },
+    {
+      "name": "selectEventPlatform",
+      "line": 7539,
+      "end_line": 7551,
+      "comparison": "same"
+    },
+    {
+      "name": "submitCreateEvent",
+      "line": 7553,
+      "end_line": 7596,
+      "comparison": "same"
+    },
+    {
+      "name": "saveAsDraft",
+      "line": 7598,
+      "end_line": 7609,
+      "comparison": "same"
+    },
+    {
+      "name": "filterEvents",
+      "line": 7612,
+      "end_line": 7622,
+      "comparison": "same"
+    },
+    {
+      "name": "openCreateCourse",
+      "line": 7648,
+      "end_line": 7690,
+      "comparison": "same"
+    },
+    {
+      "name": "buildCreateCourseForm",
+      "line": 7692,
+      "end_line": 7782,
+      "comparison": "changed"
+    },
+    {
+      "name": "addEvTopic",
+      "line": 7787,
+      "end_line": 7799,
+      "comparison": "same"
+    },
+    {
+      "name": "updateCcIpMapLink",
+      "line": 7801,
+      "end_line": 7814,
+      "comparison": "same"
+    },
+    {
+      "name": "addCcIpExpect",
+      "line": 7816,
+      "end_line": 7825,
+      "comparison": "same"
+    },
+    {
+      "name": "addCcIpAgendaDay",
+      "line": 7828,
+      "end_line": 7845,
+      "comparison": "changed"
+    },
+    {
+      "name": "addCcIpSpeaker",
+      "line": 7848,
+      "end_line": 7859,
+      "comparison": "changed"
+    },
+    {
+      "name": "loadCcIpSpAvatar",
+      "line": 7861,
+      "end_line": 7869,
+      "comparison": "same"
+    },
+    {
+      "name": "updateCcIpSpInit",
+      "line": 7871,
+      "end_line": 7876,
+      "comparison": "same"
+    },
+    {
+      "name": "updateEvMapLink",
+      "line": 7878,
+      "end_line": 7892,
+      "comparison": "same"
+    },
+    {
+      "name": "addEvSpeaker",
+      "line": 7895,
+      "end_line": 7918,
+      "comparison": "changed"
+    },
+    {
+      "name": "loadSpAvatar",
+      "line": 7920,
+      "end_line": 7928,
+      "comparison": "same"
+    },
+    {
+      "name": "updateSpInitial",
+      "line": 7930,
+      "end_line": 7935,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleLangChip",
+      "line": 7937,
+      "end_line": 7942,
+      "comparison": "same"
+    },
+    {
+      "name": "addCustomLang",
+      "line": 7944,
+      "end_line": 7955,
+      "comparison": "same"
+    },
+    {
+      "name": "selectCourseType",
+      "line": 7957,
+      "end_line": 7975,
+      "comparison": "same"
+    },
+    {
+      "name": "onCourseNextBtn",
+      "line": 7977,
+      "end_line": 8000,
+      "comparison": "same"
+    },
+    {
+      "name": "openUserCreatedCourse",
+      "line": 8002,
+      "end_line": 8098,
+      "comparison": "changed"
+    },
+    {
+      "name": "submitUcpQuiz",
+      "line": 8100,
+      "end_line": 8121,
+      "comparison": "same"
+    },
+    {
+      "name": "_ucpMarkBlock",
+      "line": 8123,
+      "end_line": 8137,
+      "comparison": "same"
+    },
+    {
+      "name": "_ucpMarkLessonComplete",
+      "line": 8139,
+      "end_line": 8167,
+      "comparison": "same"
+    },
+    {
+      "name": "showCourseCompletionModal",
+      "line": 8169,
+      "end_line": 8205,
+      "comparison": "same"
+    },
+    {
+      "name": "buildCertificateHTML",
+      "line": 8207,
+      "end_line": 8231,
+      "comparison": "same"
+    },
+    {
+      "name": "_ucpAddSidebarCertBtn",
+      "line": 8233,
+      "end_line": 8243,
+      "comparison": "same"
+    },
+    {
+      "name": "downloadCertificate",
+      "line": 8245,
+      "end_line": 8279,
+      "comparison": "same"
+    },
+    {
+      "name": "openUserCourseLesson",
+      "line": 8282,
+      "end_line": 8293,
+      "comparison": "same"
+    },
+    {
+      "name": "renderUserCourseLesson",
+      "line": 8295,
+      "end_line": 8343,
+      "comparison": "same"
+    },
+    {
+      "name": "previewCourseBuilder",
+      "line": 8346,
+      "end_line": 8361,
+      "comparison": "same"
+    },
+    {
+      "name": "openCourseBuilder",
+      "line": 8363,
+      "end_line": 8368,
+      "comparison": "same"
+    },
+    {
+      "name": "buildCourseBuilderHTML",
+      "line": 8370,
+      "end_line": 8391,
+      "comparison": "same"
+    },
+    {
+      "name": "renderAllChapters",
+      "line": 8406,
+      "end_line": 8408,
+      "comparison": "same"
+    },
+    {
+      "name": "renderChapter",
+      "line": 8410,
+      "end_line": 8435,
+      "comparison": "same"
+    },
+    {
+      "name": "renderLesson",
+      "line": 8437,
+      "end_line": 8462,
+      "comparison": "same"
+    },
+    {
+      "name": "renderBlock",
+      "line": 8464,
+      "end_line": 8474,
+      "comparison": "same"
+    },
+    {
+      "name": "renderBlockContent",
+      "line": 8476,
+      "end_line": 8548,
+      "comparison": "same"
+    },
+    {
+      "name": "openBlockTypeModal",
+      "line": 8551,
+      "end_line": 8580,
+      "comparison": "same"
+    },
+    {
+      "name": "closeBlockTypeModal",
+      "line": 8582,
+      "end_line": 8586,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleCourseLesson",
+      "line": 8589,
+      "end_line": 8594,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleCourseChapter",
+      "line": 8596,
+      "end_line": 8600,
+      "comparison": "same"
+    },
+    {
+      "name": "addCourseChapter",
+      "line": 8602,
+      "end_line": 8605,
+      "comparison": "same"
+    },
+    {
+      "name": "removeCourseChapter",
+      "line": 8607,
+      "end_line": 8611,
+      "comparison": "same"
+    },
+    {
+      "name": "updateChapterTitle",
+      "line": 8613,
+      "end_line": 8615,
+      "comparison": "same"
+    },
+    {
+      "name": "addCourseLesson",
+      "line": 8617,
+      "end_line": 8622,
+      "comparison": "same"
+    },
+    {
+      "name": "removeCourseLesson",
+      "line": 8624,
+      "end_line": 8626,
+      "comparison": "same"
+    },
+    {
+      "name": "updateLessonTitle",
+      "line": 8628,
+      "end_line": 8630,
+      "comparison": "same"
+    },
+    {
+      "name": "addCourseBlock",
+      "line": 8632,
+      "end_line": 8638,
+      "comparison": "same"
+    },
+    {
+      "name": "removeCourseBlock",
+      "line": 8640,
+      "end_line": 8643,
+      "comparison": "same"
+    },
+    {
+      "name": "updateBlockField",
+      "line": 8645,
+      "end_line": 8648,
+      "comparison": "same"
+    },
+    {
+      "name": "triggerBlockImgUpload",
+      "line": 8650,
+      "end_line": 8653,
+      "comparison": "same"
+    },
+    {
+      "name": "loadBlockImg",
+      "line": 8655,
+      "end_line": 8663,
+      "comparison": "same"
+    },
+    {
+      "name": "getEmbedUrl",
+      "line": 8665,
+      "end_line": 8672,
+      "comparison": "same"
+    },
+    {
+      "name": "addBlockQuizQ",
+      "line": 8675,
+      "end_line": 8679,
+      "comparison": "same"
+    },
+    {
+      "name": "removeBlockQuizQ",
+      "line": 8680,
+      "end_line": 8683,
+      "comparison": "same"
+    },
+    {
+      "name": "updateBlockQuizQ",
+      "line": 8684,
+      "end_line": 8687,
+      "comparison": "same"
+    },
+    {
+      "name": "addBlockQuizOpt",
+      "line": 8688,
+      "end_line": 8691,
+      "comparison": "same"
+    },
+    {
+      "name": "updateBlockQuizOpt",
+      "line": 8692,
+      "end_line": 8695,
+      "comparison": "same"
+    },
+    {
+      "name": "updateBlockQuizCorrect",
+      "line": 8696,
+      "end_line": 8699,
+      "comparison": "same"
+    },
+    {
+      "name": "applyTextFormat",
+      "line": 8701,
+      "end_line": 8706,
+      "comparison": "same"
+    },
+    {
+      "name": "saveTextBlockContent",
+      "line": 8708,
+      "end_line": 8711,
+      "comparison": "same"
+    },
+    {
+      "name": "setTextBlockStyle",
+      "line": 8713,
+      "end_line": 8718,
+      "comparison": "same"
+    },
+    {
+      "name": "refreshCourseBuilder",
+      "line": 8720,
+      "end_line": 8723,
+      "comparison": "same"
+    },
+    {
+      "name": "submitCreateCourse",
+      "line": 8726,
+      "end_line": 8783,
+      "comparison": "same"
+    },
+    {
+      "name": "saveCourseAsDraft",
+      "line": 8785,
+      "end_line": 8795,
+      "comparison": "same"
+    },
+    {
+      "name": "openMarketplace",
+      "line": 8953,
+      "end_line": 8966,
+      "comparison": "added"
+    },
+    {
+      "name": "buildMarketplace",
+      "line": 8968,
+      "end_line": 9087,
+      "comparison": "added"
+    },
+    {
+      "name": "mktToggleMyProducts",
+      "line": 9089,
+      "end_line": 9095,
+      "comparison": "added"
+    },
+    {
+      "name": "mktSetListView",
+      "line": 9097,
+      "end_line": 9105,
+      "comparison": "added"
+    },
+    {
+      "name": "mktFilterCat",
+      "line": 9107,
+      "end_line": 9111,
+      "comparison": "added"
+    },
+    {
+      "name": "mktFilterSubcat",
+      "line": 9113,
+      "end_line": 9116,
+      "comparison": "added"
+    },
+    {
+      "name": "_mktAdvEnsureState",
+      "line": 9132,
+      "end_line": 9137,
+      "comparison": "added"
+    },
+    {
+      "name": "openMktAdvFilter",
+      "line": 9139,
+      "end_line": 9185,
+      "comparison": "added"
+    },
+    {
+      "name": "onMktAdvCheck",
+      "line": 9187,
+      "end_line": 9217,
+      "comparison": "added"
+    },
+    {
+      "name": "clearMktAdvFilters",
+      "line": 9219,
+      "end_line": 9224,
+      "comparison": "added"
+    },
+    {
+      "name": "closeMktAdvFilter",
+      "line": 9226,
+      "end_line": 9230,
+      "comparison": "added"
+    },
+    {
+      "name": "mktSearchChange",
+      "line": 9232,
+      "end_line": 9278,
+      "comparison": "added"
+    },
+    {
+      "name": "openProductDetail",
+      "line": 9280,
+      "end_line": 9363,
+      "comparison": "added"
+    },
+    {
+      "name": "mktDownloadFile",
+      "line": 9365,
+      "end_line": 9375,
+      "comparison": "added"
+    },
+    {
+      "name": "mktRequestInfo",
+      "line": 9377,
+      "end_line": 9382,
+      "comparison": "added"
+    },
+    {
+      "name": "openEditProduct",
+      "line": 9384,
+      "end_line": 9473,
+      "comparison": "added"
+    },
+    {
+      "name": "openCreateProduct",
+      "line": 9477,
+      "end_line": 9492,
+      "comparison": "added"
+    },
+    {
+      "name": "buildCreateProductForm",
+      "line": 9494,
+      "end_line": 9604,
+      "comparison": "added"
+    },
+    {
+      "name": "_initCreateProductForm",
+      "line": 9606,
+      "end_line": 9614,
+      "comparison": "added"
+    },
+    {
+      "name": "_cpfDeleteProduct",
+      "line": 9616,
+      "end_line": 9643,
+      "comparison": "added"
+    },
+    {
+      "name": "_cpfCatChange",
+      "line": 9645,
+      "end_line": 9658,
+      "comparison": "added"
+    },
+    {
+      "name": "_cpfAddSpec",
+      "line": 9661,
+      "end_line": 9678,
+      "comparison": "added"
+    },
+    {
+      "name": "_cpfCheckSpecsEmpty",
+      "line": 9680,
+      "end_line": 9685,
+      "comparison": "added"
+    },
+    {
+      "name": "_cpfAddImages",
+      "line": 9688,
+      "end_line": 9712,
+      "comparison": "added"
+    },
+    {
+      "name": "_cpfRemoveImage",
+      "line": 9714,
+      "end_line": 9722,
+      "comparison": "added"
+    },
+    {
+      "name": "_fileAttachFormatBytes",
+      "line": 9727,
+      "end_line": 9731,
+      "comparison": "added"
+    },
+    {
+      "name": "_fileAttachAdd",
+      "line": 9734,
+      "end_line": 9754,
+      "comparison": "added"
+    },
+    {
+      "name": "_fileAttachRender",
+      "line": 9756,
+      "end_line": 9769,
+      "comparison": "added"
+    },
+    {
+      "name": "_cpfAddFiles",
+      "line": 9775,
+      "end_line": 9775,
+      "comparison": "added"
+    },
+    {
+      "name": "_cpfFormatBytes",
+      "line": 9778,
+      "end_line": 9778,
+      "comparison": "added"
+    },
+    {
+      "name": "_cpfSubmit",
+      "line": 9780,
+      "end_line": 9843,
+      "comparison": "added"
+    },
+    {
+      "name": "openComposeMessageModal",
+      "line": 9846,
+      "end_line": 9878,
+      "comparison": "added"
+    },
+    {
+      "name": "mktSendMsg",
+      "line": 9880,
+      "end_line": 9888,
+      "comparison": "added"
+    },
+    {
+      "name": "buildAcademy",
+      "line": 9890,
+      "end_line": 9997,
+      "comparison": "changed"
+    },
+    {
+      "name": "toggleAcPanel",
+      "line": 10000,
+      "end_line": 10008,
+      "comparison": "same"
+    },
+    {
+      "name": "selectAcFilter",
+      "line": 10010,
+      "end_line": 10024,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleAcDatePanel",
+      "line": 10026,
+      "end_line": 10038,
+      "comparison": "same"
+    },
+    {
+      "name": "closeDP",
+      "line": 10034,
+      "end_line": 10036,
+      "comparison": "same"
+    },
+    {
+      "name": "applyAcFilters",
+      "line": 10040,
+      "end_line": 10060,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleAcRoleDropdown",
+      "line": 10062,
+      "end_line": 10067,
+      "comparison": "same"
+    },
+    {
+      "name": "closeAcRoleDropdown",
+      "line": 10069,
+      "end_line": 10072,
+      "comparison": "same"
+    },
+    {
+      "name": "onAcRoleAll",
+      "line": 10074,
+      "end_line": 10080,
+      "comparison": "same"
+    },
+    {
+      "name": "onAcRoleChange",
+      "line": 10082,
+      "end_line": 10085,
+      "comparison": "same"
+    },
+    {
+      "name": "updateAcRoleBadge",
+      "line": 10087,
+      "end_line": 10093,
+      "comparison": "same"
+    },
+    {
+      "name": "filterCoursesByRole",
+      "line": 10095,
+      "end_line": 10105,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleAcRoleDropdown_close",
+      "line": 10107,
+      "end_line": 10112,
+      "comparison": "same"
+    },
+    {
+      "name": "filterCourses",
+      "line": 10115,
+      "end_line": 10126,
+      "comparison": "same"
+    },
+    {
+      "name": "buildFilterDropdown",
+      "line": 10252,
+      "end_line": 10270,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleFilterPanel",
+      "line": 10272,
+      "end_line": 10283,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleJobFilter",
+      "line": 10297,
+      "end_line": 10305,
+      "comparison": "same"
+    },
+    {
+      "name": "clearJobFilter",
+      "line": 10307,
+      "end_line": 10313,
+      "comparison": "same"
+    },
+    {
+      "name": "updateFilterBtnState",
+      "line": 10315,
+      "end_line": 10325,
+      "comparison": "same"
+    },
+    {
+      "name": "applyJobFilters",
+      "line": 10327,
+      "end_line": 10350,
+      "comparison": "same"
+    },
+    {
+      "name": "renderActivePills",
+      "line": 10352,
+      "end_line": 10364,
+      "comparison": "same"
+    },
+    {
+      "name": "removePill",
+      "line": 10366,
+      "end_line": 10377,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleJobsAdvFilter",
+      "line": 10388,
+      "end_line": 10427,
+      "comparison": "same"
+    },
+    {
+      "name": "closeJobsAdvFilter",
+      "line": 10429,
+      "end_line": 10435,
+      "comparison": "same"
+    },
+    {
+      "name": "onJobAdvCheck",
+      "line": 10437,
+      "end_line": 10458,
+      "comparison": "same"
+    },
+    {
+      "name": "clearJobsAdvFilter",
+      "line": 10460,
+      "end_line": 10467,
+      "comparison": "same"
+    },
+    {
+      "name": "updateJobsAdvBadge",
+      "line": 10469,
+      "end_line": 10481,
+      "comparison": "same"
+    },
+    {
+      "name": "buildJobs",
+      "line": 10483,
+      "end_line": 10541,
+      "comparison": "changed"
+    },
+    {
+      "name": "selectJob",
+      "line": 10543,
+      "end_line": 10650,
+      "comparison": "changed"
+    },
+    {
+      "name": "closeJobMobileOverlay",
+      "line": 10652,
+      "end_line": 10656,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleSaveJob",
+      "line": 10658,
+      "end_line": 10671,
+      "comparison": "same"
+    },
+    {
+      "name": "openApplyModal",
+      "line": 10674,
+      "end_line": 10697,
+      "comparison": "same"
+    },
+    {
+      "name": "closeApplyModal",
+      "line": 10699,
+      "end_line": 10703,
+      "comparison": "same"
+    },
+    {
+      "name": "confirmApplyJob",
+      "line": 10705,
+      "end_line": 10719,
+      "comparison": "same"
+    },
+    {
+      "name": "markJobApplied",
+      "line": 10721,
+      "end_line": 10728,
+      "comparison": "same"
+    },
+    {
+      "name": "openMyApplications",
+      "line": 10730,
+      "end_line": 10737,
+      "comparison": "same"
+    },
+    {
+      "name": "buildMyApplications",
+      "line": 10742,
+      "end_line": 10861,
+      "comparison": "same"
+    },
+    {
+      "name": "renderJobCard",
+      "line": 10748,
+      "end_line": 10759,
+      "comparison": "same"
+    },
+    {
+      "name": "confirmUnsaveJob",
+      "line": 10863,
+      "end_line": 10870,
+      "comparison": "same"
+    },
+    {
+      "name": "confirmUnsaveEvent",
+      "line": 10872,
+      "end_line": 10879,
+      "comparison": "same"
+    },
+    {
+      "name": "confirmUnsaveCourse",
+      "line": 10881,
+      "end_line": 10888,
+      "comparison": "same"
+    },
+    {
+      "name": "setMyJobsFilter",
+      "line": 10890,
+      "end_line": 10893,
+      "comparison": "same"
+    },
+    {
+      "name": "viewApplicationDetail",
+      "line": 10896,
+      "end_line": 10909,
+      "comparison": "same"
+    },
+    {
+      "name": "saveJobAsDraft",
+      "line": 10912,
+      "end_line": 10938,
+      "comparison": "changed"
+    },
+    {
+      "name": "editDraftJob",
+      "line": 10940,
+      "end_line": 10966,
+      "comparison": "changed"
+    },
+    {
+      "name": "openCreateJob",
+      "line": 10968,
+      "end_line": 10988,
+      "comparison": "same"
+    },
+    {
+      "name": "buildCreateJobForm",
+      "line": 10990,
+      "end_line": 11045,
+      "comparison": "changed"
+    },
+    {
+      "name": "addJobAttachments",
+      "line": 11051,
+      "end_line": 11051,
+      "comparison": "changed"
+    },
+    {
+      "name": "submitCreateJob",
+      "line": 11053,
+      "end_line": 11167,
+      "comparison": "changed"
+    },
+    {
+      "name": "filterJobs",
+      "line": 11169,
+      "end_line": 11175,
+      "comparison": "same"
+    },
+    {
+      "name": "openMessages",
+      "line": 11255,
+      "end_line": 11264,
+      "comparison": "same"
+    },
+    {
+      "name": "buildMessages",
+      "line": 11266,
+      "end_line": 11309,
+      "comparison": "same"
+    },
+    {
+      "name": "openMessageWithUser",
+      "line": 11311,
+      "end_line": 11343,
+      "comparison": "added"
+    },
+    {
+      "name": "openPostFromMsg",
+      "line": 11345,
+      "end_line": 11364,
+      "comparison": "same"
+    },
+    {
+      "name": "renderSharedPostInMsg",
+      "line": 11366,
+      "end_line": 11383,
+      "comparison": "same"
+    },
+    {
+      "name": "renderMsgList",
+      "line": 11385,
+      "end_line": 11417,
+      "comparison": "same"
+    },
+    {
+      "name": "setMsgFilter",
+      "line": 11419,
+      "end_line": 11424,
+      "comparison": "same"
+    },
+    {
+      "name": "filterMsgSearch",
+      "line": 11426,
+      "end_line": 11433,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleMsgStar",
+      "line": 11435,
+      "end_line": 11453,
+      "comparison": "same"
+    },
+    {
+      "name": "confirmDeleteConv",
+      "line": 11454,
+      "end_line": 11475,
+      "comparison": "same"
+    },
+    {
+      "name": "deleteConv",
+      "line": 11477,
+      "end_line": 11488,
+      "comparison": "same"
+    },
+    {
+      "name": "selectConv",
+      "line": 11490,
+      "end_line": 11585,
+      "comparison": "changed"
+    },
+    {
+      "name": "getDateLabel",
+      "line": 11516,
+      "end_line": 11520,
+      "comparison": "same"
+    },
+    {
+      "name": "closeMsgMobileOverlay",
+      "line": 11587,
+      "end_line": 11591,
+      "comparison": "same"
+    },
+    {
+      "name": "sendMsg",
+      "line": 11593,
+      "end_line": 11599,
+      "comparison": "same"
+    },
+    {
+      "name": "handleMsgKey",
+      "line": 11601,
+      "end_line": 11603,
+      "comparison": "same"
+    },
+    {
+      "name": "sendQuickReply",
+      "line": 11605,
+      "end_line": 11610,
+      "comparison": "same"
+    },
+    {
+      "name": "appendMsg",
+      "line": 11612,
+      "end_line": 11644,
+      "comparison": "changed"
+    },
+    {
+      "name": "bumpConvToTop",
+      "line": 11646,
+      "end_line": 11664,
+      "comparison": "same"
+    },
+    {
+      "name": "openWebinar",
+      "line": 11833,
+      "end_line": 11844,
+      "comparison": "same"
+    },
+    {
+      "name": "buildWebinarWaiting",
+      "line": 11846,
+      "end_line": 11931,
+      "comparison": "same"
+    },
+    {
+      "name": "joinWebinar",
+      "line": 11933,
+      "end_line": 11965,
+      "comparison": "same"
+    },
+    {
+      "name": "startCountdown",
+      "line": 11967,
+      "end_line": 11990,
+      "comparison": "same"
+    },
+    {
+      "name": "backFromWebinar",
+      "line": 11992,
+      "end_line": 12001,
+      "comparison": "same"
+    },
+    {
+      "name": "goBackFromProfile",
+      "line": 12008,
+      "end_line": 12015,
+      "comparison": "same"
+    },
+    {
+      "name": "openActivity",
+      "line": 12020,
+      "end_line": 12026,
+      "comparison": "same"
+    },
+    {
+      "name": "buildActivity",
+      "line": 12028,
+      "end_line": 12208,
+      "comparison": "changed"
+    },
+    {
+      "name": "goToJobs",
+      "line": 12210,
+      "end_line": 12210,
+      "comparison": "same"
+    },
+    {
+      "name": "backFromActivity",
+      "line": 12211,
+      "end_line": 12218,
+      "comparison": "same"
+    },
+    {
+      "name": "openSettings",
+      "line": 12220,
+      "end_line": 12227,
+      "comparison": "same"
+    },
+    {
+      "name": "buildSettings",
+      "line": 12229,
+      "end_line": 12450,
+      "comparison": "same"
+    },
+    {
+      "name": "toggle",
+      "line": 12243,
+      "end_line": 12249,
+      "comparison": "same"
+    },
+    {
+      "name": "settingsRow",
+      "line": 12251,
+      "end_line": 12256,
+      "comparison": "same"
+    },
+    {
+      "name": "switchActivityTab",
+      "line": 12453,
+      "end_line": 12458,
+      "comparison": "same"
+    },
+    {
+      "name": "switchSettingsTab",
+      "line": 12459,
+      "end_line": 12464,
+      "comparison": "same"
+    },
+    {
+      "name": "backFromSettings",
+      "line": 12466,
+      "end_line": 12473,
+      "comparison": "same"
+    },
+    {
+      "name": "getActiveBlocks",
+      "line": 12689,
+      "end_line": 12703,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleEvChip",
+      "line": 12708,
+      "end_line": 12712,
+      "comparison": "same"
+    },
+    {
+      "name": "renderEvSkillBlocks",
+      "line": 12714,
+      "end_line": 12739,
+      "comparison": "same"
+    },
+    {
+      "name": "openEvBlockModal",
+      "line": 12741,
+      "end_line": 12760,
+      "comparison": "same"
+    },
+    {
+      "name": "closeEvBlockModal",
+      "line": 12762,
+      "end_line": 12762,
+      "comparison": "same"
+    },
+    {
+      "name": "saveEvBlockModal",
+      "line": 12764,
+      "end_line": 12771,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleJobChip",
+      "line": 12776,
+      "end_line": 12786,
+      "comparison": "same"
+    },
+    {
+      "name": "renderJobSkillBlocks",
+      "line": 12788,
+      "end_line": 12838,
+      "comparison": "same"
+    },
+    {
+      "name": "openJobBlockModal",
+      "line": 12840,
+      "end_line": 12891,
+      "comparison": "same"
+    },
+    {
+      "name": "closeJobBlockModal",
+      "line": 12893,
+      "end_line": 12897,
+      "comparison": "same"
+    },
+    {
+      "name": "saveJobBlockModal",
+      "line": 12899,
+      "end_line": 12926,
+      "comparison": "same"
+    },
+    {
+      "name": "togglePosition",
+      "line": 12928,
+      "end_line": 12940,
+      "comparison": "same"
+    },
+    {
+      "name": "renderPositionChips",
+      "line": 12942,
+      "end_line": 12951,
+      "comparison": "same"
+    },
+    {
+      "name": "renderBlockView",
+      "line": 12953,
+      "end_line": 12988,
+      "comparison": "same"
+    },
+    {
+      "name": "renderDynamicBlocks",
+      "line": 12990,
+      "end_line": 12994,
+      "comparison": "same"
+    },
+    {
+      "name": "renderBlocksForPerson",
+      "line": 12996,
+      "end_line": 13050,
+      "comparison": "same"
+    },
+    {
+      "name": "refreshDynamicBlocks",
+      "line": 13052,
+      "end_line": 13055,
+      "comparison": "same"
+    },
+    {
+      "name": "openBlockEditModal",
+      "line": 13060,
+      "end_line": 13115,
+      "comparison": "same"
+    },
+    {
+      "name": "onCertChange",
+      "line": 13117,
+      "end_line": 13126,
+      "comparison": "same"
+    },
+    {
+      "name": "onSkillsChange",
+      "line": 13128,
+      "end_line": 13137,
+      "comparison": "same"
+    },
+    {
+      "name": "closeBlockEditModal",
+      "line": 13139,
+      "end_line": 13144,
+      "comparison": "same"
+    },
+    {
+      "name": "saveBlockEdit",
+      "line": 13146,
+      "end_line": 13177,
+      "comparison": "same"
+    },
+    {
+      "name": "closeEditModal",
+      "line": 13179,
+      "end_line": 13185,
+      "comparison": "same"
+    },
+    {
+      "name": "openCoverModal",
+      "line": 13194,
+      "end_line": 13246,
+      "comparison": "same"
+    },
+    {
+      "name": "initCoverDrag",
+      "line": 13248,
+      "end_line": 13286,
+      "comparison": "same"
+    },
+    {
+      "name": "closeCoverModal",
+      "line": 13288,
+      "end_line": 13291,
+      "comparison": "same"
+    },
+    {
+      "name": "triggerCoverInput",
+      "line": 13293,
+      "end_line": 13295,
+      "comparison": "same"
+    },
+    {
+      "name": "coverFileSelected",
+      "line": 13297,
+      "end_line": 13304,
+      "comparison": "same"
+    },
+    {
+      "name": "coverDragOver",
+      "line": 13306,
+      "end_line": 13309,
+      "comparison": "same"
+    },
+    {
+      "name": "coverDragLeave",
+      "line": 13311,
+      "end_line": 13313,
+      "comparison": "same"
+    },
+    {
+      "name": "coverDrop",
+      "line": 13315,
+      "end_line": 13323,
+      "comparison": "same"
+    },
+    {
+      "name": "updateCoverPreview",
+      "line": 13325,
+      "end_line": 13342,
+      "comparison": "same"
+    },
+    {
+      "name": "saveCover",
+      "line": 13344,
+      "end_line": 13350,
+      "comparison": "same"
+    },
+    {
+      "name": "removeCover",
+      "line": 13352,
+      "end_line": 13361,
+      "comparison": "same"
+    },
+    {
+      "name": "applyCover",
+      "line": 13363,
+      "end_line": 13374,
+      "comparison": "same"
+    },
+    {
+      "name": "openAvatarModal",
+      "line": 13380,
+      "end_line": 13416,
+      "comparison": "same"
+    },
+    {
+      "name": "closeAvatarModal",
+      "line": 13418,
+      "end_line": 13421,
+      "comparison": "same"
+    },
+    {
+      "name": "triggerAvatarInput",
+      "line": 13423,
+      "end_line": 13425,
+      "comparison": "same"
+    },
+    {
+      "name": "avFileSelected",
+      "line": 13427,
+      "end_line": 13437,
+      "comparison": "same"
+    },
+    {
+      "name": "avDragOver",
+      "line": 13439,
+      "end_line": 13442,
+      "comparison": "same"
+    },
+    {
+      "name": "avDragLeave",
+      "line": 13444,
+      "end_line": 13446,
+      "comparison": "same"
+    },
+    {
+      "name": "avDrop",
+      "line": 13448,
+      "end_line": 13459,
+      "comparison": "same"
+    },
+    {
+      "name": "updateAvatarPreview",
+      "line": 13461,
+      "end_line": 13469,
+      "comparison": "same"
+    },
+    {
+      "name": "saveAvatar",
+      "line": 13471,
+      "end_line": 13515,
+      "comparison": "same"
+    },
+    {
+      "name": "openEditModal",
+      "line": 13517,
+      "end_line": 13532,
+      "comparison": "same"
+    },
+    {
+      "name": "saveEditModal",
+      "line": 13534,
+      "end_line": 13542,
+      "comparison": "same"
+    },
+    {
+      "name": "editProfileHeader",
+      "line": 13545,
+      "end_line": 13608,
+      "comparison": "same"
+    },
+    {
+      "name": "editOrgDetails",
+      "line": 13610,
+      "end_line": 13627,
+      "comparison": "same"
+    },
+    {
+      "name": "_getCoSuggestions",
+      "line": 13630,
+      "end_line": 13634,
+      "comparison": "same"
+    },
+    {
+      "name": "coAutocompleteField",
+      "line": 13636,
+      "end_line": 13645,
+      "comparison": "same"
+    },
+    {
+      "name": "_coAutoInput",
+      "line": 13647,
+      "end_line": 13668,
+      "comparison": "same"
+    },
+    {
+      "name": "onCoInput",
+      "line": 13670,
+      "end_line": 13695,
+      "comparison": "same"
+    },
+    {
+      "name": "selectCoOption",
+      "line": 13697,
+      "end_line": 13702,
+      "comparison": "same"
+    },
+    {
+      "name": "editExperience",
+      "line": 13705,
+      "end_line": 13728,
+      "comparison": "same"
+    },
+    {
+      "name": "expFields",
+      "line": 13706,
+      "end_line": 13716,
+      "comparison": "same"
+    },
+    {
+      "name": "removeExpEntry",
+      "line": 13729,
+      "end_line": 13732,
+      "comparison": "same"
+    },
+    {
+      "name": "addExpEntry",
+      "line": 13733,
+      "end_line": 13746,
+      "comparison": "same"
+    },
+    {
+      "name": "editEducation",
+      "line": 13749,
+      "end_line": 13770,
+      "comparison": "same"
+    },
+    {
+      "name": "eduFields",
+      "line": 13750,
+      "end_line": 13759,
+      "comparison": "same"
+    },
+    {
+      "name": "removeEduEntry",
+      "line": 13771,
+      "end_line": 13774,
+      "comparison": "same"
+    },
+    {
+      "name": "addEduEntry",
+      "line": 13775,
+      "end_line": 13787,
+      "comparison": "same"
+    },
+    {
+      "name": "editSkills",
+      "line": 13824,
+      "end_line": 13844,
+      "comparison": "same"
+    },
+    {
+      "name": "renderSkillTags",
+      "line": 13825,
+      "end_line": 13829,
+      "comparison": "same"
+    },
+    {
+      "name": "filterSkillDropdown",
+      "line": 13846,
+      "end_line": 13873,
+      "comparison": "same"
+    },
+    {
+      "name": "closeSkillDropdownOutside",
+      "line": 13875,
+      "end_line": 13883,
+      "comparison": "same"
+    },
+    {
+      "name": "pickSkillFromDropdown",
+      "line": 13885,
+      "end_line": 13898,
+      "comparison": "same"
+    },
+    {
+      "name": "handleSkillKey",
+      "line": 13900,
+      "end_line": 13911,
+      "comparison": "same"
+    },
+    {
+      "name": "removeSkill",
+      "line": 13912,
+      "end_line": 13918,
+      "comparison": "same"
+    },
+    {
+      "name": "addSkillFromInput",
+      "line": 13919,
+      "end_line": 13924,
+      "comparison": "same"
+    },
+    {
+      "name": "editCourses",
+      "line": 13927,
+      "end_line": 13933,
+      "comparison": "same"
+    },
+    {
+      "name": "openProfile",
+      "line": 13935,
+      "end_line": 13943,
+      "comparison": "same"
+    },
+    {
+      "name": "buildProSections",
+      "line": 13945,
+      "end_line": 14009,
+      "comparison": "same"
+    },
+    {
+      "name": "buildOrgSections",
+      "line": 14011,
+      "end_line": 14067,
+      "comparison": "changed"
+    },
+    {
+      "name": "buildProfileStats",
+      "line": 14069,
+      "end_line": 14072,
+      "comparison": "changed"
+    },
+    {
+      "name": "switchProfileTab",
+      "line": 14077,
+      "end_line": 14226,
+      "comparison": "changed"
+    },
+    {
+      "name": "actContent",
+      "line": 14151,
+      "end_line": 14202,
+      "comparison": "added"
+    },
+    {
+      "name": "switchProfileActivityMenu",
+      "line": 14228,
+      "end_line": 14294,
+      "comparison": "added"
+    },
+    {
+      "name": "actContent",
+      "line": 14267,
+      "end_line": 14288,
+      "comparison": "added"
+    },
+    {
+      "name": "buildProfileProductsTab",
+      "line": 14296,
+      "end_line": 14343,
+      "comparison": "added"
+    },
+    {
+      "name": "toggleStatusDropdown",
+      "line": 14346,
+      "end_line": 14368,
+      "comparison": "same"
+    },
+    {
+      "name": "closeDD",
+      "line": 14361,
+      "end_line": 14366,
+      "comparison": "same"
+    },
+    {
+      "name": "updateSidebarStatusBadge",
+      "line": 14370,
+      "end_line": 14383,
+      "comparison": "added"
+    },
+    {
+      "name": "setProfileStatus",
+      "line": 14385,
+      "end_line": 14390,
+      "comparison": "changed"
+    },
+    {
+      "name": "toggleProfileStatus",
+      "line": 14392,
+      "end_line": 14402,
+      "comparison": "changed"
+    },
+    {
+      "name": "buildProfile",
+      "line": 14404,
+      "end_line": 14568,
+      "comparison": "changed"
+    },
+    {
+      "name": "openEventDetail",
+      "line": 14570,
+      "end_line": 14579,
+      "comparison": "same"
+    },
+    {
+      "name": "buildEventDetail",
+      "line": 14581,
+      "end_line": 14729,
+      "comparison": "same"
+    },
+    {
+      "name": "confirmRegisterEvent",
+      "line": 14731,
+      "end_line": 14744,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleEvShareMenu",
+      "line": 14746,
+      "end_line": 14771,
+      "comparison": "same"
+    },
+    {
+      "name": "copyEvLink",
+      "line": 14773,
+      "end_line": 14783,
+      "comparison": "same"
+    },
+    {
+      "name": "shareEvToFeed",
+      "line": 14785,
+      "end_line": 14836,
+      "comparison": "same"
+    },
+    {
+      "name": "submitShareEvToFeed",
+      "line": 14838,
+      "end_line": 14870,
+      "comparison": "same"
+    },
+    {
+      "name": "sendEvToContact",
+      "line": 14872,
+      "end_line": 14907,
+      "comparison": "same"
+    },
+    {
+      "name": "submitSendEvToContact",
+      "line": 14909,
+      "end_line": 14924,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleSaveEvent",
+      "line": 14926,
+      "end_line": 14938,
+      "comparison": "same"
+    },
+    {
+      "name": "backFromEventDetail",
+      "line": 14940,
+      "end_line": 14947,
+      "comparison": "same"
+    },
+    {
+      "name": "openPostComposer",
+      "line": 14991,
+      "end_line": 14996,
+      "comparison": "same"
+    },
+    {
+      "name": "closePostComposer",
+      "line": 14998,
+      "end_line": 15004,
+      "comparison": "same"
+    },
+    {
+      "name": "updateComposerCount",
+      "line": 15006,
+      "end_line": 15014,
+      "comparison": "same"
+    },
+    {
+      "name": "submitPost",
+      "line": 15016,
+      "end_line": 15072,
+      "comparison": "changed"
+    },
+    {
+      "name": "openNewMessageModal",
+      "line": 15078,
+      "end_line": 15117,
+      "comparison": "same"
+    },
+    {
+      "name": "closeNewMessageModal",
+      "line": 15119,
+      "end_line": 15122,
+      "comparison": "same"
+    },
+    {
+      "name": "filterNewMsgSuggestions",
+      "line": 15124,
+      "end_line": 15139,
+      "comparison": "same"
+    },
+    {
+      "name": "selectNewMsgRecipient",
+      "line": 15141,
+      "end_line": 15153,
+      "comparison": "same"
+    },
+    {
+      "name": "updateNewMsgSend",
+      "line": 15155,
+      "end_line": 15160,
+      "comparison": "same"
+    },
+    {
+      "name": "sendNewMessage",
+      "line": 15162,
+      "end_line": 15237,
+      "comparison": "changed"
+    },
+    {
+      "name": "openMobileDrawer",
+      "line": 15239,
+      "end_line": 15243,
+      "comparison": "same"
+    },
+    {
+      "name": "closeMobileDrawer",
+      "line": 15244,
+      "end_line": 15248,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleUserMenu",
+      "line": 15250,
+      "end_line": 15256,
+      "comparison": "same"
+    },
+    {
+      "name": "closeUserMenu",
+      "line": 15258,
+      "end_line": 15260,
+      "comparison": "same"
+    },
+    {
+      "name": "doLogout",
+      "line": 15262,
+      "end_line": 15270,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleNotifDropdown",
+      "line": 15279,
+      "end_line": 15313,
+      "comparison": "same"
+    },
+    {
+      "name": "closeNotifMobileOverlay",
+      "line": 15315,
+      "end_line": 15318,
+      "comparison": "same"
+    },
+    {
+      "name": "renderNotificationsMobile",
+      "line": 15320,
+      "end_line": 15337,
+      "comparison": "same"
+    },
+    {
+      "name": "readNotifMobile",
+      "line": 15339,
+      "end_line": 15348,
+      "comparison": "same"
+    },
+    {
+      "name": "renderNotifications",
+      "line": 15350,
+      "end_line": 15367,
+      "comparison": "same"
+    },
+    {
+      "name": "readNotif",
+      "line": 15369,
+      "end_line": 15380,
+      "comparison": "same"
+    },
+    {
+      "name": "markAllRead",
+      "line": 15382,
+      "end_line": 15386,
+      "comparison": "same"
+    },
+    {
+      "name": "updateNotifBadge",
+      "line": 15388,
+      "end_line": 15395,
+      "comparison": "same"
+    },
+    {
+      "name": "openInpersonCourse",
+      "line": 15470,
+      "end_line": 15478,
+      "comparison": "same"
+    },
+    {
+      "name": "buildInpersonCourse",
+      "line": 15480,
+      "end_line": 15613,
+      "comparison": "changed"
+    },
+    {
+      "name": "toggleSaveInpersonCourse",
+      "line": 15615,
+      "end_line": 15621,
+      "comparison": "same"
+    },
+    {
+      "name": "backFromInpersonCourse",
+      "line": 15623,
+      "end_line": 15630,
+      "comparison": "same"
+    },
+    {
+      "name": "handleViewCourse",
+      "line": 15632,
+      "end_line": 15639,
+      "comparison": "same"
+    },
+    {
+      "name": "openCourse",
+      "line": 15641,
+      "end_line": 15700,
+      "comparison": "same"
+    },
+    {
+      "name": "buildCoursePlayer",
+      "line": 15702,
+      "end_line": 15761,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleChapter",
+      "line": 15763,
+      "end_line": 15766,
+      "comparison": "same"
+    },
+    {
+      "name": "selectLesson",
+      "line": 15768,
+      "end_line": 15792,
+      "comparison": "same"
+    },
+    {
+      "name": "renderLessonContent",
+      "line": 15794,
+      "end_line": 15842,
+      "comparison": "same"
+    },
+    {
+      "name": "toggleComplete",
+      "line": 15844,
+      "end_line": 15899,
+      "comparison": "same"
+    },
+    {
+      "name": "triggerStandardCourseCert",
+      "line": 15901,
+      "end_line": 15909,
+      "comparison": "same"
+    },
+    {
+      "name": "backToAcademy",
+      "line": 15911,
+      "end_line": 15922,
+      "comparison": "same"
+    },
+    {
+      "name": "openVideoComposer",
+      "line": 15942,
+      "end_line": 15954,
+      "comparison": "same"
+    },
+    {
+      "name": "closeVideoComposer",
+      "line": 15956,
+      "end_line": 15965,
+      "comparison": "same"
+    },
+    {
+      "name": "onVideoSelected",
+      "line": 15967,
+      "end_line": 16001,
+      "comparison": "same"
+    },
+    {
+      "name": "goToVideoStep2",
+      "line": 16003,
+      "end_line": 16012,
+      "comparison": "same"
+    },
+    {
+      "name": "goToVideoStep1",
+      "line": 16014,
+      "end_line": 16017,
+      "comparison": "same"
+    },
+    {
+      "name": "updateVideoCount",
+      "line": 16019,
+      "end_line": 16027,
+      "comparison": "same"
+    },
+    {
+      "name": "submitVideoPost",
+      "line": 16029,
+      "end_line": 16068,
+      "comparison": "changed"
+    },
+    {
+      "name": "openMutualConnections",
+      "line": 16072,
+      "end_line": 16091,
+      "comparison": "same"
+    },
+    {
+      "name": "showMutualModal",
+      "line": 16093,
+      "end_line": 16124,
+      "comparison": "same"
+    },
+    {
+      "name": "openSendMessageModal",
+      "line": 16127,
+      "end_line": 16152,
+      "comparison": "same"
+    },
+    {
+      "name": "closeSendMessageModal",
+      "line": 16154,
+      "end_line": 16158,
+      "comparison": "same"
+    },
+    {
+      "name": "submitSendMessage",
+      "line": 16160,
+      "end_line": 16175,
+      "comparison": "same"
+    },
+    {
+      "name": "ignoreInvitation",
+      "line": 16177,
+      "end_line": 16181,
+      "comparison": "same"
+    },
+    {
+      "name": "acceptInvitation",
+      "line": 16183,
+      "end_line": 16196,
+      "comparison": "same"
+    },
+    {
+      "name": "refreshInvSection",
+      "line": 16198,
+      "end_line": 16207,
+      "comparison": "same"
+    },
+    {
+      "name": "openInvitationsPage",
+      "line": 16209,
+      "end_line": 16244,
+      "comparison": "same"
+    },
+    {
+      "name": "renderReceivedList",
+      "line": 16246,
+      "end_line": 16267,
+      "comparison": "same"
+    },
+    {
+      "name": "renderSentList",
+      "line": 16269,
+      "end_line": 16289,
+      "comparison": "same"
+    },
+    {
+      "name": "switchInvTab",
+      "line": 16291,
+      "end_line": 16296,
+      "comparison": "same"
+    },
+    {
+      "name": "ignoreInvitationPage",
+      "line": 16297,
+      "end_line": 16301,
+      "comparison": "same"
+    },
+    {
+      "name": "acceptInvitationPage",
+      "line": 16303,
+      "end_line": 16307,
+      "comparison": "same"
+    },
+    {
+      "name": "withdrawInvitation",
+      "line": 16309,
+      "end_line": 16312,
+      "comparison": "same"
+    },
+    {
+      "name": "updateTabCount",
+      "line": 16314,
+      "end_line": 16325,
+      "comparison": "same"
+    },
+    {
+      "name": "sendInvite",
+      "line": 16328,
+      "end_line": 16361,
+      "comparison": "same"
+    },
+    {
+      "name": "openPhotoComposer",
+      "line": 16395,
+      "end_line": 16408,
+      "comparison": "same"
+    },
+    {
+      "name": "closePhotoComposer",
+      "line": 16410,
+      "end_line": 16414,
+      "comparison": "same"
+    },
+    {
+      "name": "onPhotosSelected",
+      "line": 16416,
+      "end_line": 16447,
+      "comparison": "same"
+    },
+    {
+      "name": "goToPhotoStep2",
+      "line": 16449,
+      "end_line": 16465,
+      "comparison": "same"
+    },
+    {
+      "name": "goToPhotoStep1",
+      "line": 16467,
+      "end_line": 16470,
+      "comparison": "same"
+    },
+    {
+      "name": "updatePhotoCount",
+      "line": 16472,
+      "end_line": 16480,
+      "comparison": "same"
+    },
+    {
+      "name": "submitPhotoPost",
+      "line": 16482,
+      "end_line": 16525,
+      "comparison": "changed"
+    },
+    {
+      "name": "carouselGoTo",
+      "line": 16529,
+      "end_line": 16537,
+      "comparison": "same"
+    },
+    {
+      "name": "carouselPrev",
+      "line": 16538,
+      "end_line": 16538,
+      "comparison": "same"
+    },
+    {
+      "name": "carouselNext",
+      "line": 16539,
+      "end_line": 16539,
+      "comparison": "same"
+    },
+    {
+      "name": "currentSection",
+      "line": 16556,
+      "end_line": 16560,
+      "comparison": "added"
+    },
+    {
+      "name": "liftSearch",
+      "line": 16561,
+      "end_line": 16571,
+      "comparison": "added"
+    },
+    {
+      "name": "sync",
+      "line": 16573,
+      "end_line": 16578,
+      "comparison": "added"
+    },
+    {
+      "name": "queue",
+      "line": 16579,
+      "end_line": 16579,
+      "comparison": "added"
+    },
+    {
+      "name": "addNetworkHeading",
+      "line": 16592,
+      "end_line": 16600,
+      "comparison": "added"
+    },
+    {
+      "name": "run",
+      "line": 16603,
+      "end_line": 16603,
+      "comparison": "added"
+    },
+    {
+      "name": "syncViewport",
+      "line": 16614,
+      "end_line": 16619,
+      "comparison": "added"
+    },
+    {
+      "name": "carryInto",
+      "line": 16646,
+      "end_line": 16654,
+      "comparison": "added"
+    },
+    {
+      "name": "isOpen",
+      "line": 16686,
+      "end_line": 16689,
+      "comparison": "added"
+    },
+    {
+      "name": "closeAll",
+      "line": 16690,
+      "end_line": 16697,
+      "comparison": "added"
+    },
+    {
+      "name": "sync",
+      "line": 16701,
+      "end_line": 16723,
+      "comparison": "added"
+    }
+  ],
+  "removed_from_v21": [
+    {
+      "name": "openMyActivity",
+      "v21_line": 5795,
+      "v21_end_line": 5803
+    },
+    {
+      "name": "setActivityFilter",
+      "v21_line": 5805,
+      "v21_end_line": 5808
+    },
+    {
+      "name": "buildMyActivity",
+      "v21_line": 5835,
+      "v21_end_line": 5892
+    }
+  ]
+}

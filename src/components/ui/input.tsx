@@ -1,31 +1,21 @@
-import type { InputHTMLAttributes } from "react";
+"use client";
 
+import { useId, useState, type InputHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
-type InputProps = InputHTMLAttributes<HTMLInputElement> & {
-  label?: string;
-  error?: string;
-};
-
-export function Input({ className, error, id, label, ...props }: InputProps) {
+type InputProps = InputHTMLAttributes<HTMLInputElement> & { label?: string; error?: string };
+export function Input({ className, error, id, label, type, required, "aria-describedby": describedBy, ...props }: InputProps) {
+  const generatedId = useId();
+  const fieldId = id ?? generatedId;
+  const [visible, setVisible] = useState(false);
   return (
-    <label className="block" htmlFor={id}>
-      {label ? (
-        <span className="mb-[6px] block text-[13.8px] font-semibold leading-[1.15] text-weldoo-ink">
-          {label}
-        </span>
-      ) : null}
-      <input
-        aria-invalid={Boolean(error)}
-        className={cn(
-          "h-10 w-full rounded-weldoo-sm border border-weldoo-border-light bg-weldoo-bg px-4 text-sm outline-none transition placeholder:text-weldoo-muted/60 focus:border-weldoo-indigo focus:bg-white focus:ring-4 focus:ring-weldoo-indigo/10",
-          error && "border-red-300 focus:border-red-500 focus:ring-red-500/10",
-          className,
-        )}
-        id={id}
-        {...props}
-      />
-      {error ? <p className="mt-1.5 text-xs font-medium text-red-600">{error}</p> : null}
-    </label>
+    <div className="torch-field-group">
+      {label ? <label className="torch-field-label" htmlFor={fieldId}>{label}{required && !label.endsWith("*") ? " *" : ""}</label> : null}
+      <div className="torch-field-wrap">
+        <input {...props} aria-invalid={Boolean(error)} aria-describedby={[describedBy, error && `${fieldId}-error`].filter(Boolean).join(" ") || undefined} className={cn("torch-field", type === "password" && "torch-field-password", className)} id={fieldId} required={required} type={type === "password" && visible ? "text" : type} />
+        {type === "password" ? <button className="torch-password-toggle" type="button" aria-label={visible ? "Hide password" : "Show password"} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? "Hide" : "Show"}</button> : null}
+      </div>
+      {error ? <p className="torch-field-error" id={`${fieldId}-error`}>{error}</p> : null}
+    </div>
   );
 }

@@ -1,0 +1,9 @@
+# V23 E04 — Tarjeta destacada, filas compactas y filtros inferiores en móvil
+
+Implementada y verificada en local. Hasta 760px: un evento destacado con imagen 16/7, título 18px y View details sólido; los siguientes son filas con miniatura 72x72, título antes de fecha y ubicación. Se ocultan en filas el badge de imagen y el botón duplicado; la tarjeta sigue abriendo el detalle. Desde 761px se recuperan tarjetas en dos columnas y desde 961px tres. Búsqueda móvil sobre una fila horizontal de filtros y acciones, con márgenes 16px.
+
+Los filtros se convierten en panel inferior de ancho completo, fondo oscuro, asa decorativa, radio superior 20px y máximo 70dvh. Se renderizan mediante portal al body para evitar recorte por la fila horizontal. Bloqueo de scroll de fondo, Tab/Shift+Tab dentro del panel, Escape/fondo y devolución de foco sin salto; campos móviles a 16px. No se añaden botones de cierre ni opciones distintas de la referencia.
+
+Navegador aislado: 320/390/760/761/960/961/1440 sin desbordamiento. Primer evento en columna y siguientes en fila hasta 760, miniatura fija 72; desde 761 todos vuelven a columna. Búsqueda por encima de filtros en móvil. Country a 390px mide 390px y termina en el borde inferior; a 320px mide 320px y termina en 740px de alto del viewport. Portal al body, scroll bloqueado, Tab circular, cierre de fondo restaura Country y overflow original. TypeScript/lint y espacios correctos. Dimensión restaurada.
+
+Evidencias assets/v23-e04-mobile-events.jpg y assets/v23-e04-filter-sheet.jpg. La capa final móvil de la referencia también añade People a Network; se incorpora el encabezado móvil omitido en N07. Esta corrección breve está incluida en este intervalo, sin duplicar dedicación. Los permisos de Create event se revisan en E13 y la activación discovery sigue pendiente de E02.

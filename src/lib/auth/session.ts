@@ -1,6 +1,8 @@
+import { readWithVerifiedUser } from "@/lib/auth/verified-read";
+import { cache } from "react";
 import { redirect } from "next/navigation";
-import type { User } from "@supabase/supabase-js";
 
+import { getNotificationDropdownData, type NotificationDropdownData } from "@/lib/notifications/queries";
 import { getUnreadContactRequestCount } from "@/lib/contact/queries";
 import { getUnreadMessageCount } from "@/lib/messages/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -18,7 +20,7 @@ export type CurrentProfile = Pick<
   | "status"
 >;
 
-async function getCurrentProfileByUserId(userId: string): Promise<CurrentProfile | null> {
+const getCurrentProfileByUserId = cache(async (userId: string): Promise<CurrentProfile | null> => {
   try {
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase
@@ -35,9 +37,10 @@ async function getCurrentProfileByUserId(userId: string): Promise<CurrentProfile
   } catch {
     return null;
   }
-}
+});
 
-export async function getCurrentUser() {
+// Request-scoped only: never share authentication results between users.
+export const getCurrentUser = cache(async () => {
   try {
     const supabase = await createSupabaseServerClient();
     const {
@@ -53,7 +56,7 @@ export async function getCurrentUser() {
   } catch {
     return null;
   }
-}
+});
 
 export async function requireUser(redirectTo = "/dashboard") {
   const user = await getCurrentUser();
@@ -86,70 +89,21 @@ export async function requireCompletedOnboarding() {
   return { profile, user };
 }
 
-type SupabaseServerClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
-
-export async function getAppShellAuthForUser(
-  user: User,
-  profile?: CurrentProfile | null,
-  supabaseClient?: SupabaseServerClient,
-) {
-  const supabase = supabaseClient ?? (await createSupabaseServerClient());
-  let currentProfile = profile;
-
-  if (currentProfile === undefined) {
-    const { data: profileData } = await supabase
-      .from("profiles")
-      .select("id, profile_type, status, display_name, headline, avatar_url, location, onboarding_completed")
-      .eq("id", user.id)
-      .maybeSingle();
-    currentProfile = (profileData ?? null) as CurrentProfile | null;
-  }
-
-  profile = currentProfile;
-  let avatarUrl = profile?.avatar_url ?? null;
-  let publicProfileHref: string | null = null;
-
-  if (profile?.profile_type === "professional") {
-    publicProfileHref = `/professionals/${profile.id}`;
-  }
-
-  const entityPromise =
-    profile?.profile_type === "company"
-      ? supabase
-          .from("companies")
-          .select("id, logo_url")
-          .eq("owner_profile_id", profile.id)
-          .maybeSingle()
-      : profile?.profile_type === "training_provider"
-        ? supabase
-            .from("training_providers")
-            .select("id, logo_url")
-            .eq("owner_profile_id", profile.id)
-            .maybeSingle()
-        : Promise.resolve({ data: null });
-  const unreadContactRequestPromise = getUnreadContactRequestCount(supabase, profile?.id);
-  const unreadMessagePromise = getUnreadMessageCount(supabase, profile?.id);
-
-  const [entityResult, unreadContactRequestResult, unreadMessageResult] = await Promise.all([
-    entityPromise,
-    unreadContactRequestPromise,
-    unreadMessagePromise,
-  ]);
-
-  if (profile?.profile_type === "company") {
-    const company = entityResult.data as Pick<Tables<"companies">, "id" | "logo_url"> | null;
-    publicProfileHref = company?.id ? `/companies/${company.id}` : null;
-    avatarUrl = company?.logo_url ?? avatarUrl;
-  }
-
-  if (profile?.profile_type === "training_provider") {
-    const provider = entityResult.data as Pick<
-      Tables<"training_providers">,
-      "id" | "logo_url"
-    > | null;
-    publicProfileHref = provider?.id ? `/training-providers/${provider.id}` : null;
-    avatarUrl = provider?.logo_url ?? avatarUrl;
-  }
+export const getAppShellIdentity = cache(async () => {
+  const supabase = await createSupabaseServerClient();
+  const result = await readWithVerifiedUser(supabase, async id => {
+    const { data, error } = await supabase.from("profiles")
+      .select("id, profile_type, status, display_name, headline, avatar_url, location, onboarding_completed, companies!companies_owner_profile_id_fkey(id, logo_url), training_providers!training_providers_owner_profile_id_fkey(id, logo_url)")
+      .eq("id", id).maybeSingle();
+    if (error) throw error;
+    return data as unknown as (CurrentProfile & { companies: Pick<Tables<"companies">, "id" | "logo_url">[]; training_providers: Pick<Tables<"training_providers">, "id" | "logo_url">[] }) | null;
+  }, getCurrentUser);
+  if (!result) return undefined;
+  const { user, data: profile } = result;
+  const first = <T,>(value: T | T[] | null | undefined): T | null => Array.isArray(value) ? value[0] ?? null : value ?? null;
+  const organisation = profile?.profile_type === "company" ? first(profile.companies) : profile?.profile_type === "training_provider" ? first(profile.training_providers) : null;
+  const avatarUrl = organisation?.logo_url ?? profile?.avatar_url ?? null;
+  const publicProfileHref = profile?.profile_type === "professional" ? `/professionals/${profile.id}` : organisation?.id ? `/${profile?.profile_type === "company" ? "companies" : "training-providers"}/${organisation.id}` : null;
 
   return {
     avatarUrl,
@@ -159,31 +113,29 @@ export async function getAppShellAuthForUser(
     location: profile?.location ?? null,
     profileId: profile?.id ?? user.id,
     publicProfileHref,
-    unreadContactRequestCount: unreadContactRequestResult,
-    unreadMessageCount: unreadContactRequestResult + unreadMessageResult,
     onboardingCompleted: profile?.onboarding_completed ?? false,
     profileType: profile?.profile_type ?? null,
     status: profile?.status ?? null,
   };
-}
+});
 
-export async function getAppShellAuth() {
+// Header counters are not on the critical path for section content.
+export const getAppShellAuth = cache(async () => {
   const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error || !user) {
-    return undefined;
-  }
-
-  const { data: profileData } = await supabase
-    .from("profiles")
-    .select("id, profile_type, status, display_name, headline, avatar_url, location, onboarding_completed")
-    .eq("id", user.id)
-    .maybeSingle();
-  const profile = (profileData ?? null) as CurrentProfile | null;
-
-  return getAppShellAuthForUser(user, profile, supabase);
-}
+  const [identity, counters] = await Promise.all([
+    getAppShellIdentity(),
+    readWithVerifiedUser(supabase, async id => {
+      const [contact, messages, notificationData] = await Promise.all([
+        getUnreadContactRequestCount(supabase, id).catch(() => undefined),
+        getUnreadMessageCount(supabase, id).catch(() => undefined),
+        getNotificationDropdownData(supabase, id).catch((): NotificationDropdownData => ({ items: [], unreadCount: 0, unavailable: true })),
+      ]);
+      return { contact, messages, notificationData };
+    }, getCurrentUser),
+  ]);
+  if (!identity || !counters || counters.user.id !== identity.profileId) return undefined;
+  const { contact, messages, notificationData } = counters.data;
+  return { ...identity, notificationData, unreadContactRequestCount: contact,
+    unreadMessageCount: contact !== undefined && messages !== undefined ? contact + messages : undefined,
+    unreadMessageCountUnavailable: contact === undefined || messages === undefined };
+});
