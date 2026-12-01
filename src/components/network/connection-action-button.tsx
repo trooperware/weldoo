@@ -38,7 +38,7 @@ export function ConnectionActionButton({ item, recipientAvatarUrl, recipientInit
   const outline = `${base} border-[1.5px] border-weldoo-border-light bg-white text-weldoo-slate ${size === "card" ? "torch-mobile:border-weldoo-indigo torch-mobile:text-sm torch-mobile:font-bold torch-mobile:text-weldoo-indigo" : ""} hover:border-weldoo-indigo hover:text-weldoo-indigo hover:bg-weldoo-indigo/[0.04] hover:shadow-torch-ring`;
   const refresh = () => startRefresh(() => router.refresh());
 
-  async function perform(action: "send" | "accept" | "cancel" | "reject") {
+  async function perform(action: "send" | "accept" | "reject") {
     if (inFlight.current || busy) return;
     if (action !== "send" && !state.connectionId) { refresh(); return; }
     if (action === "send" && requestMessage.trim().length > 300) { setMessage("Connection note is too long."); return; }
@@ -57,9 +57,7 @@ export function ConnectionActionButton({ item, recipientAvatarUrl, recipientInit
   if (!item.canConnect) return null;
   const error = message ? <p className="mt-torch-8 text-size-caption font-medium text-red-600" role="alert">{message}</p> : null;
   if (state.status === "accepted") return <><button className={`${base} border-[1.5px] border-weldoo-indigo bg-weldoo-indigo/[0.06] text-weldoo-indigo`} disabled type="button"><span aria-hidden="true">✓</span> Connected</button>{error}</>;
-  if (state.status === "pending_sent") return <><button aria-label="Pending invitation. Cancel invitation" className={`${base} group border-[1.5px] border-weldoo-border-light bg-weldoo-muted/10 text-weldoo-muted hover:border-red-200 hover:bg-red-50 hover:text-red-700`} disabled={busy} onClick={() => void perform("cancel")} type="button">
-    {pendingAction === "cancel" ? "Cancelling…" : <><span className="group-hover:hidden"><span aria-hidden="true">◷ </span>Pending</span><span className="hidden group-hover:inline">Cancel</span></>}
-  </button>{error}</>;
+  if (state.status === "pending_sent") return <span aria-label="Pending invitation" className={`${base} border-[1.5px] border-weldoo-border-light bg-weldoo-muted/10 text-weldoo-muted`}><span aria-hidden="true">◷</span> Pending</span>;
   if (state.status === "pending_received") return <><div className={`flex items-center gap-torch-8 ${size === "card" ? "mt-torch-12 w-full" : ""}`}>
     <button className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md px-torch-8 text-size-ui font-semibold text-weldoo-muted hover:text-weldoo-ink disabled:opacity-60" disabled={busy} onClick={() => void perform("reject")} type="button">{pendingAction === "reject" ? "Ignoring…" : "Ignore"}</button>
     <button className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full border-[1.5px] border-weldoo-indigo px-torch-16 text-size-ui font-semibold text-weldoo-indigo hover:bg-weldoo-indigo hover:text-white disabled:opacity-60" disabled={busy} onClick={() => void perform("accept")} type="button">{pendingAction === "accept" ? "Accepting…" : "Accept"}</button>
