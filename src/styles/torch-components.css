@@ -319,9 +319,9 @@
   .torch-route-grip>span { width:var(--torch-space-40); height:var(--torch-sheet-handle-height); border-radius:var(--torch-radius-pill); background:var(--torch-grip); }
   .torch-route-grip>button { position:absolute; right:var(--torch-space-8); top:0; width:var(--torch-h-touch); height:var(--torch-h-touch); font-size:var(--torch-fs-title); color:var(--torch-muted); z-index:var(--torch-z-raised); }
   .torch-route-content { flex:1; min-height:0; height:auto; }
-  .torch-route-sheet .torch-app-topbar,.torch-route-sheet [aria-label="Mobile navigation"],.torch-route-sheet [data-sheet-back] { display:none; }
+  .torch-route-sheet .torch-app-topbar,.torch-route-sheet [aria-label="Mobile navigation"],.torch-route-sheet:not([data-full-page]) [data-sheet-back] { display:none; }
   .torch-route-sheet [data-weldoo-page-content] { padding-bottom:0; }
-  .torch-route-sheet [data-weldoo-page-content]>main { padding-top:0; }
+  .torch-route-sheet:not([data-full-page]) [data-weldoo-page-content]>main { padding-top:0; }
   .torch-event-cta { position:fixed; inset:auto 0 var(--layout-mobile-nav-height); display:flex; flex-direction:row; gap:var(--torch-space-10); padding:var(--torch-space-12) var(--torch-space-16); margin:0; border-top:var(--torch-bw-hair) solid var(--torch-borderl); background:var(--torch-white); z-index:var(--torch-z-sticky); }
   .torch-route-sheet .torch-event-cta { bottom:0; padding-bottom:calc(var(--torch-space-12) + env(safe-area-inset-bottom,0px)); }
   .torch-event-cta>button,.torch-event-cta>a { flex:1; margin:0; min-height:var(--torch-h-cta-m); height:var(--torch-h-cta-m); min-width:0; padding-inline:var(--torch-space-8); border-radius:var(--torch-radius-cta); font-size:var(--torch-fs-cta-m); line-height:1.1; }
@@ -333,7 +333,7 @@
  }
 }
 
-@layer utilities { @media (width <= 760px) { .torch-route-sheet [data-sheet-back] { display:none; } .torch-route-sheet [data-weldoo-page-content]>main { padding-top:0; } } }
+@layer utilities { @media (width <= 760px) { .torch-route-sheet:not([data-full-page]) [data-sheet-back] { display:none; } .torch-route-sheet:not([data-full-page]) [data-weldoo-page-content]>main { padding-top:0; } } }
 
 @layer components { @media (width > 760px) { .torch-job-sheet { display:none; } } }
 
@@ -393,4 +393,19 @@
   .torch-type-tag-pro { background:rgba(61,61,180,.08); color:#3d3db4; border-color:rgba(61,61,180,.15); }
   .torch-type-tag-co { background:rgba(66,184,212,.08); color:#1f7f99; border-color:rgba(66,184,212,.2); }
   .torch-type-tag-sch { background:rgba(92,232,180,.1); color:#127a55; border-color:rgba(92,232,180,.25); }
+}
+
+/* Event details retain the same navigation and background at every width. */
+@layer components {
+ .torch-route-sheet[data-full-page] { background:var(--torch-bg); }
+ body:has(dialog[open]) .torch-route-sheet[data-full-page][open] [aria-label="Mobile navigation"] { visibility:visible; }
+ @media (width <= 760px) {
+  .torch-route-sheet[data-full-page] { top:0; height:100dvh; border-radius:0; }
+  .torch-route-sheet[data-full-page] .torch-route-grip { display:none; }
+  .torch-route-sheet[data-full-page] .torch-app-topbar,
+  .torch-route-sheet[data-full-page] [aria-label="Mobile navigation"] { display:block; }
+  .torch-route-sheet[data-full-page] [data-sheet-back] { display:inline-flex; }
+  .torch-route-sheet[data-full-page] [data-weldoo-page-content]>main { padding-top:var(--torch-space-16); }
+  .torch-route-sheet[data-full-page] .torch-event-cta { bottom:var(--layout-mobile-nav-height); }
+ }
 }

@@ -308,6 +308,7 @@ export async function getEventsListing(
     )
     .eq("status", "published")
     .eq("type", "sector_event")
+    .or(`ends_at.gt.${new Date().toISOString()},and(ends_at.is.null,starts_at.gt.${new Date().toISOString()}),and(ends_at.is.null,starts_at.is.null)`)
     .order("starts_at", { ascending: true, nullsFirst: false })
     .order("published_at", { ascending: false, nullsFirst: false })
     .limit(100);

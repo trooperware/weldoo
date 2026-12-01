@@ -5,6 +5,6 @@ import { getAppShellAuth } from "@/lib/auth/session";
 export default async function EventDetailOverlay(props: Parameters<typeof EventDetailPage>[0]) {
   const [auth, content] = await Promise.all([getAppShellAuth(), EventDetailPage(props)]);
   // Calling the page directly does not run its community layout. Restore the
-  // shell inside the overlay; RouteSheet hides it for the mobile bottom sheet.
-  return <RouteSheet title="Event details"><AppShell auth={auth}>{content}</AppShell></RouteSheet>;
+  // shell inside a full-page overlay, including mobile navigation.
+  return <RouteSheet title="Event details" fullPage><AppShell auth={auth}>{content}</AppShell></RouteSheet>;
 }

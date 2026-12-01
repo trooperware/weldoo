@@ -1,5 +1,6 @@
 "use client";
 import { MobileCreateLink } from "@/components/ui/mobile-controls";
+import { SearchField } from "@/components/ui/search-field";
 import { DateRange } from "@/components/ui/date-range";
 
 import Link from "next/link";
@@ -177,9 +178,9 @@ export function EventsFilters({ selection, countries, cities, languages, canMana
     <form ref={formRef} action="/events" aria-label="Filter events" method="get" className="torch-events-filter-form min-w-0 flex-wrap items-center gap-torch-8" onSubmit={event => { event.preventDefault(); navigate(latest.current, true); }}>
       <input name="view" type="hidden" value={draft.view}/><input name="month" type="hidden" value={draft.month}/>
       {Object.entries({ mode: f.mode, from: f.from, to: f.to, country: f.country, city: f.city, language: f.language, location: f.location, topic: f.topic }).map(([key, value]) => value ? <input key={key} name={key} type="hidden" value={value}/> : null)}
-        <label className={`torch-events-search order-2 flex min-h-11 min-w-[130px] max-w-full flex-1 items-center gap-torch-8 rounded-lg border-[1.5px] bg-white px-torch-12 text-weldoo-muted focus-within:border-weldoo-indigo torch-mobile:order-2 torch-mobile:mx-0 torch-mobile:min-h-0 torch-mobile:h-torch-field-m torch-mobile:mt-0 torch-mobile:flex-none torch-mobile:rounded-xl torch-mobile:border-0 torch-mobile:bg-[var(--torch-bg2)] ${f.query ? "border-weldoo-indigo" : "border-weldoo-border"}`}>
-          <Icon kind="search"/><input aria-label="Search events" className="min-h-10 w-full min-w-0 bg-transparent text-size-meta torch-mobile:text-size-lead text-weldoo-ink outline-none" maxLength={120} name="q" onChange={event => change({ query: event.target.value || undefined }, true)} placeholder="Search events…" type="search" value={f.query ?? ""}/>
-        </label>
+        <div className="torch-events-search order-2 min-w-0 flex-1">
+          <SearchField aria-label="Search events" maxLength={120} name="q" onChange={event => change({ query: event.target.value || undefined }, true)} placeholder="Search events…" value={f.query ?? ""}/>
+        </div>
       <div className="torch-events-chips order-1 flex min-w-0 flex-wrap items-center gap-torch-8 torch-mobile:w-full torch-mobile:flex-nowrap torch-mobile:overflow-x-auto torch-mobile:px-0 torch-mobile:pt-0 torch-mobile:pb-0 [scrollbar-width:none]">
         {(["mode", "date", "country", "city", "language"] as const).map(key => <div className="relative max-w-full shrink-0" key={key}>
           <button disabled={!discoveryEnabled&&key!=="mode"} title={!discoveryEnabled&&key!=="mode"?"This event filter is not available yet.":undefined} aria-label={`${labels[key]}${isActive(key) && key !== "date" ? `: ${buttonLabel(key)}` : ""}`} aria-expanded={open === key} aria-controls={open === key ? `${id}-${key}` : undefined} aria-haspopup="dialog" ref={element => { triggers.current[key] = element; }} className={`torch-mobile:h-torch-chip-m torch-mobile:rounded-torch-chip torch-mobile:text-size-ui torch-mobile:font-semibold torch-mobile:shadow-none inline-flex ${key === "date" ? "py-torch-6 leading-torch-1-4" : "h-8"} max-w-full items-center gap-torch-6 rounded-full disabled:cursor-not-allowed disabled:opacity-50 border-[1.5px] px-torch-12 text-size-meta shadow-weldoo-sm transition ${focus} ${isActive(key) || open === key ? "border-weldoo-indigo bg-weldoo-indigo/[0.08] font-semibold text-weldoo-indigo" : "border-weldoo-border-light bg-white font-medium text-weldoo-ink hover:border-[var(--torch-border-focus)] hover:text-weldoo-indigo"}`} onClick={() => toggle(key)} onKeyDown={event => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setOpen(key); } }} type="button">
