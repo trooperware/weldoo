@@ -1,5 +1,4 @@
 import { PostVideo } from "@/components/feed/post-video";
-import { AccountTypeBadge } from "@/components/ui/account-type-badge";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { EventFeedPreview } from "@/components/events/event-feed-preview";
 import type { SharedEventPreview } from "@/lib/events/feed-sharing";
@@ -121,7 +120,6 @@ export function FeedPostCard({
                 {displayName}
               </span>
             )}
-            <AccountTypeBadge type={author?.profile_type} />
           </div>
           {author?.headline ? (
             <p className="truncate text-size-meta leading-torch-1-4 text-weldoo-slate torch-mobile:text-size-meta">

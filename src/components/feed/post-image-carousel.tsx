@@ -32,7 +32,7 @@ export function PostImageCarousel({ imageUrls }: PostImageCarouselProps) {
   };
 
   return (
-    <div aria-label="Post photos" aria-roledescription="carousel" role="region" className="mt-torch-6 overflow-hidden bg-[var(--torch-ink)]">
+    <div aria-label="Post photos" aria-roledescription="carousel" role="region" className="relative mt-torch-6 overflow-hidden">
       <div className="relative overflow-hidden">
         <div
           className="flex transition-transform duration-torch-slow ease-out"
@@ -85,7 +85,7 @@ export function PostImageCarousel({ imageUrls }: PostImageCarouselProps) {
           </svg>
         </button>
       </div>
-      <div className="flex justify-center gap-0 bg-black">
+      <div className="absolute inset-x-0 bottom-1 z-torch-raised flex justify-center gap-0">
         {safeImages.map((imageUrl, index) => (
           <button
             aria-label={`Show image ${index + 1}`}
@@ -95,7 +95,7 @@ export function PostImageCarousel({ imageUrls }: PostImageCarouselProps) {
             onClick={() => goTo(index)}
             type="button"
           >
-            <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${visibleIndex === index ? "bg-white" : "bg-white/40"}`} />
+            <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.6)] ${visibleIndex === index ? "bg-white" : "bg-white/40"}`} />
           </button>
         ))}
       </div>
