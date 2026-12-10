@@ -17,8 +17,8 @@ export function ProfileHeaderEditor({values,bio,about=false,initialOpen=false}:{
  function edit<K extends keyof ProfessionalIdentity>(key:K,value:ProfessionalIdentity[K]){setDraft(previous=>({...previous,[key]:value}));}
  async function save(){
    if(lock.current)return;
-   const identity={...draft,birthday:draft.birthday?'2000'+draft.birthday.slice(4):''};
-   if(!about&&(!identitySchema.safeParse(identity).success || (identity.years!==null && identity.years>50 && identity.years!==values.years))){setError('Check your name, contact details, experience and birthday.');return;}
+   const identity=draft;
+   if(!about&&(!identitySchema.safeParse(identity).success || (identity.years!==null && identity.years>50 && identity.years!==values.years))){setError('Check your name, contact details, and experience.');return;}
    lock.current=true;setBusy(true);setError('');
    try{
      const response=await fetch('/api/profile/section',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -28,7 +28,7 @@ export function ProfileHeaderEditor({values,bio,about=false,initialOpen=false}:{
    }catch{setError('Saving could not be confirmed. Reopen your profile before trying again.');}
    finally{lock.current=false;setBusy(false);}
  }
- function field(key:'firstName'|'lastName'|'headline'|'location'|'email'|'phone'|'postalCode'|'country'|'birthday',label:string,type='text'){
+ function field(key:'firstName'|'lastName'|'headline'|'location'|'email'|'phone'|'country',label:string,type='text'){
    return <label className="torch-field-label min-w-0">{label}<input className="torch-field mt-torch-6" type={type} required={key==='firstName'}
      value={draft[key]} onChange={event=>{const value=event.target.value;edit(key,value);}}/></label>;
  }
@@ -42,9 +42,11 @@ export function ProfileHeaderEditor({values,bio,about=false,initialOpen=false}:{
          {field('headline','Job title')}<OrganisationNameInput value={draft.company} inputClassName="torch-field" onChange={(company,id)=>setDraft(previous=>({...previous,company,organisationId:id??null}))}/>
          <label className="torch-field-label">Years of experience<input className="torch-field mt-torch-6" type="number" min={0} max={Math.max(50,values.years??0)} step={1} value={draft.years??''} onChange={e=>edit('years',e.target.value===''?null:e.target.valueAsNumber)}/></label>
          <ProfileLanguagePicker value={draft.languages} onChange={value=>edit('languages',value)}/>
-         {field('email','Email','email')}{field('phone','Phone number','tel')}
-         {field('postalCode','Postal code')}{field('location','Location')}
-         {field('country','Country / Region')}{field('birthday','Birthday','date')}
+         {field('location','Location')}{field('country','Country / Region')}
+         <fieldset className="col-span-2 min-w-0 border-t border-weldoo-border-light pt-torch-12">
+           <legend className="text-size-caption font-bold uppercase text-weldoo-slate">Contact information</legend>
+           <div className="grid grid-cols-2 gap-torch-12">{field('email','Email','email')}{field('phone','Phone number','tel')}</div>
+         </fieldset>
        </>}
      </fieldset>{error&&<p role="alert" className="mt-torch-8 text-red-700">{error}</p>}
    </FeedDialog></>;

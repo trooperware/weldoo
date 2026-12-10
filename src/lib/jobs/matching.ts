@@ -15,7 +15,7 @@ export function matchLevel(total:number){
 export type JobMatch={total:number;level:ReturnType<typeof matchLevel>;skills:number;experience:number;languages:number};
 export function calculateMatch(person:Candidate,job:Requirements):JobMatch{
   let skills=0, experience=0, languages=0;
-  if(job.professional_roles.length){
+  if(job.professional_roles.length && person.years_experience != null && person.languages.length){
     if(job.professional_roles.some(role=>person.professional_roles.includes(role))){
       const required=jobRequirementsForForm(job).filter(item=>item.skill);
       const known=mergeSavedSkills(person.skill_declarations,person).filter(item=>item.skill);
@@ -24,7 +24,7 @@ export function calculateMatch(person:Candidate,job:Requirements):JobMatch{
       if(required.length)skills+=30*hits/required.length;
       else if(!job.skill_requirements?.length)skills+=15;
     }
-    const years=person.years_experience??0;
+    const years=person.years_experience;
     if(job.minimum_years!==null||job.ideal_years!==null){
       const minimum=job.minimum_years??0;
       if(years>=(job.ideal_years??minimum))experience=25;
