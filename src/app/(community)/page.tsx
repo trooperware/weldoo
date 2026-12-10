@@ -96,13 +96,13 @@ export default async function Home() {
               <label className="sr-only" htmlFor="home-invite-email">Colleague&apos;s email</label>
               <input
                 aria-describedby="home-invite-availability"
-                className="mb-torch-8 h-[38px] w-full rounded-weldoo-sm border-[1.5px] border-[var(--torch-border)] bg-weldoo-bg px-torch-12 text-size-meta text-weldoo-slate placeholder:text-weldoo-muted disabled:cursor-not-allowed disabled:opacity-60"
+                className="mb-torch-8 h-[35px] w-full rounded-weldoo-sm border-[1.5px] border-[var(--torch-border)] bg-white px-torch-12 text-[13px] text-weldoo-slate placeholder:text-weldoo-muted disabled:cursor-not-allowed disabled:opacity-60"
                 disabled
                 id="home-invite-email"
                 placeholder="colleague@company.com"
                 type="email"
               />
-              <Button aria-describedby="home-invite-availability" className="h-[38px] w-full px-torch-12 text-size-meta shadow-none!" disabled>
+              <Button aria-describedby="home-invite-availability" className="h-[33px]! w-full rounded-torch-sm! px-torch-12 text-[12.5px]! shadow-none!" disabled>
                 Send invitation
               </Button>
               <p className="mt-torch-10 text-center text-xs leading-torch-1-4 text-weldoo-muted" id="home-invite-availability">

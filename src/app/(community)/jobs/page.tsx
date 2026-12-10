@@ -1,7 +1,8 @@
 import {currentFreemium} from "@/lib/plans/freemium";
 import {freemiumJob} from "@/lib/jobs/freemium";
-import {JobMatchIndicator} from "@/components/jobs/job-match";
+import {JobMatchHighlight} from "@/components/jobs/job-match";
 import {readJobMatches,type JobMatch} from "@/lib/jobs/matching";
+import { HiddenEmployerIcon } from "@/components/jobs/job-detail-logo";
 import {JobDetailPanel} from "@/components/jobs/job-detail-panel";
 import { MobileCreateLink } from "@/components/ui/mobile-controls";
 import { jobFormV23Enabled } from "@/lib/jobs/form-v23";
@@ -243,8 +244,8 @@ function JobLogo({ job }: { job: JobListItem }) {
   const initial = company?.name?.slice(0, 1).toUpperCase() ?? "W";
 
   return (
-    <div className="flex h-[46px] w-[46px] shrink-0 items-center justify-center overflow-hidden rounded-torch-sm border border-weldoo-border-light bg-white text-xl font-extrabold text-weldoo-indigo">
-      {company?.logo_url ? (
+    <div className="flex h-[46px] w-[46px] shrink-0 items-center justify-center overflow-hidden rounded-torch-sm border border-weldoo-border-light bg-white text-xl font-extrabold text-weldoo-indigo data-[hidden]:bg-weldoo-bg-strong data-[hidden]:text-weldoo-muted" data-hidden={job.employerHidden || undefined}>
+      {job.employerHidden ? <HiddenEmployerIcon/> : company?.logo_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img alt="" className="h-full w-full object-contain" src={company.logo_url} />
       ) : (
@@ -267,6 +268,7 @@ function JobCard({
   activeDesktopOnly?: boolean;
   job: JobListItem;
 }) {
+  const salary = formatSalary(job);
   const searchText = [
     job.title,
     job.description,
@@ -291,12 +293,12 @@ function JobCard({
   return (
     <Link
       className={[
-        "group relative flex items-start gap-torch-12 torch-mobile:rounded-torch-lg torch-mobile:border-0 torch-mobile:bg-white torch-mobile:p-torch-14 border-b border-weldoo-border-light px-torch-16 py-torch-14 transition hover:bg-weldoo-bg-strong torch-wide:px-torch-16",
+        "group relative flex items-start gap-torch-12 torch-mobile:rounded-torch-lg torch-mobile:border-0 torch-mobile:bg-white torch-mobile:p-torch-14 border-b border-weldoo-border-light px-torch-16 py-torch-14 transition hover:bg-weldoo-bg-strong torch-wide:px-[18px]",
         active && activeDesktopOnly
-          ? "torch-wide:bg-torch-indigo-tint torch-wide:before:absolute torch-wide:before:bottom-0 torch-wide:before:left-0 torch-wide:before:top-0 torch-wide:before:w-[3px] torch-wide:before:rounded-r-sm torch-wide:before:bg-weldoo-indigo"
+          ? "torch-wide:bg-[rgba(58,58,252,.11)] torch-wide:before:absolute torch-wide:before:bottom-0 torch-wide:before:left-0 torch-wide:before:top-0 torch-wide:before:w-[3px] torch-wide:before:rounded-r-sm torch-wide:before:bg-weldoo-indigo"
           : "",
         active && !activeDesktopOnly
-          ? "torch-wide:bg-torch-indigo-tint torch-wide:before:absolute torch-wide:before:bottom-0 torch-wide:before:left-0 torch-wide:before:top-0 torch-wide:before:w-[3px] torch-wide:before:rounded-r-sm torch-wide:before:bg-weldoo-indigo"
+          ? "torch-wide:bg-[rgba(58,58,252,.11)] torch-wide:before:absolute torch-wide:before:bottom-0 torch-wide:before:left-0 torch-wide:before:top-0 torch-wide:before:w-[3px] torch-wide:before:rounded-r-sm torch-wide:before:bg-weldoo-indigo"
           : "",
       ].join(" ")}
       data-job-card
@@ -305,23 +307,23 @@ function JobCard({
     >
       <JobLogo job={job} />
       <div className="min-w-0 flex-1">
-        <h2 className="mb-torch-2 line-clamp-2 text-size-body-long font-bold text-weldoo-ink transition group-hover:text-weldoo-indigo" title={job.title}>
+        <h2 className="mb-[3px] line-clamp-2 torch-wide:line-clamp-1 text-size-body-long font-bold text-weldoo-ink transition group-hover:text-weldoo-indigo" title={job.title}>
           {job.title}
         </h2>
         <p className="mb-px text-size-meta font-medium text-weldoo-ink">
           {job.employerHidden?<span className="select-none blur-sm">Company Name</span>:job.company?.name ?? "Weldoo company"}
         </p>
-        <p className="mb-torch-6 flex items-center gap-torch-4 text-size-meta text-weldoo-muted">
+        <p className="mb-[5px] flex items-center gap-torch-4 text-[12px] text-weldoo-muted">
           <LocationIcon className="h-3 w-3 shrink-0" />
           <span>
             {job.location ?? job.company?.location ?? "Location not set"}
           </span>
         </p>
-        <p className="mb-torch-6 text-size-meta font-semibold text-weldoo-slate">{formatSalary(job) ?? "Salary not specified"}</p>
-        <p className="mt-torch-6 text-size-caption text-weldoo-muted">
+        {salary ? <p className="mb-torch-4 text-[12px] font-semibold text-weldoo-slate">{salary}</p> : null}
+        <p className="mt-[5px] text-[11px] text-weldoo-muted">
           {formatPostedDate(job.published_at, job.created_at)}
         </p>
-        <JobMatchIndicator match={match}/>
+        <JobMatchHighlight match={match}/>
       </div>
     </Link>
   );
@@ -384,7 +386,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
 
   return (
     <>
-      <main className="mx-auto max-w-[1128px] px-0 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-0 torch-wide:px-torch-16 torch-wide:pb-20 torch-wide:pt-torch-24">
+      <main className="mx-auto max-w-[1160px] px-0 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-0 torch-wide:px-torch-16 torch-wide:pb-20 torch-wide:pt-[28px]">
         <div className="mb-torch-16 flex flex-wrap items-center justify-between gap-torch-12 torch-mobile:mb-0 torch-mobile:border-b torch-mobile:border-weldoo-border-light torch-mobile:bg-white torch-mobile:pt-torch-12">
           <h1 className="sr-only">
             Jobs
@@ -404,7 +406,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
             {(appShellAuth?.profileType === "company" || (jobFormV23Enabled() && appShellAuth?.profileType === "training_provider")) ? <MobileCreateLink label="Post a job" href={jobFormV23Enabled() ? `/jobs/create?returnTo=${encodeURIComponent(getJobsHref(filters))}` : companyJobHref(null,getJobsHref(filters))}/> : null}
             </div>
             <div className="torch-jobs-search-controls"><JobSearchFilter/>{advancedEnabled?<JobsAdvancedFilter filters={filters} resultCount={listing.totalCount}/>:null}</div>
-            {(appShellAuth?.profileType === "company" || (jobFormV23Enabled() && appShellAuth?.profileType === "training_provider")) ? <Link className="hidden torch-wide:inline-flex min-h-11 items-center justify-center gap-torch-8 rounded-full bg-weldoo-indigo px-torch-16 text-xs font-semibold text-white hover:brightness-110" href={jobFormV23Enabled() ? `/jobs/create?returnTo=${encodeURIComponent(getJobsHref(filters))}` : companyJobHref(null,getJobsHref(filters))}>+ Post a job</Link> : null}
+            {(appShellAuth?.profileType === "company" || (jobFormV23Enabled() && appShellAuth?.profileType === "training_provider")) ? <Link className="v29-create ml-auto hidden torch-wide:inline-flex" href={jobFormV23Enabled() ? `/jobs/create?returnTo=${encodeURIComponent(getJobsHref(filters))}` : companyJobHref(null,getJobsHref(filters))}>+ Post a job</Link> : null}
           </div>
         </div>
 

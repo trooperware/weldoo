@@ -23,7 +23,7 @@ export function AuthCard({
   const isAccessPage = Boolean(activeTab);
 
   return (
-    <main className={`${isAccessPage ? styles.access : ""} flex min-h-screen items-center justify-center overflow-hidden bg-[var(--torch-bg)] p-torch-24 torch-mobile:p-0`}>
+    <main data-auth className={`${isAccessPage ? styles.access : ""} flex min-h-screen items-center justify-center overflow-hidden bg-[var(--torch-bg)] p-torch-24 torch-mobile:p-0`}>
       {isAccessPage ? <div aria-hidden="true" className={styles.decoration} /> : null}
       <section className={`${styles.section} w-full max-w-[448px]`}>
         <div className={`${styles.card} overflow-hidden rounded-torch-fab border border-weldoo-border-light bg-white shadow-weldoo-xl torch-mobile:min-h-screen torch-mobile:rounded-none torch-mobile:border-0 torch-mobile:bg-transparent torch-mobile:shadow-none`}>

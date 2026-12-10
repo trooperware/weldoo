@@ -16,7 +16,7 @@ export function EventPlatformField({ initialValue, value, onChange, virtual, err
   function select(next: string) { setLocalValue(next); onChange?.(next); }
   const chip = "min-h-11 rounded-full border-[1.5px] px-torch-14 text-size-meta font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-weldoo-indigo";
   return <fieldset aria-describedby={`event-platform-hint${error ? " event-platform-error" : ""}`} className="min-w-0 torch-wide:col-span-2" id="event-eventPlatform">
-    <legend className="mb-torch-8 torch-field-label">Platform</legend>
+    <legend className="torch-field-label">Platform</legend>
     <input name="eventPlatform" type="hidden" value={selected}/>
     <div className="flex flex-wrap gap-torch-8">
       <button className={`${chip} cursor-not-allowed border-weldoo-border-light bg-weldoo-bg text-weldoo-muted`} disabled type="button" title="Weldoo rooms are not available yet.">Weldoo</button>

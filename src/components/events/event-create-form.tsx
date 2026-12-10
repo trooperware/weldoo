@@ -30,20 +30,20 @@ const initialValues = (): EventCreateValues => ({ eventPlatform: "", eventAddres
 const list = (value: string) => [...new Set(value.split(/[,\n]/).map(item => item.trim()).filter(Boolean))];
 
 function FormatIcon({ virtual }: { virtual: boolean }) {
-  return <svg aria-hidden="true" className="mx-auto mb-torch-8 h-6 w-6 text-weldoo-indigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{virtual ? <><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></> : <><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></>}</svg>;
+  return <svg aria-hidden="true" className="mx-auto mb-[18px] h-10 w-10 text-weldoo-indigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{virtual ? <><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></> : <><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></>}</svg>;
 }
 
 function Tags({ name, value, custom, onCustom, onChange, error }: { name: "topics" | "weldingProcesses"; value: string; custom: string; onCustom: (value: string) => void; onChange: (value: string) => void; error?: string }) {
   const selected = list(value);
   function add() { onChange(list(`${value},${custom}`).join(", ")); onCustom(""); }
   return <fieldset className="min-w-0" aria-describedby={error ? "event-create-errors" : undefined}>
-    <legend className="torch-field-label">{labels[name]} <span className="font-normal text-weldoo-muted">(optional)</span></legend>
+    <legend className="torch-field-label">{labels[name]} <span className="font-normal">(optional)</span></legend>
     {selected.length ? <ul className="mb-torch-8 flex flex-wrap gap-torch-6">{selected.map(item => <li className="max-w-full" key={item}><button aria-label={`Remove ${name === "topics" ? "topic" : "process"}: ${item}`} className={`inline-flex min-h-11 max-w-full items-center gap-torch-8 rounded-full border border-[var(--torch-border)] bg-white px-torch-12 text-left text-size-meta font-medium text-weldoo-slate hover:border-weldoo-indigo ${focus}`} onClick={() => onChange(selected.filter(other => other !== item).join(", "))} type="button"><span className="min-w-0 [overflow-wrap:anywhere]">{item}</span><span aria-hidden="true">×</span></button></li>)}</ul> : null}
     <div className="flex min-w-0 items-start gap-torch-8">
       <div className="min-w-0 flex-1"><Input aria-describedby={error ? "event-create-errors" : `${name}-hint`} aria-label={`Add ${labels[name].toLowerCase()}`} className={`min-w-0 flex-1 ${fieldStyle}`} id={`event-${name}`} maxLength={100} onChange={event => onCustom(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); add(); } }} placeholder={name === "topics" ? "e.g. TIG Welding, EN ISO 9606-1" : "e.g. TIG, MIG/MAG"} value={custom} error={error}/></div>
-      <button className={`inline-flex min-h-11 shrink-0 items-center rounded-lg border-[1.5px] border-dashed border-[var(--torch-border-focus)] px-torch-14 text-size-meta font-semibold text-weldoo-muted hover:border-weldoo-indigo hover:text-weldoo-indigo ${focus}`} onClick={add} type="button">+ Add</button>
+      <button className={`inline-flex h-10 torch-mobile:h-11 shrink-0 items-center rounded-torch-sm border-[1.5px] border-dashed border-[var(--torch-border-focus)] px-torch-14 text-size-meta font-semibold text-weldoo-muted hover:border-weldoo-indigo hover:text-weldoo-indigo ${focus}`} onClick={add} type="button">+ Add</button>
     </div>
-    <p className="mt-torch-6 text-xs text-weldoo-muted" id={`${name}-hint`}>Up to 24 items, 100 characters each. Commas separate items.</p>
+    <p className="sr-only" id={`${name}-hint`}>Up to 24 items, 100 characters each. Commas separate items.</p>
   </fieldset>;
 }
 
@@ -132,8 +132,8 @@ function EventCreateEditor({ viewerId, metadataEnabled, platformEnabled = false,
       <fieldset className="min-w-0 space-y-torch-16 rounded-torch-md border border-weldoo-border-light bg-white p-torch-20 torch-wide:p-torch-24" disabled={!ready || pending || coverUploading}>
         <legend className="sr-only">Event details</legend>
         <fieldset><legend className="sr-only">Event format</legend><div className="grid grid-cols-2 gap-torch-12">
-          {(["in_person", "virtual"] as const).map(mode => <label className={`relative min-w-0 cursor-pointer rounded-torch-cta border-2 px-torch-12 py-torch-20 text-center transition focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-weldoo-indigo ${values.mode === mode ? "border-weldoo-indigo bg-[var(--torch-bg2)]" : "border-weldoo-border-light bg-white hover:border-weldoo-indigo"}`} key={mode}>
-            <input className="peer sr-only" name="mode" type="radio" value={mode} checked={values.mode === mode} onChange={() => change("mode", mode)}/><FormatIcon virtual={mode === "virtual"}/><strong className="text-size-ui font-bold text-weldoo-ink">{mode === "virtual" ? "Virtual" : "In person"}</strong>
+          {(["in_person", "virtual"] as const).map(mode => <label className={`relative min-w-0 cursor-pointer rounded-torch-cta border-2 px-torch-12 py-torch-14 text-center transition focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-weldoo-indigo ${values.mode === mode ? "border-weldoo-indigo bg-[var(--torch-bg2)]" : "border-weldoo-border-light bg-white hover:border-weldoo-indigo"}`} key={mode}>
+            <input className="peer sr-only" name="mode" type="radio" value={mode} checked={values.mode === mode} onChange={() => change("mode", mode)}/><FormatIcon virtual={mode === "virtual"}/><strong className="text-size-meta font-bold text-weldoo-ink">{mode === "virtual" ? "Virtual" : "In person"}</strong>
           </label>)}
         </div></fieldset>
 
@@ -150,9 +150,9 @@ function EventCreateEditor({ viewerId, metadataEnabled, platformEnabled = false,
           <Input {...bind("startTime", "Start time")} type="time"/>
           <Input {...bind("endTime", "End time")} type="time"/>
         </div>
-        <p className="text-xs leading-torch-1-4 text-weldoo-muted">Times are shown in {zone}.</p>
+        <p className="sr-only">Times are shown in {zone}.</p>
         <div className="grid min-w-0 grid-cols-2 gap-torch-12"><Input {...bind("capacity")} min={1} max={2147483647} type="number" placeholder="e.g. 50"/><Input {...bind("priceText")} maxLength={80} placeholder="Free / €80"/></div>
-        <Select {...bind("eventLanguage")} disabled={!metadataEnabled} title={metadataEnabled ? undefined : "Event languages are not available yet."}><option value="">Select…</option>{EVENT_FORM_LANGUAGES.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}<option disabled title="Other languages are not available yet." value="other">Other</option></Select>
+        <div className="torch-wide:w-[calc(50%-6px)]"><Select {...bind("eventLanguage")} disabled={!metadataEnabled} title={metadataEnabled ? undefined : "Event languages are not available yet."}><option value="">Select…</option>{EVENT_FORM_LANGUAGES.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}<option disabled title="Other languages are not available yet." value="other">Other</option></Select></div>
         {values.mode === "in_person" ? <>
           <Input {...bind("location")} maxLength={180} placeholder="e.g. Welding Institute Barcelona, Room 3A"/>
           <Input {...bind("eventAddress")} disabled={!locationEnabled} title={locationEnabled ? undefined : "Event addresses are not available yet."} maxLength={240} placeholder="Street and number"/>
@@ -160,7 +160,7 @@ function EventCreateEditor({ viewerId, metadataEnabled, platformEnabled = false,
           {locationEnabled ? <EventMapPreview address={values.eventAddress} city={metadataEnabled ? values.eventCity : ""} country={metadataEnabled ? values.eventCountry : ""}/> : null}
         </> : <div className="space-y-torch-16">{platformEnabled ? <EventPlatformField value={values.eventPlatform} onChange={value => change("eventPlatform", value)} virtual error={notice?.errors?.eventPlatform}/> : null}<div><Input {...bind("onlineUrl", "Meeting URL")} maxLength={500} placeholder="https://…" type="url"/><p className="mt-torch-6 text-xs text-weldoo-muted">Required to publish a virtual event.</p></div></div>}
         {values.mode === "in_person" ? <Input {...bind("externalRegistrationUrl", "Registration URL")} maxLength={500} placeholder="https://your-registration-page.com" type="url"/> : null}
-        {programEnabled ? <><EventAgendaDaysField multipleSlots={values.mode==="in_person"} initialDays={editItem?JSON.parse(values.agendaDays):undefined} detailsEnabled={agendaDetailsEnabled} onChange={value => change("agendaDays", value)} error={notice?.errors?.agendaDays}/><EventSpeakersField initialSpeakers={editItem?.speakers} viewerId={viewerId} photosEnabled={speakerPhotosEnabled} onBlockedChange={setSpeakerBlocked} onChange={value => change("speakers", value)} error={notice?.errors?.speakers}/></> : <div className="space-y-torch-20"><div><p className="torch-field-label">Agenda <span className="font-normal text-weldoo-muted">(optional)</span></p><button className="min-h-11 text-sm font-semibold text-weldoo-muted disabled:opacity-60" disabled title="Structured agenda is not available yet." type="button">+ Add day</button></div><div><p className="torch-field-label">Speakers <span className="font-normal text-weldoo-muted">(optional)</span></p><button className="min-h-11 text-sm font-semibold text-weldoo-muted disabled:opacity-60" disabled title="Event speakers are not available yet." type="button">+ Add speaker</button></div></div>}
+        {programEnabled ? <><EventAgendaDaysField multipleSlots={values.mode==="in_person"} initialDays={editItem?JSON.parse(values.agendaDays):undefined} detailsEnabled={agendaDetailsEnabled} onChange={value => change("agendaDays", value)} error={notice?.errors?.agendaDays}/><EventSpeakersField initialSpeakers={editItem?.speakers} viewerId={viewerId} photosEnabled={speakerPhotosEnabled} onBlockedChange={setSpeakerBlocked} onChange={value => change("speakers", value)} error={notice?.errors?.speakers}/></> : <div className="space-y-torch-20"><div><p className="torch-field-label">Agenda <span className="font-normal">(optional)</span></p><button className="min-h-11 text-sm font-semibold text-weldoo-muted disabled:opacity-60" disabled title="Structured agenda is not available yet." type="button">+ Add day</button></div><div><p className="torch-field-label">Speakers <span className="font-normal">(optional)</span></p><button className="min-h-11 text-sm font-semibold text-weldoo-muted disabled:opacity-60" disabled title="Event speakers are not available yet." type="button">+ Add speaker</button></div></div>}
 
       </fieldset>
       <div className="torch-create-actions mt-torch-20 flex flex-wrap items-center justify-between gap-torch-12">

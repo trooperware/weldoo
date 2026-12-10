@@ -22,7 +22,7 @@ const subscribeToClient = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 
-export function FeedDialog({ className="", children, description, footer, busy = false, size = "default", bodyClassName = "p-torch-20", onOpenChange, open, title, header, mobileMode = "sheet" }: FeedDialogProps) {
+export function FeedDialog({ className="", children, description, footer, busy = false, size = "default", bodyClassName = "px-torch-24 py-torch-20", onOpenChange, open, title, header, mobileMode = "sheet" }: FeedDialogProps) {
   const mounted = useSyncExternalStore(subscribeToClient, clientSnapshot, serverSnapshot);
   const titleId = useId();
   const descriptionId = useId();
@@ -84,15 +84,15 @@ export function FeedDialog({ className="", children, description, footer, busy =
     >
       <div className="torch-dialog-frame">
         <div className="torch-sheet-grip" aria-hidden="true" onPointerDown={event => { if (event.button !== 0) return; dragStart.current = event.clientY; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerUp={event => { if (dragStart.current !== null && event.clientY - dragStart.current > 110 && !busy) onOpenChange(false); dragStart.current = null; }} onPointerCancel={() => { dragStart.current = null; }}><span/></div>
-        {header ? <header className="px-torch-24 pb-torch-16 pt-torch-24"><h2 className="sr-only" id={titleId}>{title}</h2>{header}</header> : <header className="flex shrink-0 items-start justify-between gap-torch-16 border-b border-weldoo-border-light px-torch-20 py-torch-16">
+        {header ? <header className="px-torch-24 pb-torch-16 pt-torch-24"><h2 className="sr-only" id={titleId}>{title}</h2>{header}</header> : <header className="flex shrink-0 items-start justify-between gap-torch-16 border-b border-weldoo-border-light px-torch-24 pb-torch-16 pt-torch-20">
           <div className="min-w-0">
-            <h2 className="text-size-lead font-bold" id={titleId}>{title}</h2>
+            <h2 className="text-[17.6px] font-bold" id={titleId}>{title}</h2>
             {description ? <p className="mt-torch-4 text-size-meta leading-torch-1-4 text-weldoo-slate" id={descriptionId}>{description}</p> : null}
           </div>
-          <button aria-label="Close modal" className="flex h-torch-touch w-torch-touch shrink-0 items-center justify-center rounded-full bg-weldoo-bg text-size-auth-title text-weldoo-slate hover:bg-weldoo-bg-strong" disabled={busy} onClick={() => onOpenChange(false)} type="button">&times;</button>
+          <button aria-label="Close modal" className="flex h-8 w-8 torch-mobile:h-torch-touch torch-mobile:w-torch-touch shrink-0 items-center justify-center rounded-full bg-weldoo-bg text-size-section-title text-weldoo-muted hover:bg-weldoo-bg-strong" disabled={busy} onClick={() => onOpenChange(false)} type="button">&times;</button>
         </header>}
         <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${bodyClassName}`}>{children}</div>
-        {footer ? <footer className={size === "compact" ? "flex shrink-0 justify-end gap-torch-10 px-torch-24 pb-torch-24 pt-torch-16" : "flex shrink-0 justify-end gap-torch-8 border-t border-weldoo-border-light px-torch-20 py-torch-12"}>{footer}</footer> : null}
+        {footer ? <footer className={size === "compact" ? "flex shrink-0 justify-end gap-torch-10 px-torch-24 pb-torch-24 pt-torch-16" : "flex shrink-0 justify-end gap-torch-10 border-t border-weldoo-border-light px-torch-24 py-torch-16"}>{footer}</footer> : null}
       </div>
     </dialog>,
     document.body,

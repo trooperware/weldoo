@@ -134,7 +134,7 @@ export function JobDetailPanel({
     <div className="px-torch-20 py-torch-24 torch-mobile:pt-0 torch-mobile:pb-[calc(110px+env(safe-area-inset-bottom))] torch-wide:px-torch-32 torch-wide:py-torch-32">
       <div className="mb-torch-16 flex flex-wrap items-start justify-between gap-torch-16">
         <div className="flex min-w-0 flex-1 items-center gap-torch-14">
-          <JobDetailLogo name={companyName} src={job.company?.logo_url}/>
+          <JobDetailLogo hidden={job.employerHidden} name={companyName} src={job.company?.logo_url}/>
           <div className="min-w-0">
             <div className="break-words text-size-body font-bold text-weldoo-ink">{job.employerHidden?<span className="select-none blur-sm">Company Name</span>:companyName}</div>
             <div className="mt-torch-2 flex items-center gap-torch-6 text-size-meta text-weldoo-muted">
@@ -143,10 +143,9 @@ export function JobDetailPanel({
             </div>
           </div>
         </div>
-
+        <JobMatchIndicator match={match}/>
       </div>
 
-      <JobMatchIndicator detail match={match}/>
       <h2 className="mb-torch-8 text-2xl torch-mobile:text-size-title torch-mobile:leading-torch-1-2 font-extrabold leading-torch-1-2 tracking-[-0.4px] text-weldoo-ink">
         {job.title}
       </h2>

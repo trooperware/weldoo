@@ -63,7 +63,7 @@ export default async function OnboardingPage() {
         : null);
 
   return (
-    <main className="min-h-screen bg-[var(--torch-bg)] px-torch-16 py-torch-40 torch-wide:px-torch-24 torch-desktop:px-torch-32">
+    <main data-auth className="min-h-screen bg-[var(--torch-bg)] px-torch-16 py-torch-40 torch-wide:px-torch-24 torch-desktop:px-torch-32">
       <section className="mx-auto max-w-3xl rounded-torch-md border border-[var(--torch-border)] bg-white p-torch-24 shadow-weldoo-sm">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-torch-indigo">
           Weldoo onboarding

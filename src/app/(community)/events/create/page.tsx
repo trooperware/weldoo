@@ -34,12 +34,12 @@ export default async function CreateEventPage({ searchParams }: { searchParams?:
 
   return <>
     <main className="px-torch-16 torch-wide:px-torch-20">
-      <div className="mx-auto grid max-w-[680px] grid-cols-1 items-start gap-torch-24 pb-24 pt-torch-24 torch-desktop:max-w-[1128px] torch-desktop:grid-cols-[225px_minmax(0,1fr)]">
+      <div className="mx-auto grid max-w-[680px] grid-cols-1 items-start gap-torch-24 pb-24 pt-[28px] torch-desktop:max-w-[1128px] torch-desktop:grid-cols-[225px_minmax(0,1fr)]">
         <div className="hidden min-w-0 torch-desktop:sticky torch-desktop:top-[calc(var(--layout-shell-header-height)+16px)] torch-desktop:block [&>aside]:flex">
           <NetworkSidebar avatarUrl={auth.avatarUrl} displayName={auth.displayName} email={auth.email} headline={auth.headline} isAuthenticated location={auth.location} onboardingCompleted={auth.onboardingCompleted} profileType={auth.profileType} publicProfileHref={auth.publicProfileHref}/>
         </div>
         <section className="min-w-0">
-          <h1 className="mb-torch-24 text-torch-title torch-mobile:mb-torch-8 text-weldoo-ink">Create event</h1>
+          <h1 className="v29-page-title">Create event</h1>
           <div className="max-w-[680px]">
             <EventCreateForm platformEnabled={eventPlatformEnabled()} locationEnabled={eventLocationEnabled()} speakerPhotosEnabled={eventSpeakerPhotosEnabled()} agendaDetailsEnabled={eventAgendaDetailsEnabled()} programEnabled={eventProgramEnabled()} contentEnabled={eventContentEnabled()} coversEnabled={eventCoversEnabled()} key={auth.profileId} metadataEnabled={eventsDiscoveryEnabled()} provider={provider} returnHref={navigation.href} returnLabel={navigation.label} viewerId={auth.profileId}/>
           </div>

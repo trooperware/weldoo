@@ -1,0 +1,83 @@
+/*
+ * Prototype v29 values.
+ *
+ * torch-tokens.css stays identical to the client's Torch export, so every place
+ * where v29 looks different from Torch is set here. Two Torch values are kept on
+ * purpose: the muted colour (v29's has too little contrast) and the mobile field
+ * sizes, which v29 already shares.
+ */
+:root {
+  --v29-cover: linear-gradient(135deg,#2a2a8a 0%,#3d3db4 35%,#42b8d4 70%,#5ce8b4 100%);
+  --v29-profile-cover: linear-gradient(135deg,#1e1e4a 0%,#3d3db4 40%,#42b8d4 75%,#5ce8b4 100%);
+  --v29-placeholder: #757575;
+}
+
+@layer components {
+  .v29-cover { background:var(--v29-cover); }
+  .v29-profile-cover { position:relative; background:var(--v29-profile-cover); }
+  .v29-profile-cover::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse 70% 100% at 85% 0%,rgba(255,255,255,.1) 0%,transparent 60%); pointer-events:none; }
+
+  /* Form labels. Sign-in, sign-up and onboarding keep theirs in sentence case. */
+  .torch-field-label:where(:not([data-auth] *)) { font-size:12.1px; font-weight:600; line-height:1.4; letter-spacing:.05em; text-transform:uppercase; color:var(--torch-muted); }
+  .torch-field-label :is(input,select,textarea,button,.torch-field-error,.torch-field-help) { letter-spacing:normal; text-transform:none; }
+  .torch-field-label :is(input,select,textarea) { font-weight:400; color:var(--torch-ink); }
+
+  /* Cancel and Save as draft are neutral; Save and Share on detail pages stay indigo. */
+  :is(form,dialog,.torch-create-actions,[data-form-scope]) .torch-button-secondary { border-color:var(--torch-borderl); background:transparent; color:var(--torch-ink); }
+  :is(form,dialog,.torch-create-actions,[data-form-scope]) .torch-button-secondary:hover:not(:disabled) { border-color:var(--torch-muted); background:var(--torch-bg); }
+  :is(form,dialog,.torch-create-actions,[data-form-scope]) .torch-button-secondary[aria-pressed=true] { border-color:var(--torch-indigo); color:var(--torch-indigo); }
+
+  .v29-page-title { margin-bottom:20px; font-size:18px; font-weight:800; line-height:1.2; letter-spacing:-.3px; color:var(--torch-ink); }
+  .v29-create { align-items:center; gap:6px; padding:7px 16px; border-radius:var(--torch-radius-pill); background:var(--torch-indigo); color:var(--torch-white); font-size:13px; font-weight:600; line-height:1.35; }
+  .v29-create:hover { filter:brightness(1.1); }
+
+  .v29-match { position:relative; flex-shrink:0; }
+  .v29-match>summary { gap:5px; cursor:pointer; list-style:none; }
+  .v29-match>summary::-webkit-details-marker { display:none; }
+  .v29-match>summary>svg { opacity:.6; }
+  .v29-match-breakdown { position:absolute; top:calc(100% + 6px); right:0; z-index:var(--torch-z-dropdown); min-width:210px; padding:10px 14px; border-radius:10px; background:var(--torch-ink); color:var(--torch-white); font-size:11.5px; line-height:1.65; box-shadow:0 4px 20px rgba(0,0,0,.2); }
+  .torch-dialog-size-wide { max-width:720px; border-radius:20px; }
+
+  .torch-upload-zone { border-width:2px; }
+  .v29-select { appearance:none; padding-right:36px !important; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366668a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position:right 12px center; background-repeat:no-repeat; background-size:14px; }
+
+  @media (width <= 760px) { .v29-chat-avatar,.v29-chat-heading { display:none; } }
+
+  @media (width > 760px) {
+    .torch-page-grid { padding-top:28px; }
+    .torch-network-search { flex:0 0 191px; }
+    .torch-field:where(:not([data-auth] *)) { height:40px; padding-inline:12px; font-size:13.2px; }
+    .torch-textarea:where(:not([data-auth] *)) { height:auto; min-height:100px; padding:10px 12px; line-height:1.55; }
+    .torch-textarea-composer:where(:not([data-auth] *)) { min-height:var(--torch-textarea-min); padding:var(--torch-space-12) var(--torch-space-14); font-size:inherit; }
+    .torch-select:where(:not([data-auth] *)) { padding-right:36px; }
+    .torch-field:where(:not([data-auth] *))::placeholder { color:var(--v29-placeholder); }
+    .torch-button-md:where(:not([data-auth] *)) { height:38px; font-size:13.2px; font-weight:600; letter-spacing:normal; }
+    .torch-audience-chip { height:27px; padding-inline:14px; border-color:var(--torch-border-focus); font-size:12.5px; }
+    .torch-upload-zone { border-color:var(--torch-border-focus); }
+
+    .torch-messages-layout { padding-block:28px; }
+    .torch-catalog-search,.torch-events-search { flex:0 1 191px; }
+    .torch-event-cta { gap:10px; }
+
+    .v29-inbox-search .torch-search { height:36px; background:var(--torch-bg2); border-color:transparent; font-size:13px; box-shadow:none; }
+    .v29-inbox-filters .torch-filter-chip { height:24px; padding-inline:12px; border:1.5px solid var(--torch-border); box-shadow:none; color:var(--torch-muted); font-size:12px; font-weight:600; }
+    .v29-inbox-filters .torch-filter-chip.active { border-color:var(--torch-indigo); background:var(--torch-indigo); color:var(--torch-white); }
+    .torch-message-row { padding-inline:18px; }
+    .torch-message-avatar,.torch-message-avatar>div { width:46px; height:46px; }
+    .torch-message-heading strong { font-size:13.5px; font-weight:600; }
+    .torch-message-heading time { font-size:11px; }
+    .torch-message-preview { margin-top:3px; font-size:12.5px; line-height:1.4; }
+
+    .torch-chat-message,.torch-chat-message.outgoing { display:grid; grid-template-columns:36px minmax(0,1fr); column-gap:12px; align-items:start; margin-top:20px; margin-bottom:0; }
+    .torch-chat-message.continued { margin-top:8px; }
+    .v29-chat-avatar { grid-row:1 / span 2; display:flex; align-items:center; justify-content:center; overflow:hidden; width:36px; height:36px; margin-top:2px; border-radius:50%; background:var(--torch-g-indigo); color:var(--torch-white); font-size:12px; font-weight:700; }
+    .continued>.v29-chat-avatar { grid-row:1; height:0; margin:0; }
+    .v29-chat-heading { display:flex; align-items:baseline; gap:8px; margin-bottom:4px; font-size:13.5px; color:var(--torch-ink); }
+    .v29-chat-heading time { font-size:12px; color:var(--torch-muted); }
+    .torch-chat-bubble,.incoming>.torch-chat-bubble,.outgoing>.torch-chat-bubble { grid-column:2; max-width:none; padding:0; border-radius:0; background:none; box-shadow:none; color:var(--torch-ink); font-size:14px; line-height:1.65; }
+    .torch-chat-message>.torch-chat-time { display:none; }
+    .torch-chat-compose { gap:10px; padding:14px 18px; }
+    .torch-chat-compose .torch-textarea { min-height:76px; max-height:160px; padding:10px 16px; border:1.5px solid var(--torch-borderl); border-radius:20px; background:var(--torch-bg2); font-size:13.5px; resize:none; }
+    .torch-chat-compose .torch-chat-send { width:40px; height:40px; min-height:40px; padding:0; border-radius:50%; }
+  }
+}

@@ -16,10 +16,10 @@ export function HomeProfileCard({ auth: appShellAuth, identity, profileActionHre
   return (
           <aside aria-label="Your profile" className="hidden min-w-0 torch-desktop:sticky torch-desktop:top-[calc(var(--layout-shell-header-height)+16px)] torch-desktop:block">
             <section className="overflow-hidden rounded-weldoo-md border border-weldoo-border-light bg-white shadow-weldoo-sm transition-shadow hover:shadow-weldoo-md">
-              <div className="h-16 overflow-hidden bg-torch-gradient-ocean"><PublicProfileImage className="h-full w-full object-cover" src={identity?.cover} style={{ objectPosition: `${identity?.coverPosition?.x ?? 50}% ${identity?.coverPosition?.y ?? 50}%` }}/></div>
+              <div className="h-16 overflow-hidden v29-cover"><PublicProfileImage className="h-full w-full object-cover" src={identity?.cover} style={{ objectPosition: `${identity?.coverPosition?.x ?? 50}% ${identity?.coverPosition?.y ?? 50}%` }}/></div>
               <div className="px-torch-16 pb-torch-16">
                 <Avatar
-                  className="relative z-torch-raised -mt-torch-20 mb-torch-10 h-[72px] w-[72px] text-size-auth-title shadow-none!"
+                  className="relative z-torch-raised -mt-[22px] mb-torch-10 h-[72px] w-[72px] text-size-auth-title shadow-none!"
                   initials={cardName.slice(0, 1).toUpperCase()}
                   src={identity?.avatar ?? appShellAuth?.avatarUrl}
                 />

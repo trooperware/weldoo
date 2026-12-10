@@ -40,7 +40,7 @@ export function NetworkCard({ item }: { item: NetworkDirectoryItem }) {
         <p className="mt-torch-4 w-full text-size-caption font-medium leading-torch-1-4 text-weldoo-slate [overflow-wrap:anywhere]" title={item.description ?? undefined}>{item.description?.trim() || ""}</p>
         {item.organisationName?.trim() ? <p className="mt-torch-2 mb-torch-8 w-full text-size-caption leading-torch-1-4 text-weldoo-muted [overflow-wrap:anywhere]">{item.organisationName}</p> : null}
         <div className="pointer-events-auto relative z-torch-raised mt-auto w-full pt-torch-4">
-          <MutualConnectionsButton count={item.mutualCount} name={item.name} profileId={item.targetProfileId} />
+          <MutualConnectionsButton muted count={item.mutualCount} name={item.name} profileId={item.targetProfileId} />
           {item.canConnect ? (
             <ConnectionActionButton item={item} recipientAvatarUrl={item.avatarUrl} recipientInitials={item.initials} recipientName={item.name} recipientRole={[item.description,item.organisationName].filter(Boolean).join(" · ")} />
           ) : null}

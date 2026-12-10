@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from "react";
 
+import { useFreemium } from "@/components/plans/freemium";
 import { FeedCommentTrigger } from "@/components/feed/feed-comment-trigger";
 
 type FeedPostCountsProps = {
   profileActivity?: boolean;
   commentCount: number;
   initialLikeCount: number;
+  /** On small screens the action buttons already show the counts. */
+  actionsVisible?: boolean;
   postId: string;
 };
 
@@ -25,8 +28,11 @@ export function FeedPostCounts({
   profileActivity = false,
   commentCount,
   initialLikeCount,
+  actionsVisible = false,
   postId,
 }: FeedPostCountsProps) {
+  // Freemium members cannot use the actions, so they keep this row to read comments.
+  const hideOnMobile = !useFreemium() && actionsVisible;
   const [likeCount, setLikeCount] = useState(initialLikeCount);
   const [visibleCommentCount, setVisibleCommentCount] = useState(commentCount);
 
@@ -67,7 +73,7 @@ export function FeedPostCounts({
   if (profileActivity) return <footer className="flex items-center justify-between px-torch-16 py-torch-8 text-xs text-weldoo-muted"><span aria-label={likeCount+" "+(likeCount===1?"like":"likes")}>{likeCount} {likeCount===1?"like":"likes"}</span><span>{visibleCommentCount} {visibleCommentCount===1?"comment":"comments"}</span></footer>;
 
   return (
-    <footer className="flex items-center justify-between px-torch-16 py-torch-8 torch-mobile:px-torch-16 torch-mobile:pt-torch-10 torch-mobile:pb-torch-6 torch-mobile:text-size-meta text-xs tracking-[-0.01em] text-weldoo-muted">
+    <footer className={`flex items-center justify-between px-torch-16 py-torch-8 torch-mobile:px-torch-16 torch-mobile:pt-torch-10 torch-mobile:pb-torch-6 torch-mobile:text-size-meta text-xs tracking-[-0.01em] text-weldoo-muted ${hideOnMobile ? "torch-mobile:hidden" : ""}`}>
       <div className="flex min-h-[18px] items-center">
         {likeCount > 0 ? (
           <span aria-label={`${likeCount} ${likeCount === 1 ? "like" : "likes"}`} className="flex items-center gap-torch-2">

@@ -5,6 +5,7 @@
 @import "../styles/torch-theme.css";
 @import "../styles/torch-components.css";
 @import "../components/events/events-calendar.css";
+@import "../styles/v29.css";
 
 @font-face {
   font-family: "Albert Sans";
@@ -31,9 +32,13 @@
   --foreground: var(--torch-ink);
   --layout-header-height: var(--torch-h-topbar);
   --layout-header-max-width: 1200px;
-  --layout-deploy-bar-height: 28px;
-  --layout-shell-header-height: calc(var(--layout-header-height) + var(--layout-deploy-bar-height) + 1px);
+  --layout-shell-header-height: calc(var(--layout-header-height) + 1px);
   --layout-mobile-nav-height: calc(var(--torch-h-tabbar) + env(safe-area-inset-bottom, 0px));
+}
+
+@media (width > 760px) {
+  /* Prototype v29: 64px including the border. */
+  :root { --layout-header-height: 63px; }
 }
 
 
@@ -151,12 +156,12 @@ select {
 
 /* V23 Academy compact course rows, matching the prototype's 760px breakpoint. */
 @media (max-width: 760px) {
-  .v23-academy-grid { grid-template-columns: minmax(0, 1fr); gap: var(--torch-space-10); padding: var(--torch-space-12) var(--torch-space-16) 0; }
+  .v23-academy-grid { grid-template-columns: minmax(0, 1fr); gap: var(--torch-space-10); padding: 0 var(--torch-space-16); }
   .v23-academy-card { flex-direction: row; gap: var(--torch-space-12); padding: var(--torch-space-12); border: 0; border-radius: var(--torch-radius-lg); }
   .v23-academy-cover { width: 96px; height: 96px; border-radius: var(--torch-radius-md); aspect-ratio: auto; }
   .v23-academy-badges { top: auto; bottom: 6px; left: 6px; right: 6px; }
   .v23-academy-type { display: none; }
-  .v23-academy-level { width: 100%; justify-content: center; min-height: 20px; padding: 0 var(--torch-space-6); font-size: var(--torch-fs-badge); }
+  .v23-academy-level { width: 100%; justify-content: center; min-height: 18px; padding: 0 var(--torch-space-4); font-size: 9px; letter-spacing: .03em; }
   .v23-academy-body { min-width: 0; justify-content: center; gap: var(--torch-space-4); padding: 0; }
   .v23-academy-body h2 { font-size: var(--torch-fs-body); line-height: var(--torch-leading-1-2); }
   .v23-academy-body > p, .v23-academy-body > a { display: none; }

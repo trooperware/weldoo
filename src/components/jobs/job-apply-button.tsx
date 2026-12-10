@@ -45,7 +45,7 @@ function formatDate(value: string) {
 }
 
 const jobActionButtonClass =
-  "inline-flex min-h-11 items-center justify-center rounded-full px-torch-20 text-size-caption font-semibold leading-none tracking-[-0.01em] transition";
+  "inline-flex h-10 items-center justify-center rounded-full px-torch-24 text-size-ui font-bold leading-none tracking-[-0.01em] transition";
 
 const primaryJobActionButtonClass =
   "bg-torch-gradient-indigo text-white shadow-torch-cta hover:brightness-105";

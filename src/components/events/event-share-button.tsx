@@ -62,7 +62,7 @@ export function EventShareButton({ eventId, event, viewer, canShare = false, can
   return <>
     {sendOpen && viewer ? <EventSendContact eventId={eventId} viewerId={viewer.id} open onOpenChange={open=>{setSendOpen(open);if(!open)trigger.current?.focus();}} onSent={names=>{setMessage(`Sent to ${names.join(", ")}`);setManualLink("");}}/> : null}
     {feedOpen && event && viewer ? <EventFeedComposer event={event} viewer={viewer} onClose={()=>{setFeedOpen(false);trigger.current?.focus();}} onShared={()=>{setMessage("Shared to your feed");setManualLink("");}}/> : null}
-    <button disabled={disabled} data-compact-mobile={compactMobile||undefined} data-premium="post" aria-label="Share event" aria-expanded={Boolean(position)||mobileOpen} aria-haspopup="true" className="inline-flex min-h-11 w-full items-center justify-center gap-torch-8 rounded-xl border-[1.5px] border-weldoo-indigo px-torch-20 text-size-body-long font-semibold text-weldoo-indigo hover:bg-weldoo-indigo/5 disabled:opacity-60 disabled:cursor-not-allowed" onClick={() => {
+    <button disabled={disabled} data-compact-mobile={compactMobile||undefined} data-premium="post" aria-label="Share event" aria-expanded={Boolean(position)||mobileOpen} aria-haspopup="true" className="inline-flex min-h-11 w-full items-center justify-center gap-torch-8 rounded-torch-md border-[1.5px] border-weldoo-indigo px-torch-20 text-[14.3px] font-semibold text-weldoo-indigo hover:bg-weldoo-indigo/5 disabled:opacity-60 disabled:cursor-not-allowed" onClick={() => {
       if (mobile) { setMobileOpen(true); return; }
       if (position) { close(); return; }
       const rect = trigger.current!.getBoundingClientRect();

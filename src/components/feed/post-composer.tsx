@@ -903,7 +903,7 @@ export function PostComposer({ avatarUrl, displayName, initial, videoPublishingE
             data-premium="post" onClick={() => openComposer("text")}
             type="button"
           >
-            Share something with the community...
+            Share something…
           </button>
         </div>
 

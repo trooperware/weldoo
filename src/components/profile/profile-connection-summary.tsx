@@ -8,7 +8,7 @@ export async function ProfileConnectionSummary({supabase,viewerId,targetId,name}
  if(!viewerId)return null;
  if(viewerId===targetId){
   const count=await getOwnProfileConnectionCount(supabase,targetId);
-  return <span className="text-size-ui font-semibold text-weldoo-indigo">{count===null?'—':count.toLocaleString('en')} connections</span>;
+  return <span className="text-size-ui font-semibold text-weldoo-indigo">{count===null?'—':count.toLocaleString('en')} {count===1?'connection':'connections'}</span>;
  }
  if(!networkMutualsEnabled())return null;
  let count:number|null=null;

@@ -11,7 +11,7 @@ export function formatJobSalary(job: Pick<JobListItem,"salary_visible"|"salary_m
   const amountValue = job.salary_min!=null && job.salary_max!=null ? `${formatter.format(job.salary_min)} - ${formatter.format(job.salary_max)}` : job.salary_min!=null ? `From ${formatter.format(job.salary_min)}` : `Up to ${formatter.format(job.salary_max!)}`;
   const amount = currencyMissing ? `${amountValue} · Currency not specified` : amountValue;
   const period = job.salary_period;
-  return period ? `${amount} / ${period}` : period === null ? `${amount} · Period not specified` : amount;
+  return period ? `${amount} / ${period}` : amount;
 }
 export function jobExternalUrl(value?: string|null) {
   if(!value) return null;

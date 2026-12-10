@@ -36,15 +36,15 @@ export function JobAttachmentField({viewerId, initial = [], onBusyChange}: {view
     finally { lock.current = false; setBusy(false); onBusyChange(false); }
   }
   return <section>
-    <h2 className="mb-torch-8 text-sm font-semibold">Attachments <span className="font-normal text-weldoo-muted">(optional)</span></h2>
+    <h2 className="torch-field-label">Attachments <span className="font-normal">(optional)</span></h2>
     <input type="hidden" name="attachments" value={JSON.stringify(items)}/>
     <ul className="mb-torch-8 space-y-torch-8">{items.map(item => <li key={item.id} className="flex items-center gap-torch-12 rounded-lg border border-weldoo-border-light px-torch-12 py-torch-8">
       <div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">{item.name}</p><p className="text-xs text-weldoo-muted">{jobAttachmentSize(item.size)}</p></div>
       <button type="button" disabled={busy} aria-label={`Remove attachment: ${item.name}`} className="h-9 w-9 text-xl text-weldoo-muted" onClick={()=>{setItems(current=>current.filter(entry=>entry.id!==item.id));setError("");onBusyChange(false);}}>×</button>
     </li>)}</ul>
-    <label className="flex cursor-pointer items-center gap-torch-12 rounded-xl border border-dashed border-weldoo-border px-torch-16 py-torch-20 focus-within:outline-2 focus-within:outline-weldoo-indigo">
+    <label className="flex cursor-pointer items-center gap-torch-12 rounded-torch-md border-2 border-dashed border-[var(--torch-border-focus)] bg-weldoo-bg px-torch-16 py-torch-14 hover:border-weldoo-indigo focus-within:outline-2 focus-within:outline-weldoo-indigo">
       <svg aria-hidden="true" className="h-6 w-6 shrink-0 text-weldoo-indigo" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m21 11-9 9a6 6 0 0 1-8-8l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8"/></svg>
-      <span><strong className="block text-size-meta">{busy ? "Attaching documents…" : "Click to attach PDF or document"}</strong><span className="text-xs text-weldoo-muted">PDF, DOC, DOCX, TXT · max 10 MB per file</span></span>
+      <span><strong className="block text-[13px] font-semibold text-weldoo-indigo">{busy ? "Attaching documents…" : "Click to attach PDF or document"}</strong><span className="text-xs text-weldoo-muted">PDF, DOC, DOCX, TXT · max 10 MB per file</span></span>
       <input aria-label="Attach documents" type="file" accept=".pdf,.doc,.docx,.txt" multiple disabled={busy} className="sr-only" onChange={add}/>
     </label>
     {error ? <p role="alert" className="mt-torch-8 text-sm text-red-600">{error}</p> : null}

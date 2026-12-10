@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { AccountTypeBadge } from "@/components/ui/account-type-badge";
 import Link from "next/link";
 
 import { PublicProfileImage } from "@/components/profile/public-profile-image";
@@ -47,9 +46,9 @@ type PublicProfileSectionCardProps = {
 };
 
 const coverToneClasses: Record<PublicProfileTone, string> = {
-  company: "bg-torch-gradient-ocean",
-  professional: "bg-torch-gradient-ocean",
-  training: "bg-torch-gradient-ocean",
+  company: "v29-profile-cover",
+  professional: "v29-profile-cover",
+  training: "v29-profile-cover",
 };
 
 function MetaIcon({ type }: { type: PublicProfileMetaItem["type"] }) {
@@ -132,16 +131,16 @@ export function PublicProfileHeaderCard({
   connectionSummary,
 }: PublicProfileHeaderCardProps) {
   return (
-    <article aria-label={`${typeLabel} profile`} className="overflow-hidden rounded-2xl border border-weldoo-border-light bg-white shadow-weldoo-sm torch-mobile:rounded-none torch-mobile:border-x-0">
-      <div className={`relative h-[120px] ${coverToneClasses[tone]}`}>
+    <article aria-label={`${typeLabel} profile`} className="overflow-hidden rounded-torch-lg border border-weldoo-border-light bg-white shadow-weldoo-sm torch-mobile:rounded-none torch-mobile:border-x-0">
+      <div className={`relative h-40 ${coverToneClasses[tone]}`}>
         <PublicProfileImage className="h-full w-full object-cover" src={coverUrl} style={{ objectPosition: `${coverPosition.x}% ${coverPosition.y}%` }} />
         {coverAction}
       </div>
 
-      <div className="relative px-torch-16 pb-torch-20 torch-wide:px-torch-32 torch-wide:pb-torch-24">
-        <div className="relative mb-torch-12 -mt-torch-48 inline-block">
+      <div className="relative px-torch-20 pb-torch-20 torch-wide:px-torch-32 torch-wide:pb-torch-12">
+        <div className="relative mb-torch-12 -mt-[44px] inline-block">
           <div
-            className={`flex h-24 w-24 items-center justify-center overflow-hidden border-4 border-white bg-torch-gradient-indigo text-size-auth-title-m font-extrabold text-white shadow-weldoo-md ${
+            className={`flex h-[88px] w-[88px] items-center justify-center overflow-hidden border-[3px] border-white torch-wide:border-0 bg-torch-gradient-indigo text-size-auth-title-m font-extrabold text-white shadow-weldoo-md ${
               avatarShape === "square" ? "rounded-torch-sm" : "rounded-full"
             }`}
           >
@@ -153,18 +152,17 @@ export function PublicProfileHeaderCard({
         <div className="flex flex-col gap-torch-16 torch-wide:flex-row torch-wide:items-start torch-wide:justify-between">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-torch-10 gap-y-torch-4">
-              <h1 className="text-size-title font-extrabold leading-torch-1-2 tracking-[-0.4px] text-weldoo-ink [overflow-wrap:anywhere]">
+              <h1 className="text-[25.3px] font-extrabold leading-torch-1-2 tracking-[-0.4px] text-weldoo-ink [overflow-wrap:anywhere]">
                 {name}
               </h1>
-              <AccountTypeBadge type={typeLabel === "Company" ? "company" : typeLabel === "School" ? "training_provider" : typeLabel === "Professional" ? "professional" : null} />
             </div>
             {headline ? (
-              <p className="mt-torch-4 text-size-body font-normal leading-torch-1-4 text-weldoo-slate [overflow-wrap:anywhere]">
+              <p className="mt-torch-4 text-[15.4px] font-normal leading-torch-1-4 text-weldoo-ink [overflow-wrap:anywhere]">
                 {headline}
               </p>
             ) : null}
             {metaItems.length ? (
-              <div className="mt-torch-12 flex flex-wrap items-center gap-x-torch-14 gap-y-torch-8 text-size-ui font-normal text-torch-muted">
+              <div className="mt-torch-12 flex flex-wrap items-center gap-x-torch-14 gap-y-torch-8 text-[13.2px] font-normal text-torch-muted">
                 {metaItems.map((item) => (
                   <span key={`${item.type}-${item.label}`} className="inline-flex min-w-0 items-start gap-torch-6 [&>svg]:mt-torch-2 [&>svg]:shrink-0">
                     <MetaIcon type={item.type} />
@@ -193,7 +191,7 @@ export function PublicProfileStatsCard({ stats }: PublicProfileStatsCardProps) {
   const columnsClass = stats.length === 4 ? "torch-wide:grid-cols-4" : "torch-wide:grid-cols-3";
 
   return (
-    <section className={`grid grid-cols-2 overflow-hidden rounded-2xl border border-weldoo-border-light bg-white shadow-weldoo-sm ${columnsClass}`}>
+    <section className={`grid grid-cols-2 overflow-hidden rounded-torch-lg border border-weldoo-border-light bg-white shadow-weldoo-sm ${columnsClass}`}>
       {stats.map((stat, index) => (
         <div
           className={`min-w-0 border-weldoo-border-light px-torch-16 py-torch-16 torch-wide:px-torch-20 torch-wide:border-t-0 ${index % 2 === 1 ? "border-l" : ""} ${index >= 2 ? "border-t" : ""} ${index > 0 ? "torch-wide:border-l" : ""}`}
@@ -217,9 +215,9 @@ export function PublicProfileSectionCard({
   title,
 }: PublicProfileSectionCardProps) {
   return (
-    <section className="rounded-2xl border border-weldoo-border-light bg-white px-torch-16 py-torch-20 shadow-weldoo-sm torch-wide:px-torch-32 torch-wide:py-torch-24 torch-mobile:rounded-none torch-mobile:border-x-0">
-      <div className="mb-torch-20 flex items-start justify-between gap-torch-16">
-        <h2 className="min-w-0 text-size-section-title font-bold tracking-[-0.2px] text-weldoo-ink [overflow-wrap:anywhere]">{title}</h2>
+    <section className="rounded-torch-lg border border-weldoo-border-light bg-white px-torch-16 py-torch-20 shadow-weldoo-sm torch-wide:px-torch-32 torch-wide:py-[28px] torch-mobile:rounded-none torch-mobile:border-x-0">
+      <div className="mb-[22px] flex items-center justify-between gap-torch-16">
+        <h2 className="min-w-0 text-[17.6px] font-bold tracking-[-0.2px] text-weldoo-ink [overflow-wrap:anywhere]">{title}</h2>
         {action}
       </div>
       <div className="min-w-0 [overflow-wrap:anywhere]">{children}</div>

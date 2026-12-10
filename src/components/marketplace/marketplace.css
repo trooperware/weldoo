@@ -183,8 +183,8 @@
 @media (width <= 760px) { .mkt-card,.mkt-card:hover { box-shadow:none; transform:none; } }
 
 /* Torch catalogue composition */
-.mkt-layout { grid-template-columns:225px minmax(0,1fr); }
-.mkt-wrap { width:calc(100% - 32px); padding-top:var(--torch-space-32); }
+.mkt-layout { grid-template-columns:220px minmax(0,1fr); }
+.mkt-wrap { width:calc(100% - 32px); padding-top:var(--torch-space-24); }
 .torch-market-filter-groups { display:flex; flex-direction:column; gap:var(--torch-space-40); }
 .torch-market-filter-groups legend { font-size:var(--torch-fs-group-label); font-weight:700; color:var(--torch-ink); margin-bottom:var(--torch-space-12); }
 @media (width <= 960px) { .mkt-layout { grid-template-columns:minmax(0,1fr); } }
@@ -204,7 +204,7 @@
 .torch-market-modal-footer button { min-height:var(--torch-h-button); border-radius:var(--torch-radius-pill); font-size:var(--torch-fs-ui); padding-inline:var(--torch-space-20); }
 .torch-market-modal-footer .cpf-btn-publish { background:var(--torch-g-indigo); box-shadow:var(--torch-sh-cta); }
 .torch-market-modal-footer .mk-link { border:var(--torch-bw-control) solid var(--torch-indigo); color:var(--torch-indigo); }
-.mkt-detail-wrap { max-width:1128px; width:calc(100% - 32px); }
+.mkt-detail-wrap { max-width:1100px; width:calc(100% - 32px); }
 @media (width <= 760px) {
  .mkt-detail-wrap { padding-bottom:120px; }
  .mkt-detail-layout { display:flex; flex-direction:column; gap:var(--torch-space-16); }
@@ -223,7 +223,8 @@
 .mkt-gallery-main { background:var(--torch-bg2); }
 @media (width <= 760px) { .torch-route-sheet:not([data-full-page]) .mkt-detail-back { display:none; } .torch-route-sheet .mkt-detail-wrap { padding-top:var(--torch-space-12); } }
 
-.mk-form .mk-field { font-size:var(--torch-fs-ui); font-weight:600; color:var(--torch-ink); text-transform:none; letter-spacing:normal; }
+.mk-form .mk-field,.mk-dialog .mk-field { font-size:12.1px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--torch-muted); }
+.mk-field :is(input,select,textarea,.mk-labels,.torch-field-error) { font-weight:400; letter-spacing:normal; text-transform:none; }
 .mk-field input[aria-invalid=true],.mk-field select[aria-invalid=true],.mk-field textarea[aria-invalid=true] { border-color:var(--torch-danger); }
 .cpf-btn-publish { background:var(--torch-g-indigo); box-shadow:var(--torch-sh-cta); }
 .mk-form input[type=checkbox] { width:var(--torch-icon-md); height:var(--torch-icon-md); }
@@ -241,5 +242,47 @@
  .mkt-toolbar .mkt-search { flex:1 1 0; min-width:0; }
  .mkt-toolbar .mk-toolbar-actions { flex:none; margin:0; }
  .mkt-toolbar .mkt-advanced { flex:none; }
- .mkt-cat-btn .mkt-category-chevron { display:inline-block; margin-left:var(--torch-space-6); }
+ .mkt-cat-btn .mkt-category-chevron { display:inline-block; flex-shrink:0; width:15px; height:15px; margin-left:var(--torch-space-6); }
 }
+
+/* Prototype v29 */
+@media(min-width:761px){ .mkt-category-chevron { display:none; } }
+.mkt-cat-btn { padding:8px 18px; font-size:13.5px; }
+.mkt-cat-btn .mkt-cat-count { flex-shrink:0; margin-left:var(--torch-space-8); font-size:11px; }
+.mkt-subcat-btn { padding:5px 18px 5px 0; font-size:12.5px; }
+.mkt-sidebar-card { padding:18px 0; }
+.mkt-count { font-size:13px; }
+.mkt-badge { padding:4px 10px; font-size:11px; }
+.mkt-card-img-placeholder>svg { width:40px; height:40px; opacity:.18; }
+.mkt-card-img-placeholder>span { color:var(--torch-white); font-size:13px; text-shadow:0 1px 3px rgba(12,12,24,.5); }
+.mkt-detail-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%; padding:20px; text-align:center; color:var(--torch-white); }
+.mkt-detail-placeholder>span { font-size:48px; font-weight:900; line-height:1; opacity:.15; }
+.mkt-detail-placeholder>strong { margin-top:8px; font-size:22px; font-weight:800; text-shadow:0 1px 3px rgba(12,12,24,.4); }
+.mkt-detail-placeholder>small { margin-top:4px; font-size:14px; text-shadow:0 1px 3px rgba(12,12,24,.4); }
+.mkt-detail-back { gap:7px; font-size:14.3px; }
+.mkt-detail-back svg { width:16px; height:16px; }
+.mkt-detail-info-row { gap:var(--torch-space-12); padding:5px 0; font-size:13px; }
+.mkt-specs-table td { padding:9px 0; font-size:13.5px; }
+.mkt-btn-primary,.mkt-btn-edit-product { display:flex; align-items:center; justify-content:center; gap:6px; }
+.mk-create { padding:7px 16px; border:0; font-size:13px; font-weight:600; }
+.mk-form h1 { margin-bottom:20px; font-size:18px; font-weight:800; line-height:1.2; letter-spacing:-.3px; color:var(--torch-ink); }
+.mk-field :is(input,select,textarea)::placeholder,.cpf-spec-row input::placeholder { color:#757575; }
+.mk-form .cpf-actions .mk-link { display:inline-flex; align-items:center; height:38px; padding:0 18px; border:1.5px solid var(--torch-borderl); border-radius:var(--torch-radius-pill); color:var(--torch-ink); font-size:13.2px; font-weight:600; }
+.mk-form .cpf-actions .mk-link:hover { border-color:var(--torch-muted); background:var(--torch-bg); }
+@media(min-width:761px){
+ .mk-field input:not([type=checkbox]),.mk-field select,.cpf-spec-row input { height:40px; padding:0 12px; border-radius:10px; background:var(--torch-bg); font-size:13.2px; }
+ .mk-field textarea { padding:10px 12px; border-radius:10px; background:var(--torch-bg); font-size:13.2px; line-height:1.55; }
+}
+@media(max-width:760px){
+ .mkt-sidebar-card { padding:var(--torch-space-12) var(--torch-space-16); }
+ .mkt-cat-btn { padding:0 var(--torch-space-14); }
+ .mkt-cat-btn .mkt-cat-count,.mkt-subcat-list { display:none; }
+ .mkt-detail-placeholder>strong { font-size:18px; }
+}
+.mk-upload { display:flex; align-items:center; gap:14px; padding:14px 18px; border:2px dashed var(--torch-border-focus); border-radius:12px; background:var(--torch-bg); text-align:left; }
+.mk-upload:hover { border-color:var(--torch-indigo); }
+.mk-upload svg,.mk-upload strong { color:var(--torch-indigo); }
+.mk-upload strong { display:block; font-size:13px; font-weight:600; }
+.mk-upload small { font-size:12px; color:var(--torch-muted); }
+.cpf-img-add { border-width:2px; }
+.mk-form .mk-field select { appearance:none; padding-right:34px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366668a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position:right 12px center; background-repeat:no-repeat; background-size:14px; }

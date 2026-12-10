@@ -86,7 +86,14 @@ export function NetworkDirectory({ filters, filterIssue, structuredSkillsEnabled
 
 
       <h1 className="sr-only">Network</h1>
-      <div className="torch-network-header">
+      {invitationsLoadError ? (
+        <section className="rounded-weldoo-md border border-weldoo-border-light bg-white p-torch-16" role="alert">
+          <p className="text-sm text-weldoo-slate">Could not load invitations.</p>
+          <button className="mt-torch-4 min-h-11 text-sm font-semibold text-weldoo-indigo disabled:opacity-60" disabled={retrying} onClick={retry} type="button">{retrying ? "Retrying…" : "Retry invitations"}</button>
+        </section>
+      ) : <NetworkInvitationsSummary invitations={invitations} totalCount={invitationsCount} />}
+
+      <div className="torch-network-header torch-mobile:-order-1">
         <nav aria-label="Profile type" className="torch-network-types">
           {typeOptions.map(({ value, label }) => {
             const active = value==="all" ? !activeTypes.length : activeTypes.includes(value);
@@ -97,13 +104,6 @@ export function NetworkDirectory({ filters, filterIssue, structuredSkillsEnabled
         <AdvancedFilterButton className="torch-network-advanced" open={filtersOpen} count={advancedCount} onClick={()=>setFiltersOpen(true)}/>
         <LiveSearch className="torch-network-search" label="Search by name or role" placeholder="Search by name or role…"/>
       </div>
-
-      {invitationsLoadError ? (
-        <section className="rounded-weldoo-md border border-weldoo-border-light bg-white p-torch-16" role="alert">
-          <p className="text-sm text-weldoo-slate">Could not load invitations.</p>
-          <button className="mt-torch-4 min-h-11 text-sm font-semibold text-weldoo-indigo disabled:opacity-60" disabled={retrying} onClick={retry} type="button">{retrying ? "Retrying…" : "Retry invitations"}</button>
-        </section>
-      ) : <NetworkInvitationsSummary invitations={invitations} totalCount={invitationsCount} />}
 
       {filtersOpen ? <NetworkFilterDialog pending={previewPending} resultCount={totalCount} businessTypesEnabled={businessTypesEnabled} filters={filters} onApply={(draft) => { setFiltersOpen(false); router.push(getNetworkHref(draft), { scroll: false }); }} onPreview={(draft) => startPreview(() => router.replace(getNetworkHref(draft), { scroll: false }))} structuredSkillsEnabled={structuredSkillsEnabled} /> : null}
 

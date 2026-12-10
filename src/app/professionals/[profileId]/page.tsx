@@ -189,7 +189,7 @@ export default async function ProfessionalPublicPage({
 
   return (
     <ProfileFrame {...(preview ? {} : {auth:appShellAuth})}>
-      <main className="mx-auto max-w-[1128px] px-0 pb-20 pt-torch-24 torch-under-desktop:max-w-[600px] torch-mobile:px-0 torch-mobile:pt-0">
+      <main className="mx-auto max-w-[1128px] px-0 pb-20 pt-[28px] torch-under-desktop:max-w-[600px] torch-mobile:px-0 torch-mobile:pt-0">
         <div className="grid grid-cols-1 gap-torch-24 torch-desktop:grid-cols-[minmax(0,1fr)_280px]">
         <div className="flex min-w-0 flex-col gap-torch-16 torch-mobile:gap-torch-8">
           <PublicProfileHeaderCard

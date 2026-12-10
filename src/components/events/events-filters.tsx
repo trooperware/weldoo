@@ -112,7 +112,7 @@ export function EventsFilters({ selection, countries, cities, languages, canMana
     <form ref={formRef} action="/events" aria-label="Filter events" method="get" className="torch-events-filter-form min-w-0 flex-wrap items-center gap-torch-8" onSubmit={event => { event.preventDefault(); navigate(latest.current, true); }}>
       <input name="view" type="hidden" value={draft.view}/><input name="month" type="hidden" value={draft.month}/>
       {Object.entries({ mode: f.mode, from: f.from, to: f.to, startsOn: f.startsOn, country: f.country, city: f.city, language: f.language, location: f.location, topic: f.topic }).flatMap(([key, value]) => eventFilterValues(value).map(v => <input key={`${key}:${v}`} name={key} type="hidden" value={v}/>))}
-        <div className="torch-events-search order-2 min-w-0 flex-1">
+        <div className="torch-events-search order-2 min-w-0">
           <SearchField aria-label="Search events" maxLength={120} name="q" onChange={event => change({ query: event.target.value || undefined }, true)} placeholder="Search events…" value={f.query ?? ""}/>
         </div>
       <div className="torch-events-chips order-1 flex min-w-0 flex-wrap items-center gap-torch-8 torch-mobile:w-full torch-mobile:flex-nowrap torch-mobile:overflow-x-auto torch-mobile:px-0 torch-mobile:pt-0 torch-mobile:pb-0 [scrollbar-width:none]">
@@ -133,7 +133,7 @@ export function EventsFilters({ selection, countries, cities, languages, canMana
         })}
 
       </div>
-      <div className={`torch-events-views order-3 flex max-w-full flex-wrap items-center gap-torch-8 torch-mobile:mx-0 ${canManage ? "torch-mobile:justify-between" : "torch-mobile:justify-end"}`}>
+      <div className={`torch-events-views order-3 ml-auto flex max-w-full flex-wrap items-center gap-torch-8 torch-mobile:mx-0 ${canManage ? "torch-mobile:justify-between" : "torch-mobile:justify-end"}`}>
         {canManage ? <Link
           className={`hidden torch-wide:inline-flex items-center justify-center gap-torch-6 rounded-full bg-torch-indigo px-torch-16 py-torch-8 text-size-ui font-semibold [line-height:normal] text-white transition-[filter] duration-torch-base hover:brightness-110 ${focus}`}
           href={eventCreateHref(eventDiscoveryHref(selection))}

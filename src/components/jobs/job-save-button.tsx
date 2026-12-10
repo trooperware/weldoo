@@ -73,7 +73,7 @@ export function JobSaveButton({ initialSaved, jobId, signedIn, viewerId }: JobSa
       <button
         aria-busy={pending}
         className={cn(
-          "inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] px-torch-20 text-size-caption font-semibold leading-none tracking-[-0.01em] text-weldoo-indigo transition",
+          "inline-flex h-10 items-center justify-center rounded-full border-[1.5px] px-[22px] text-size-ui font-semibold leading-none tracking-[-0.01em] text-weldoo-indigo transition",
           isSaved ? "border-weldoo-indigo bg-weldoo-indigo/10" : "border-weldoo-indigo",
           !signedIn || pending ? "opacity-60" : "hover:bg-weldoo-indigo/5",
         )}

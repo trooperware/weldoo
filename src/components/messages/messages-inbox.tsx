@@ -41,6 +41,8 @@ type MessagesInboxProps = {
   loadError?: string | null;
   entryError?: string | null;
   initialRecipient?: MessageRecipientSuggestion | null;
+  /** The latest thread was opened by default, not chosen by the member. */
+  autoOpened?: boolean;
 };
 
 const quickReplies = [
@@ -65,6 +67,10 @@ function getMessageDayKey(value: string) {
   const date = new Date(value);
 
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
+function formatMessageTime(value: string) {
+  return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
 }
 
 function formatMessageDay(value: string) {
@@ -213,6 +219,7 @@ export function MessagesInbox({
   loadError,
   entryError,
   initialRecipient,
+  autoOpened = false,
 }: MessagesInboxProps) {
   const router = useRouter();
   const [conversationItems, setConversationItems] = useState(conversations);
@@ -224,6 +231,8 @@ export function MessagesInbox({
   const [recipientsLoading, setRecipientsLoading] = useState(false);
   const [recipientAttempt, setRecipientAttempt] = useState(0);
   const sendLock = useRef(false);
+  // v29: wide screens open the latest thread; small ones show the list first.
+  const [threadBehindList, setThreadBehindList] = useState(autoOpened);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(
     initialConversationId ?? null,
   );
@@ -350,7 +359,8 @@ export function MessagesInbox({
   }, [currentProfileId, scheduleRefreshConversations]);
 
   useEffect(() => {
-    if (!activeConversationId) return;
+    // On small screens the automatically opened thread stays behind the list, so it is still unread.
+    if (!activeConversationId || (threadBehindList && window.matchMedia("(max-width: 960px)").matches)) return;
 
     const activeConversation = conversationItems.find(
       (conversation) => conversation.id === activeConversationId,
@@ -384,7 +394,7 @@ export function MessagesInbox({
     return () => {
       cancelled = true;
     };
-  }, [activeConversationId, conversationItems]);
+  }, [activeConversationId, conversationItems, threadBehindList]);
 
   useEffect(() => {
     if (!composeOpen || selectedRecipient) return;
@@ -433,11 +443,14 @@ export function MessagesInbox({
     conversationItems.find((conversation) => conversation.id === activeConversationId) ?? null;
   const activeConversationLastMessageId = activeConversation?.lastMessage?.id ?? null;
   const activeProfile = activeConversation?.otherParticipant;
+  const threadVisible = activeConversation !== null && !threadBehindList;
   const activeName = activeProfile?.display_name ?? "Unavailable member";
 
 
   function selectConversation(conversationId: string) {
-    if (isPending || conversationId === activeConversationId) return;
+    if (isPending) return;
+    if (conversationId === activeConversationId && !threadBehindList) return;
+    setThreadBehindList(false);
 
     setReply(""); setErrorMessage(null); setReadError(null);
     setActiveConversationId(conversationId);
@@ -519,21 +532,21 @@ export function MessagesInbox({
 
   return (
     <>
-      {!activeConversation ? <MobileFAB label="New message" pencil disabled={isPending} onClick={() => { setErrorMessage(null); setComposeOpen(true); }} /> : null}
+      {!threadVisible ? <MobileFAB label="New message" pencil disabled={isPending} onClick={() => { setErrorMessage(null); setComposeOpen(true); }} /> : null}
       <section className="torch-messages-layout">
         <div className="grid h-full min-h-0 min-w-0 grid-cols-1 gap-torch-24 torch-desktop:grid-cols-[225px_minmax(0,1fr)]">
           <NetworkSidebar avatarUrl={currentProfile.avatarUrl} displayName={currentProfile.displayName} headline={currentProfile.headline} profileType={currentProfile.profileType} location={currentProfile.location} publicProfileHref={currentProfile.publicProfileHref} isAuthenticated/>
 
 
           <div className="flex min-h-0 min-w-0 flex-col">
-            <div className="mb-torch-16 hidden torch-wide:flex h-11 items-center justify-between gap-torch-12 px-torch-16 torch-wide:px-0">
-              <h1 className="text-size-auth-title font-bold tracking-tight text-weldoo-ink">
+            <div className="mb-torch-16 hidden torch-wide:flex h-8 items-center justify-between gap-torch-12 px-torch-16 torch-wide:px-0">
+              <h1 className="text-[18px] font-extrabold tracking-[-.3px] text-weldoo-ink">
                 Messages
               </h1>
-              <button className="ml-auto min-h-11 text-xs font-semibold text-weldoo-indigo disabled:opacity-50" disabled={isPending} onClick={() => void refreshConversations()} type="button">Refresh inbox</button>
+              <button aria-label="Refresh inbox" title="Refresh inbox" className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-weldoo-border-light text-weldoo-muted transition hover:border-weldoo-indigo hover:text-weldoo-indigo disabled:opacity-50" disabled={isPending} onClick={() => void refreshConversations()} type="button"><svg aria-hidden="true" className="h-[15px] w-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button>
               <button
                 aria-label="New message"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-weldoo-border-light bg-white text-weldoo-slate shadow-weldoo-sm transition hover:border-weldoo-indigo hover:text-weldoo-indigo focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-weldoo-indigo"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-weldoo-border-light text-weldoo-muted transition hover:border-weldoo-indigo hover:text-weldoo-indigo focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-weldoo-indigo"
                 disabled={isPending} onClick={() => { setErrorMessage(null); setComposeOpen(true); }}
                 title="New message"
                 type="button"
@@ -544,24 +557,24 @@ export function MessagesInbox({
 
             {entryError ? <div className="mb-torch-12 rounded-xl bg-white px-torch-16 py-torch-12 text-sm text-weldoo-slate" role="alert">{entryError} <Link className="inline-flex min-h-11 items-center font-semibold text-weldoo-indigo" href="/network">Back to Network</Link></div> : null}
             {inboxError || readError ? <div className="mb-torch-12 rounded-xl bg-red-50 px-torch-16 py-torch-8 text-sm text-red-700" role="alert"><p>{inboxError ?? readError}</p><button className="min-h-11 font-semibold underline" onClick={() => { setReadError(null); void refreshConversations(); }} type="button">Refresh messages</button></div> : null}
-            <div className="grid min-h-0 min-w-0 grid-cols-1 flex-1 overflow-hidden border-weldoo-border-light bg-white shadow-weldoo-sm torch-wide:rounded-torch-fab torch-wide:border torch-desktop:grid-cols-[340px_minmax(0,1fr)]">
+            <div className="grid min-h-0 min-w-0 grid-cols-1 flex-1 overflow-hidden border-weldoo-border-light bg-white shadow-weldoo-sm torch-wide:rounded-torch-lg torch-wide:border torch-desktop:grid-cols-[340px_minmax(0,1fr)]">
               <aside
                 className={[
                   "min-h-0 min-w-0 border-r border-weldoo-border-light bg-white",
-                  activeConversation ? "hidden torch-desktop:block" : "block",
+                  threadVisible ? "hidden torch-desktop:block" : "block",
                 ].join(" ")}
               >
-                <div className="border-b border-weldoo-border-light p-torch-16">
+                <div className={`v29-inbox-search px-torch-16 pt-torch-16 torch-wide:px-[18px] torch-wide:pt-[18px] ${preferencesEnabled ? "pb-torch-12" : "border-b border-weldoo-border-light pb-torch-14"}`}>
                   {inboxError ? (
                     <p className="mb-torch-12 rounded-weldoo-sm bg-red-50 px-torch-12 py-torch-8 text-sm font-medium leading-torch-1-4 text-red-600">
                       {inboxError}
                     </p>
                   ) : null}
-                  <SearchField aria-label="Search messages" id="messages-search" onChange={event=>setSearch(event.target.value)} placeholder="Search messages..." value={search}/>
+                  <SearchField aria-label="Search messages" id="messages-search" onChange={event=>setSearch(event.target.value)} placeholder="Search messages…" value={search}/>
 
                 </div>
 
-                {preferencesEnabled?<div className="flex gap-torch-6 border-b border-weldoo-border-light px-torch-16 pb-torch-12">{(['all','unread','starred'] as const).map(filter=><button key={filter} type="button" aria-pressed={(filter==="all" ? !inboxFilters.length : inboxFilters.includes(filter))} onClick={()=>setInboxFilters(current=>filter==="all"?[]:current.includes(filter)?current.filter(value=>value!==filter):[...current,filter])} className={`torch-filter-chip ${(filter==="all" ? !inboxFilters.length : inboxFilters.includes(filter))?'active':''}`}>{filter==='starred'?'★ ':''}{filter[0].toUpperCase()+filter.slice(1)}</button>)}</div>:null}
+                {preferencesEnabled?<div className="v29-inbox-filters flex gap-torch-6 border-b border-weldoo-border-light px-torch-16 pb-torch-14 torch-wide:px-[18px]">{(['all','unread','starred'] as const).map(filter=><button key={filter} type="button" aria-pressed={(filter==="all" ? !inboxFilters.length : inboxFilters.includes(filter))} onClick={()=>setInboxFilters(current=>filter==="all"?[]:current.includes(filter)?current.filter(value=>value!==filter):[...current,filter])} className={`torch-filter-chip ${(filter==="all" ? !inboxFilters.length : inboxFilters.includes(filter))?'active':''}`}>{filter==='starred'?'★ ':''}{filter[0].toUpperCase()+filter.slice(1)}</button>)}</div>:null}
                 {filteredConversations.length ? (
                   <div className="max-h-[calc(100dvh-14rem)] overflow-y-auto torch-desktop:max-h-none">
                     {filteredConversations.map((conversation) => {
@@ -594,7 +607,7 @@ export function MessagesInbox({
               <main
                 className={[
                   "min-h-0 min-w-0 flex-col bg-white",
-                  activeConversation ? "flex" : "hidden torch-desktop:flex",
+                  threadVisible ? "flex" : "hidden torch-desktop:flex",
                 ].join(" ")}
               >
                 {activeConversation ? (
@@ -611,7 +624,7 @@ export function MessagesInbox({
                       </button>
                       <Avatar name={activeName} size="lg" src={activeProfile?.avatar_url} />
                       <div className="min-w-0 flex-1">
-                        <h2 className="truncate text-size-body font-bold text-weldoo-ink">
+                        <h2 className="truncate text-[14px] font-bold text-weldoo-ink">
                           {activeProfile?.href ? <Link className="hover:text-weldoo-indigo hover:underline" href={activeProfile.href}>{activeName}</Link> : activeName}
                         </h2>
                         <p className="truncate text-size-caption text-weldoo-muted">
@@ -638,7 +651,7 @@ export function MessagesInbox({
                     </div>
 
                     <div
-                      className="min-h-0 flex-1 overflow-y-auto bg-[var(--torch-bg)] p-torch-16 torch-wide:px-torch-24 torch-wide:py-torch-20"
+                      className="min-h-0 flex-1 overflow-y-auto bg-[var(--torch-bg)] torch-wide:bg-white p-torch-16 torch-wide:px-torch-24 torch-wide:py-torch-20"
                       ref={messagesScrollRef}
                     >
                       {activeConversation.messages.length ? (
@@ -656,12 +669,12 @@ export function MessagesInbox({
                             <Fragment key={message.id}>
                               {showDaySeparator ? (
                                 <div className="relative my-torch-20 text-center text-size-badge font-semibold uppercase tracking-[0.07em] text-weldoo-muted before:absolute before:left-0 before:right-0 before:top-1/2 before:h-px before:bg-weldoo-border-light">
-                                  <span className="relative z-torch-raised bg-[var(--torch-bg)] px-torch-12">
+                                  <span className="relative z-torch-raised bg-[var(--torch-bg)] torch-wide:bg-white px-torch-12">
                                     {formatMessageDay(message.created_at)}
                                   </span>
                                 </div>
                               ) : null}
-                              <ChatBubble outgoing={fromCurrentUser} time={endsGroup ? formatShortDate(message.created_at) : undefined}>
+                              <ChatBubble outgoing={fromCurrentUser} name={fromCurrentUser ? currentProfile.displayName : activeName} avatarUrl={fromCurrentUser ? currentProfile.avatarUrl : activeProfile?.avatar_url} continued={!showDaySeparator && previousMessage?.sender_profile_id === message.sender_profile_id} sentAt={formatMessageTime(message.created_at)} time={endsGroup ? formatShortDate(message.created_at) : undefined}>
                                 {sharedPostId(message.body) ? <div><p className="text-size-caption font-semibold">Shared a post</p><RepostPreview original={message.sharedPost ?? null}/></div> : message.body}
                               </ChatBubble>
                             </Fragment>
@@ -702,7 +715,7 @@ export function MessagesInbox({
                             maxLength={4000}
                             id="message-reply"
                             onChange={(event) => setReply(event.target.value)}
-                            placeholder="Write a message..."
+                            placeholder="Write a message…"
                             value={reply}
                           />
                         </div>
@@ -713,7 +726,7 @@ export function MessagesInbox({
                           onClick={sendReply}
                           type="button"
                         >
-                          <SendIcon /><span>Send</span>
+                          <SendIcon /><span className="torch-wide:sr-only">Send</span>
                         </button>
                       </div>
                     </div>

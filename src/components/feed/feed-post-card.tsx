@@ -169,12 +169,13 @@ export function FeedPostCard({
         profileActivity={profileActivity}
         key={`${post.id}:${likeCount}:${commentCount}`}
         commentCount={commentCount}
+        actionsVisible={canInteract}
         initialLikeCount={likeCount}
         postId={post.id}
       />
       {canInteract || profileActivity ? (
         <>
-          <div className="mx-torch-16 h-px bg-weldoo-border-light" />
+          <div className="mx-torch-16 h-px bg-weldoo-border-light torch-mobile:hidden" />
           <div className="px-torch-10 pb-torch-6 pt-torch-4 torch-mobile:px-torch-8 torch-mobile:py-0">
             <FeedPostActions
               canRepost={item.canRepost === true}

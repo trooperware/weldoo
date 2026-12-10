@@ -126,7 +126,7 @@ function courseTone(type: AcademyItem["type"]) {
 
 function levelTone(level: AcademyItem["level"]) {
   if (level === "advanced") return "bg-[var(--torch-offer)]/90 text-white";
-  if (level === "intermediate") return "bg-[var(--torch-star)]/90 text-torch-slate";
+  if (level === "intermediate") return "bg-[var(--torch-star)]/90 text-[#5a3200]";
   return "border border-white/40 bg-white/90 text-weldoo-slate";
 }
 
@@ -157,15 +157,15 @@ export function AcademyCard({ item, returnHref, v23=false }: { item: AcademyItem
         </div>
       </div>
 
-      <div className={`${v23?"v23-academy-body ":""}flex flex-1 flex-col gap-torch-8 px-torch-12 py-torch-12 torch-wide:px-torch-16 torch-wide:py-torch-16 torch-wide:pb-torch-16`}>
-        <h2 className="text-size-body-long font-bold leading-torch-1-4 tracking-[-0.1px] text-weldoo-ink [overflow-wrap:anywhere]">
+      <div className={`${v23?"v23-academy-body ":""}flex flex-1 flex-col gap-torch-8 px-torch-12 py-torch-12 torch-wide:px-[18px] torch-wide:pt-torch-16 torch-wide:pb-[18px]`}>
+        <h2 className="text-[14.5px] font-bold leading-[1.35] tracking-[-0.1px] text-weldoo-ink [overflow-wrap:anywhere]">
           <Link prefetch={false} className="after:absolute after:inset-0 after:z-0 focus-visible:outline-2 focus-visible:outline-weldoo-indigo" href={academyDetailHref(item.id,returnHref)}>{item.title}</Link>
         </h2>
         <p className="line-clamp-2 [overflow-wrap:anywhere] text-size-meta leading-torch-1-6 text-weldoo-muted">
           {item.description}
         </p>
         {typeof item.rating==='number'?<div aria-label={`Rated ${item.rating.toFixed(1)} out of 5`} className="flex items-center gap-torch-4 text-xs"><span aria-hidden="true" className="text-sm tracking-[1px] text-amber-500">{Array.from({length:5},(_,i)=>i<Math.round(item.rating!)?'★':'☆').join('')}</span><span className="font-bold">{item.rating.toFixed(1)}</span></div>:null}
-        <div className="mt-auto flex flex-wrap items-start gap-x-torch-12 gap-y-torch-4 border-t border-weldoo-border-light pt-torch-6">
+        <div className="mt-auto flex flex-wrap items-start gap-x-torch-12 gap-y-torch-4 border-t border-weldoo-border-light pt-torch-10">
           {item.duration_text ? (
             <span className="flex min-w-0 items-start gap-torch-4 text-size-caption [overflow-wrap:anywhere] text-weldoo-muted">
               <ClockIcon className="mt-torch-2 h-3 w-3 shrink-0"/>
@@ -178,7 +178,7 @@ export function AcademyCard({ item, returnHref, v23=false }: { item: AcademyItem
           </span>
         </div>
         <Link prefetch={false}
-          className="relative z-torch-raised mt-torch-12 flex min-h-11 w-full items-center justify-center gap-torch-6 rounded-full border-[1.5px] border-weldoo-border bg-white text-size-meta font-semibold tracking-[-0.01em] text-weldoo-slate transition hover:border-weldoo-indigo hover:bg-weldoo-indigo/[0.04] hover:text-weldoo-indigo hover:shadow-torch-ring"
+          className="relative z-torch-raised mt-torch-6 flex min-h-11 torch-wide:min-h-[38px] w-full items-center justify-center gap-torch-6 rounded-full border-[1.5px] border-weldoo-border bg-white text-[13px] font-semibold tracking-[-0.01em] text-weldoo-slate transition hover:border-weldoo-indigo hover:bg-weldoo-indigo/[0.04] hover:text-weldoo-indigo hover:shadow-torch-ring"
           data-premium={item.type==="online_course"?"course":undefined} aria-label={`View course: ${item.title}`}
           href={academyDetailHref(item.id,returnHref)}
         >

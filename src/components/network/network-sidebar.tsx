@@ -49,9 +49,9 @@ export function NetworkSidebar({
   return (
     <aside aria-label={isAuthenticated ? "Your profile" : "Join Weldoo"} className={className ?? "hidden min-w-0 flex-col gap-torch-12 torch-desktop:sticky torch-desktop:top-[calc(var(--layout-shell-header-height)+16px)] torch-desktop:flex"}>
       <section className="overflow-hidden rounded-weldoo-md border border-weldoo-border-light bg-white shadow-weldoo-sm">
-        <div className="h-16 bg-torch-gradient-ocean" />
+        <div className="h-16 v29-cover" />
         <div className="px-torch-16 pb-torch-16">
-          <div className="relative -mt-torch-20 mb-torch-10 flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-full bg-torch-gradient-indigo text-size-auth-title font-bold text-white">
+          <div className="relative -mt-[22px] mb-torch-10 flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-full bg-torch-gradient-indigo text-size-auth-title font-bold text-white">
             <PublicProfileImage width={96} height={96} sizes="48px" className="h-full w-full object-cover" fallback={isAuthenticated ? initial : "W"} src={isAuthenticated ? avatarUrl : null} />
           </div>
           <h2 className="mb-torch-2 text-size-body font-bold tracking-[-0.01em] text-weldoo-ink [overflow-wrap:anywhere]">
@@ -76,7 +76,7 @@ export function NetworkSidebar({
             </div>
           </div> : null}
           <Link prefetch={false}
-            className="mt-torch-14 flex min-h-11 w-full items-center justify-center rounded-full border-[1.5px] border-weldoo-border bg-white text-size-meta font-semibold tracking-[-0.01em] text-weldoo-slate transition hover:border-weldoo-indigo hover:bg-weldoo-indigo/5 hover:text-weldoo-indigo"
+            className="mt-torch-14 flex h-9 w-full items-center justify-center rounded-full border-[1.5px] border-weldoo-border bg-white text-size-meta font-semibold tracking-[-0.01em] text-weldoo-slate transition hover:border-weldoo-indigo hover:bg-weldoo-indigo/5 hover:text-weldoo-indigo"
             href={actionHref}
           >
             {!isAuthenticated ? "Sign in" : !onboardingCompleted ? "Complete profile" : "Edit profile"}

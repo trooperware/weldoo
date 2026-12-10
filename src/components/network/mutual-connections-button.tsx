@@ -43,12 +43,12 @@ function MutualConnectionsContent({ profileId,onTotal }: { profileId: string;onT
   </div>;
 }
 
-export function MutualConnectionsButton({ count, profileId, name }: { count?: number | null; profileId: string; name: string }) {
+export function MutualConnectionsButton({ count, profileId, name, muted = false }: { count?: number | null; profileId: string; name: string; muted?: boolean }) {
   const [open,setOpen]=useState(false),[loadedCount,setLoadedCount]=useState<number|null>(null);
   if(count===undefined)return null;
   const total=loadedCount??count;
   return <>
-    <button aria-label={count===null?'View mutual connections with '+name:undefined} aria-haspopup="dialog" className="inline-flex torch-mobile:min-h-11 max-w-full items-center justify-center gap-torch-4 text-size-caption text-weldoo-indigo [overflow-wrap:anywhere]" onClick={()=>{setLoadedCount(null);setOpen(true);}} type="button">
+    <button aria-label={count===null?'View mutual connections with '+name:undefined} aria-haspopup="dialog" className={`inline-flex torch-mobile:min-h-11 max-w-full items-center justify-center [overflow-wrap:anywhere] ${muted ? "gap-[5px] text-[11px] text-weldoo-slate" : "gap-torch-4 text-size-caption font-semibold text-weldoo-indigo"}`} onClick={()=>{setLoadedCount(null);setOpen(true);}} type="button">
       <svg aria-hidden="true" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       {count===null?'View mutual connections':count+' mutual connection'+(count===1?'':'s')}
     </button>

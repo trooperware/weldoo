@@ -95,9 +95,9 @@ export function EventCard({ item, returnHref,compact=false }: { item: AcademyIte
 
   return (
     <article aria-label={item.title} className={"group relative flex min-w-0 flex-col overflow-hidden rounded-torch-lg border border-weldoo-border-light bg-white shadow-weldoo-sm torch-mobile:shadow-none transition torch-wide:motion-safe:hover:-translate-y-1 hover:border-[var(--torch-border-strong)] torch-wide:hover:shadow-torch-lg torch-mobile:rounded-torch-lg torch-mobile:border-0 "+(compact?"torch-mobile:flex-row torch-mobile:items-center torch-mobile:gap-torch-12 torch-mobile:p-torch-12":"")}>
-      <div className={"relative h-[var(--torch-event-image)] overflow-hidden bg-weldoo-bg-strong "+(compact?"torch-mobile:h-[72px] torch-mobile:w-[72px] torch-mobile:shrink-0 torch-mobile:rounded-xl torch-mobile:aspect-auto":"")}>
+      <div className={"relative h-[var(--torch-event-image)] torch-wide:h-auto torch-wide:aspect-[16/10] overflow-hidden bg-weldoo-bg-strong "+(compact?"torch-mobile:h-[72px] torch-mobile:w-[72px] torch-mobile:shrink-0 torch-mobile:rounded-xl torch-mobile:aspect-auto":"")}>
         <PublicProfileImage className="h-full w-full object-cover" src={eventCoverHref(item.cover_path)} fallback={<EventArtwork compact={compact} id={item.id} title={item.title} />}/>
-        <span className={"absolute left-3 top-3 inline-flex h-6 items-center gap-torch-4 rounded-full px-torch-10 text-size-badge font-bold tracking-[0.04em] backdrop-blur "+(compact?"torch-mobile:hidden ":"torch-mobile:left-3.5 torch-mobile:top-3.5 torch-mobile:h-7 torch-mobile:text-xs ")+(isVirtual?"bg-weldoo-indigo/85 text-white":"bg-[var(--torch-mint)]/90 text-torch-ink")}>
+        <span className={"absolute left-3 top-3 inline-flex h-6 items-center gap-torch-4 rounded-full px-torch-10 text-size-badge font-bold tracking-[0.04em] backdrop-blur "+(compact?"torch-mobile:hidden ":"torch-mobile:left-3.5 torch-mobile:top-3.5 torch-mobile:h-7 torch-mobile:text-xs ")+(isVirtual?"bg-weldoo-indigo/85 text-white":"bg-[var(--torch-mint)]/90 text-[#0c2a1e]")}>
           {isVirtual?<MonitorIcon/>:<PeopleIcon/>}{isVirtual?"Virtual":"In person"}
         </span>
       </div>
@@ -107,18 +107,18 @@ export function EventCard({ item, returnHref,compact=false }: { item: AcademyIte
           <CalendarIcon className="h-[13px] w-[13px] shrink-0" />
           <span className="min-w-0 [overflow-wrap:anywhere]">{dateLabel}</span>
         </div>
-        <h2 className={"text-size-body font-bold leading-torch-1-4 tracking-[-0.1px] text-weldoo-ink [overflow-wrap:anywhere] "+(compact?"torch-mobile:order-first torch-mobile:text-size-body torch-mobile:leading-torch-1-4":"torch-mobile:text-size-body torch-mobile:font-bold torch-mobile:leading-torch-1-2")}>
+        <h2 className={"text-size-ui font-bold leading-torch-1-4 tracking-[-0.1px] text-weldoo-ink [overflow-wrap:anywhere] "+(compact?"torch-mobile:order-first torch-mobile:text-size-body torch-mobile:leading-torch-1-4":"torch-mobile:text-size-body torch-mobile:font-bold torch-mobile:leading-torch-1-2")}>
           <Link prefetch={false} className="after:absolute after:inset-0 after:rounded-inherit hover:text-weldoo-indigo focus-visible:after:outline-2 focus-visible:after:outline-weldoo-indigo" href={eventDetailHref(item.id, returnHref)}>{item.title}</Link>
         </h2>
 
-        <div className={"flex min-w-0 items-start gap-torch-4 text-size-caption text-weldoo-slate "+(compact?"torch-mobile:text-size-meta torch-mobile:[&>svg]:hidden":"rounded-torch-pill bg-torch-bg px-torch-8 py-torch-6 torch-mobile:text-size-ui")}>
+        <div className={"flex min-w-0 items-start gap-torch-4 text-size-caption text-weldoo-slate "+(compact?"torch-mobile:text-size-meta torch-mobile:[&>svg]:hidden":"rounded-torch-pill bg-weldoo-indigo/[0.06] px-torch-10 py-torch-6 font-medium torch-wide:min-h-[26px] torch-wide:self-start torch-wide:items-center torch-wide:py-0 torch-mobile:text-size-ui")}>
           <LocationIcon className="mt-torch-2 h-3 w-3 shrink-0"/>
           <span className="min-w-0 [overflow-wrap:anywhere]">{location}</span>
         </div>
 
         <Link prefetch={false}
           aria-label={`View details: ${item.title}`}
-          className={"relative z-torch-raised mt-auto inline-flex min-h-11 items-center justify-center gap-torch-6 rounded-full border-[1.5px] border-weldoo-border bg-white px-torch-16 text-size-meta font-semibold tracking-[-0.01em] text-weldoo-slate transition hover:border-weldoo-indigo hover:bg-weldoo-indigo/[0.04] hover:text-weldoo-indigo "+(compact?"torch-mobile:hidden":"torch-mobile:rounded-torch-cta torch-mobile:border-weldoo-indigo torch-mobile:bg-weldoo-indigo torch-mobile:text-size-ui torch-mobile:font-semibold torch-mobile:text-white torch-mobile:hover:bg-weldoo-indigo torch-mobile:hover:text-white torch-mobile:[&>svg]:hidden")}
+          className={"relative z-torch-raised mt-auto inline-flex min-h-11 torch-wide:min-h-9 items-center justify-center gap-torch-6 rounded-full border-[1.5px] border-weldoo-border bg-white px-torch-16 text-size-meta font-semibold tracking-[-0.01em] text-weldoo-slate transition hover:border-weldoo-indigo hover:bg-weldoo-indigo/[0.04] hover:text-weldoo-indigo "+(compact?"torch-mobile:hidden":"torch-mobile:rounded-torch-cta torch-mobile:border-weldoo-indigo torch-mobile:bg-weldoo-indigo torch-mobile:text-size-ui torch-mobile:font-semibold torch-mobile:text-white torch-mobile:hover:bg-weldoo-indigo torch-mobile:hover:text-white torch-mobile:[&>svg]:hidden")}
           href={eventDetailHref(item.id, returnHref)}
         >
           <ExternalLinkIcon />
@@ -131,7 +131,7 @@ export function EventCard({ item, returnHref,compact=false }: { item: AcademyIte
 
 export function EventsListing({ items, returnHref }: { items: AcademyItem[]; returnHref?: string }) {
   return items.length ? (
-    <section aria-label="Events" className="grid grid-cols-2 gap-torch-12 px-torch-16 torch-wide:gap-torch-16 torch-wide:px-0 torch-desktop:grid-cols-3">
+    <section aria-label="Events" className="grid grid-cols-2 gap-torch-12 px-torch-16 torch-wide:gap-[18px] torch-wide:px-0 torch-desktop:grid-cols-3">
       {items.map((item) => <EventCard item={item} key={item.id} returnHref={returnHref} />)}
     </section>
   ) : (

@@ -11,7 +11,7 @@ export function ProfileLanguagePicker({value,onChange}:{value:ProfessionalIdenti
   return <div className="relative min-w-0" onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))close();}}
     onKeyDown={event=>{if(open&&event.key==="Escape"){event.preventDefault();event.stopPropagation();close();button.current?.focus();}}}>
     <label htmlFor={id} className="torch-field-label">Languages</label>
-    <button id={id} ref={button} type="button" aria-expanded={open} className="torch-field mt-torch-6 block truncate text-left"
+    <button id={id} ref={button} type="button" aria-expanded={open} className={`torch-field v29-select mt-torch-6 block truncate text-left ${value.length?"":"text-weldoo-muted"}`}
       onClick={()=>open?close():setOpen(true)}>{value.join(", ")||"Select languages…"}</button>
     {open&&<div className="absolute inset-x-0 top-full z-torch-raised min-w-[150px] rounded-lg border border-weldoo-border-light bg-white p-torch-8 shadow-lg">
       <input ref={search} autoFocus aria-label="Search languages" placeholder="Search languages…" className="torch-field" value={query} onChange={event=>setQuery(event.target.value)}/>

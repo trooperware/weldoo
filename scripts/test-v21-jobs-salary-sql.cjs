@@ -37,7 +37,7 @@ let activeClient;Module._load=function(n,...a){if(n==='@/lib/supabase/server')re
    const back=new URL(jobReturnHref(getJobsHref(parsed)),'https://local');
    assert.deepEqual(back.searchParams.getAll('location'),selected);
  }
- assert.equal(formatJobSalary({salary_visible:true,salary_min:0,salary_max:25,salary_currency:'EUR',salary_period:'hour'}),'€0 - €25 / hour');assert.equal(formatJobSalary({salary_visible:true,salary_min:30000,salary_max:null,salary_currency:'EUR',salary_period:null}),'From €30,000 · Period not specified');
+ assert.equal(formatJobSalary({salary_visible:true,salary_min:0,salary_max:25,salary_currency:'EUR',salary_period:'hour'}),'€0 - €25 / hour');assert.equal(formatJobSalary({salary_visible:true,salary_min:30000,salary_max:null,salary_currency:'EUR',salary_period:null}),'From €30,000');
  const checks=await sql(fs.readFileSync('src/db/checks/0033_jobs_salary_preflight.sql','utf8'));assert.ok(checks.rows.every(x=>x.passed));
  await sql("insert into public.jobs(company_id,created_by_profile_id,title,description,status,salary_visible,salary_min,salary_max,salary_currency,salary_period) select $1,$2,'V23 pagination '||i,'Isolated pagination fixture','published',true,30000,40000,'EUR','year' from generate_series(1,45)i",[ids.companyEntity,ids.company]);
  const pages=[];for(let page=1;page<=3;page++){const result=(await r.as(null,'select public.jobs_discovery_salary_page($1::jsonb,$2) result',[JSON.stringify({salaryBands:['25to35','35to50'],query:'V23 pagination'}),page])).rows[0].result;assert.equal(result.totalCount,45);pages.push(...result.items);}

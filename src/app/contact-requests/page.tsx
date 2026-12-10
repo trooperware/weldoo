@@ -366,7 +366,7 @@ export default async function ContactRequestsPage({
       <main className="mx-auto grid max-w-[1128px] grid-cols-1 items-start gap-torch-24 px-torch-16 pb-torch-24 pt-torch-24 torch-desktop:grid-cols-[225px_minmax(0,1fr)]">
         <aside className="hidden flex-col gap-torch-12 torch-desktop:sticky torch-desktop:top-20 torch-desktop:flex">
           <section className="overflow-hidden rounded-weldoo-md border border-weldoo-border-light bg-white shadow-weldoo-sm">
-            <div className="h-16 bg-torch-gradient-ocean" />
+            <div className="h-16 v29-cover" />
             <div className="px-torch-16 pb-torch-16">
               <div className="-mt-torch-20 mb-torch-10 flex h-12 w-12 items-center justify-center rounded-weldoo-md bg-torch-gradient-indigo text-base font-bold text-white shadow-weldoo-sm">
                 {getInitial(appShellAuth?.displayName ?? "W")}

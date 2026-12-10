@@ -76,6 +76,7 @@ export default async function MessagesPage({ searchParams }: MessagesPageProps) 
           profileType: profile.profile_type,
         }}
         currentProfileId={profile.id}
+        autoOpened={openMostRecent}
         initialConversationId={initialConversationId}
         initialRecipient={entry.recipient}
         entryError={entry.error}

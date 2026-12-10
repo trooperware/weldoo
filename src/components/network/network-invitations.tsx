@@ -97,13 +97,13 @@ export function NetworkInvitationsSummary({
   }
 
   return (
-    <section className="rounded-xl border border-weldoo-border-light bg-white px-torch-20 py-torch-16 shadow-weldoo-sm torch-mobile:mx-torch-16 torch-mobile:rounded-2xl torch-mobile:border-0 torch-mobile:px-torch-16 torch-mobile:py-torch-14">
+    <section className="rounded-torch-md border border-weldoo-border-light bg-white px-torch-20 py-[18px] shadow-weldoo-sm torch-mobile:mx-torch-16 torch-mobile:rounded-2xl torch-mobile:border-0 torch-mobile:px-torch-16 torch-mobile:py-torch-14">
       <div className="mb-torch-14 flex items-center justify-between gap-torch-12">
         <h2 className="text-size-body font-bold text-weldoo-ink">
           Invitations ({totalCount})
         </h2>
           <Link
-            className="inline-flex min-h-11 items-center text-size-meta font-semibold text-weldoo-indigo transition hover:opacity-70"
+            className="inline-flex items-center text-[13px] torch-mobile:min-h-11 font-semibold text-weldoo-indigo transition hover:opacity-70"
             href="/network/invitations"
           >
             Show all
@@ -112,7 +112,7 @@ export function NetworkInvitationsSummary({
       <div>
         {invitations.slice(0, 3).map((invitation, index) => (
           <div
-            className={`flex items-center gap-torch-12 torch-mobile:gap-torch-10 py-torch-12 ${
+            className={`flex items-center gap-torch-14 torch-mobile:gap-torch-12 py-torch-12 ${
               index < Math.min(invitations.length, 3) - 1
                 ? "border-b border-[var(--torch-bg2)]"
                 : "pb-0"
