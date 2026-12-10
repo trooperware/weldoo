@@ -36,7 +36,7 @@
   box-shadow: var(--torch-sh-sm);
   cursor: pointer;
 }
-.calendar-filter-trigger svg { stroke-width: 2.5; }
+.calendar-filter-trigger svg { width: 12px; height: 12px; stroke-width: 2.5; transition: transform var(--torch-t); }
 .calendar-filter-trigger:hover { color: var(--torch-indigo); border-color: var(--torch-border-focus); }
 .calendar-filter-trigger[data-active] {
   border-color: var(--torch-indigo);
@@ -72,7 +72,7 @@
 }
 .calendar-options-panel .torch-choice {
   min-height: 0;
-  padding: 10px 16px;
+  padding: 9px 16px;
   font-size: var(--torch-fs-ui);
   line-height: normal;
 }
@@ -103,6 +103,60 @@
   background: white;
   font-size: var(--torch-fs-meta);
   line-height: normal;
+}
+
+.calendar-filter > button:disabled { opacity: .5; cursor: not-allowed; }
+.calendar-options-panel .event-filter-options {
+  max-height: min(280px, 50dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.event-filter-options .torch-choice span { overflow-wrap: anywhere; }
+.calendar-options-panel .torch-choice:has(:focus-visible) { background: var(--torch-bg2); }
+
+@media (width > 760px) {
+  .torch-events-search { min-width: 160px; }
+}
+@media (width <= 760px) {
+  .calendar-filter { flex-shrink: 0; }
+  .calendar-filter-trigger, .calendar-date-trigger {
+    height: var(--torch-h-chip-m);
+    padding-inline: var(--torch-space-14);
+    font-size: var(--torch-fs-ui);
+    font-weight: var(--torch-fw-ui);
+    box-shadow: none;
+    color: var(--torch-slate);
+  }
+  .calendar-filter-trigger { border-color: var(--torch-border); }
+  .calendar-filter-trigger svg { width: 14px; height: 14px; }
+  .calendar-filter-trigger[data-active] { background: var(--torch-indigo-wash); }
+  .event-filter-options .torch-choice {
+    padding: var(--torch-space-16) 0;
+    border-bottom: var(--torch-bw-hair) solid var(--torch-borderl);
+    line-height: normal;
+  }
+  .event-filter-options input:not(:checked) { border-color: var(--torch-borderl); }
+  .event-filter-options .torch-choice:has(:checked) { font-weight: var(--torch-fw-ui); }
+  .event-filter-sheet .torch-date-fields { grid-template-columns: minmax(0, 1fr); gap: var(--torch-space-8); }
+  .event-filter-sheet .torch-date-fields label {
+    display: grid;
+    grid-template-columns: var(--torch-h-touch) minmax(0, 1fr);
+    gap: var(--torch-space-8);
+    align-items: center;
+    font-size: var(--torch-fs-body);
+    font-weight: var(--torch-fw-body);
+    color: var(--torch-muted);
+  }
+  .event-filter-sheet .torch-date-fields input { background: white; margin: 0; height: var(--torch-h-cta); border-radius: var(--torch-radius-md); }
+  .torch-responsive-dialog:has(.event-filter-sheet) {
+    & .torch-sheet-grip { height: 29px; padding-bottom: 4px; }
+    & .torch-dialog-frame > header { padding: 0 var(--torch-space-24) var(--torch-space-8); }
+    & .torch-filter-sheet-heading button { padding: var(--torch-space-10) 0; color: var(--torch-ink); text-underline-offset: 4px; }
+    & .torch-filter-sheet-title { letter-spacing: var(--torch-ls-title); }
+    & .torch-filter-sheet-body { padding-block: 0; }
+    & .torch-dialog-frame > footer { border: 0; padding: var(--torch-space-14) var(--torch-space-24) calc(var(--torch-space-16) + env(safe-area-inset-bottom, 0px)); }
+    & .torch-dialog-frame > footer button { border-radius: var(--torch-radius-pill); }
+  }
 }
 
 .calendar-event-pill {

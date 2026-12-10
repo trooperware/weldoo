@@ -56,6 +56,23 @@ Module._load=function(name,...args){
   const { EventsCalendar } = require(root + '/src/components/events/events-calendar.tsx');
   const { renderToStaticMarkup } = require('react-dom/server');
   const { parse } = require('next/dist/compiled/node-html-parser');
+  const { EventsFilters } = require(root + '/src/components/events/events-filters.tsx');
+  const { createElement } = require('react');
+  const { AppRouterContext } = require('next/dist/shared/lib/app-router-context.shared-runtime');
+  for (const view of ['grid', 'calendar']) {
+    const filters = createElement(EventsFilters, {
+      selection: selection({view}), countries: ['ES'], cities: ['Barcelona'], languages: ['es'],
+    });
+    const form = parse(renderToStaticMarkup(createElement(AppRouterContext.Provider, {value: {}}, filters)));
+    const triggers = form.querySelectorAll('.calendar-filter > button');
+    assert.deepEqual(triggers.map(button => button.getAttribute('aria-label')), ['Type', 'Date', 'Country', 'City', 'Language']);
+    for (const button of triggers) {
+      assert.equal(button.getAttribute('aria-expanded'), 'false');
+      assert.equal(button.hasAttribute('aria-haspopup'), false, 'Do not default to a modal on desktop');
+      assert.ok(button.hasAttribute('disabled'), 'Do not accept clicks until the browser has selected the layout');
+    }
+  }
+  console.log('PASS grid and calendar share all five dropdown triggers before hydration');
   const month = selection({ ...combined, view: 'calendar', month: '2026-11', page: '2' });
   const calendar = await getEventDiscovery(client, month);
   const markup = parse(renderToStaticMarkup(EventsCalendar({ selection: month, result: calendar })));

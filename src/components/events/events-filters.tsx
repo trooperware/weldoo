@@ -6,8 +6,7 @@ import { DateRange } from "@/components/ui/date-range";
 
 import Link from "next/link";
 import { CalendarFilterPopover } from "./calendar-filter-popover";
-import { useMobile } from "@/components/ui/use-mobile";
-import { FilterOptions } from "@/components/ui/filter-options";
+import { useWideNavigation } from "@/components/app/use-wide-navigation";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { eventFilterValues, toggleEventFilter, countryLabel, languageLabel, eventCreateHref, eventDiscoveryHref, isDate, type EventDiscoveryFilters, type EventSelection } from "@/lib/events/filters";
@@ -83,8 +82,8 @@ export function EventsFilters({ selection, countries, cities, languages, canMana
     const date = value || undefined;
     if (latest.current.filters[key] !== date) change({ [key]: date, startsOn: undefined });
   }
-  const mobile = useMobile();
-  const desktopCalendar = draft.view === "calendar" && !mobile;
+  // Until hydration the server cannot choose between a dropdown and a sheet.
+  const wide = useWideNavigation();
   const f = draft.filters;
   const error = dateError(f);
   const options: Record<"mode" | "country" | "city" | "language", Option[]> = {
@@ -98,14 +97,13 @@ export function EventsFilters({ selection, countries, cities, languages, canMana
     change({ [key]: value ? toggleEventFilter(latest.current.filters[key], value) : undefined });
   };
   function optionList(key: Exclude<Panel, "date">) {
-    return <>
-      <div role="group" aria-label={`${labels[key]} options`} className="max-h-[280px] overflow-y-auto">
-        {desktopCalendar && key === "mode" && <Checkbox label="All types" checked={options.mode.every(option => selected("mode", option.value))} onChange={event => change({ mode: event.target.checked ? ["in_person", "virtual"] : undefined })}/>}
-        {options[key].map(option => <Checkbox sheet data-event-option checked={selected(key, option.value)} label={option.label} className="min-h-11 w-full px-torch-16 py-torch-8 text-size-meta hover:bg-weldoo-bg-strong focus-within:bg-weldoo-bg-strong" key={option.value} onChange={() => choose(key, option.value)}/>)}
-        {!options[key].length ? <p className="px-torch-16 py-torch-12 text-xs text-weldoo-muted">{key === "city" ? "No matching cities." : "No options available."}</p> : null}
-      </div>
-
-    </>;
+    return <div role="group" aria-label={`${labels[key]} options`} className="event-filter-options">
+      {key === "mode" && <Checkbox sheet label="All types" checked={options.mode.every(option => selected("mode", option.value))}
+        onChange={event => change({ mode: event.target.checked ? ["in_person", "virtual"] : undefined })}/>}
+      {options[key].map(option => <Checkbox sheet checked={selected(key, option.value)} label={option.label}
+        key={option.value} onChange={() => choose(key, option.value)}/>)}
+      {!options[key].length ? <p className="px-torch-16 py-torch-12 text-xs text-weldoo-muted">{key === "city" ? "No matching cities." : "No options available."}</p> : null}
+    </div>;
   }
 
   return <div className="min-w-0 space-y-torch-8 torch-mobile:bg-white">
@@ -122,20 +120,16 @@ export function EventsFilters({ selection, countries, cities, languages, canMana
           const values = key === "date" ? [] : eventFilterValues(f[key]);
           const count = key === "date" ? Number(Boolean(f.from || f.to)) : values.length;
           const reset = () => key === "date" ? change({ from: undefined, to: undefined, startsOn: undefined }) : choose(key, "");
-          const content = key === "date"
-            ? <DateRange from={f.from ?? ""} to={f.to ?? ""} onChange={changeDate} onClear={desktopCalendar ? undefined : reset} error={error || undefined}/>
-            : optionList(key);
-          if (desktopCalendar) {
-            let caption = labels[key];
-            if (key !== "date" && count === 1) caption = options[key].find(option => selected(key, option.value))?.label ?? values[0];
-            if (count > 1) caption = labels[key] + " (" + count + ")";
-            return <CalendarFilterPopover key={key} label={labels[key]} caption={caption} active={count > 0}
-              date={key === "date"} icon={<Icon kind={key === "date" ? "calendar" : "chevron"}/>} reset={reset}>
-              {content}
-            </CalendarFilterPopover>;
-          }
-          return <FilterOptions key={key} label={labels[key]} count={count} disabled={!discoveryEnabled && key !== "mode"}
-            resultCount={resultCount} pending={pending} reset={reset}>{content}</FilterOptions>;
+          let caption = labels[key];
+          if (key !== "date" && count === 1) caption = options[key].find(option => selected(key, option.value))?.label ?? values[0];
+          if (count > 1) caption = labels[key] + " (" + count + ")";
+          return <CalendarFilterPopover key={key} label={labels[key]} caption={caption} active={count > 0}
+            mobile={wide === false} disabled={wide === null || (!discoveryEnabled && key !== "mode")} resultCount={resultCount} pending={pending}
+            date={key === "date"} icon={<Icon kind={key === "date" ? "calendar" : "chevron"}/>} reset={reset}>
+            {key === "date"
+              ? <DateRange from={f.from ?? ""} to={f.to ?? ""} onChange={changeDate} onInput={changeDate} error={error || undefined}/>
+              : optionList(key)}
+          </CalendarFilterPopover>;
         })}
 
       </div>
