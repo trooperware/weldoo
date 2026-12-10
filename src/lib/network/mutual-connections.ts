@@ -9,6 +9,7 @@ export function networkMutualsEnabled() {
 
 const memberSchema = z.object({
   profileId: z.uuid(), name: z.string(), headline: z.string().nullable(), avatarUrl: z.string().nullable(),
+  company: z.string().nullable().optional(),
   href: z.string().regex(/^\/(professionals|companies|training-providers)\/[0-9a-f-]{36}$/i).nullable(),
 });
 const resultSchema = z.object({
@@ -25,7 +26,19 @@ export async function readMutualConnections(supabase: SupabaseClient<Database>, 
   // Match the existing RPC boundary for the hand-maintained Supabase schema.
   const { data, error } = await supabase.rpc("network_mutual_connections_v21" as never, args as never);
   if (error) throw new Error("Could not load mutual connections.");
-  return resultSchema.parse(data);
+  const result=resultSchema.parse(data);
+  const professionals=result.members.filter(member=>member.href?.startsWith("/professionals/"));
+  if(detailTarget && professionals.length){
+    const {data: employers,error: employerError}=await supabase.from("professional_profiles")
+      .select("profile_id,company_name").in("profile_id",professionals.map(member=>member.profileId));
+    if(employerError)throw new Error("Could not load mutual connection employers.");
+    const byId=new Map((employers as {profile_id:string;company_name:string}[]).map(row=>[row.profile_id,row.company_name]));
+    for(const member of professionals){
+      const company=byId.get(member.profileId);
+      if(company)member.company=company;
+    }
+  }
+  return result;
 }
 
 // Unknown stays null. Neither an unavailable migration nor a failed read means zero.

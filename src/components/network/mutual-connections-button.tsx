@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ProfileMessageButton } from "@/components/messages/profile-message-button";
 import { useEffect, useRef, useState } from "react";
 import { FeedDialog } from "@/components/feed/feed-dialog";
 import { PublicProfileImage } from "@/components/profile/public-profile-image";
@@ -28,10 +30,12 @@ function MutualConnectionsContent({ profileId,onTotal }: { profileId: string;onT
     const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))setPage(result.page+1);},{root:root.current,rootMargin:'100px'});
     observer.observe(sentinel.current);return()=>observer.disconnect();
   },[loading,error,result]);
-  return <div className="max-h-[420px] overflow-y-auto overscroll-contain" ref={root}>
+  return <div className="max-h-[460px] overflow-y-auto overscroll-contain" ref={root}>
     {result?.members.length?<ul>{result.members.map(member=><li className="flex min-w-0 items-center gap-torch-12 border-b border-[var(--torch-bg2)] px-torch-20 py-torch-14 last:border-0 hover:bg-[var(--torch-bg)]" key={member.profileId}>
+      <div className="relative flex min-w-0 flex-1 items-center gap-torch-12">
       <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-torch-gradient-ocean text-sm font-bold text-white"><PublicProfileImage width={96} height={96} sizes="48px" className="h-full w-full object-cover" fallback={member.name.trim().slice(0,1)} src={member.avatarUrl}/></span>
-      <div className="min-w-0 flex-1"><p className="text-sm font-bold text-weldoo-ink [overflow-wrap:anywhere]">{member.name}</p><p className="text-size-meta text-weldoo-muted [overflow-wrap:anywhere]">{member.headline}</p></div>
+      <div className="min-w-0 flex-1"><p className="text-sm font-bold text-weldoo-ink [overflow-wrap:anywhere]">{member.href?<Link className="after:absolute after:inset-0 hover:underline" prefetch={false} href={member.href}>{member.name}</Link>:member.name}</p><p className="text-size-meta text-weldoo-muted [overflow-wrap:anywhere]">{[member.headline,member.company].filter(Boolean).join(" · ")}</p></div></div>
+      <ProfileMessageButton canMessage recipientName={member.name} recipientProfileId={member.profileId}/>
     </li>)}</ul>:result&&!loading&&!error?<p className="px-torch-20 py-torch-40 text-center text-sm text-weldoo-muted">No mutual connections found.</p>:null}
     {error?<div className="p-torch-20" role="alert"><p className="text-sm text-weldoo-slate">{error}</p><button className="mt-torch-8 min-h-11 text-sm font-semibold text-weldoo-indigo" onClick={()=>{setError(null);setAttempt(value=>value+1);}} type="button">Try again</button></div>:null}
     {!error&&loading?<p className="px-torch-20 py-torch-16 text-center text-sm text-weldoo-muted" role="status">Loading mutual connections…</p>:null}
