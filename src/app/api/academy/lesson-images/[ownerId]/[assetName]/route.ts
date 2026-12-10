@@ -1,9 +1,11 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import {academyCatalogEnabled} from '@/lib/academy/catalog';
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { EVENT_COVER_MAX_BYTES, EVENT_COVER_PATH } from "@/lib/events/covers";
 
 export const runtime = "nodejs";
 export async function GET(_request: Request, { params }: { params: Promise<{ ownerId: string; assetName: string }> }) {
+  const denied=await premiumResponse(); if(denied)return denied;
   const { ownerId, assetName } = await params;
   const path = `${ownerId}/${assetName}`;
   const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };

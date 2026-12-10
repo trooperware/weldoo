@@ -3,7 +3,7 @@ import { usePaginationIntent } from "@/lib/hooks/use-pagination-intent";
 import { useEffect,useRef,useState } from "react";
 import { NetworkInvitationsList } from "@/components/network/network-invitations";
 import type { NetworkInvitationItem } from "@/lib/network/queries";
-export function NetworkInvitationsFeed({invitations,mode,page,totalPages}:{invitations:NetworkInvitationItem[];mode:'received'|'sent';page:number;totalPages:number}){
+export function NetworkInvitationsFeed({invitations,mode,page,totalPages,totalCount}:{totalCount?:number;invitations:NetworkInvitationItem[];mode:'received'|'sent';page:number;totalPages:number}){
   const paginationReady = usePaginationIntent();
  const version=JSON.stringify([invitations,mode,page,totalPages]);
  const [snapshot,setSnapshot]=useState({version,items:invitations,page,totalPages}),[busy,setBusy]=useState(false),[failure,setFailure]=useState({version,error:false});
@@ -25,5 +25,5 @@ export function NetworkInvitationsFeed({invitations,mode,page,totalPages}:{invit
   }
   return()=>{active=false;controller.abort();observer.disconnect();};
  },[paginationReady,failed,data.page,data.totalPages,mode,version]);
- return <><NetworkInvitationsList invitations={data.items} mode={mode}/>{failed?<div className="py-torch-12" role="alert"><p className="text-sm text-weldoo-muted">Could not load more invitations.</p><button className="min-h-11 text-sm font-semibold text-weldoo-indigo" onClick={()=>setFailure({version,error:false})} type="button">Try again</button></div>:null}{data.page<data.totalPages?<div className="py-torch-12 text-center text-xs text-weldoo-muted" ref={sentinel} role="status">{busy?'Loading invitations…':''}</div>:null}</>;
+ return <><NetworkInvitationsList totalCount={totalCount} invitations={data.items} mode={mode}/>{failed?<div className="py-torch-12" role="alert"><p className="text-sm text-weldoo-muted">Could not load more invitations.</p><button className="min-h-11 text-sm font-semibold text-weldoo-indigo" onClick={()=>setFailure({version,error:false})} type="button">Try again</button></div>:null}{data.page<data.totalPages?<div className="py-torch-12 text-center text-xs text-weldoo-muted" ref={sentinel} role="status">{busy?'Loading invitations…':''}</div>:null}</>;
 }

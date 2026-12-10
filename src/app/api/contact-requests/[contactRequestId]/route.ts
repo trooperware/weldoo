@@ -1,3 +1,4 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 
 import { publishNotificationEvent } from "@/lib/notifications/events";
@@ -17,6 +18,7 @@ type ContactRequestRouteProps = {
 };
 
 export async function PATCH(request: Request, { params }: ContactRequestRouteProps) {
+  const denied=await premiumResponse(); if(denied)return denied;
   const { contactRequestId } = await params;
   const supabase = await createSupabaseServerClient();
   const {

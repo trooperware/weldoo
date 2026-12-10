@@ -62,7 +62,7 @@ export function EventShareButton({ eventId, event, viewer, canShare = false, can
   return <>
     {sendOpen && viewer ? <EventSendContact eventId={eventId} viewerId={viewer.id} open onOpenChange={open=>{setSendOpen(open);if(!open)trigger.current?.focus();}} onSent={names=>{setMessage(`Sent to ${names.join(", ")}`);setManualLink("");}}/> : null}
     {feedOpen && event && viewer ? <EventFeedComposer event={event} viewer={viewer} onClose={()=>{setFeedOpen(false);trigger.current?.focus();}} onShared={()=>{setMessage("Shared to your feed");setManualLink("");}}/> : null}
-    <button disabled={disabled} data-compact-mobile={compactMobile||undefined} aria-label="Share event" aria-expanded={Boolean(position)||mobileOpen} aria-haspopup="true" className="inline-flex min-h-11 w-full items-center justify-center gap-torch-8 rounded-xl border-[1.5px] border-weldoo-indigo px-torch-20 text-size-body-long font-semibold text-weldoo-indigo hover:bg-weldoo-indigo/5 disabled:opacity-60 disabled:cursor-not-allowed" onClick={() => {
+    <button disabled={disabled} data-compact-mobile={compactMobile||undefined} data-premium="post" aria-label="Share event" aria-expanded={Boolean(position)||mobileOpen} aria-haspopup="true" className="inline-flex min-h-11 w-full items-center justify-center gap-torch-8 rounded-xl border-[1.5px] border-weldoo-indigo px-torch-20 text-size-body-long font-semibold text-weldoo-indigo hover:bg-weldoo-indigo/5 disabled:opacity-60 disabled:cursor-not-allowed" onClick={() => {
       if (mobile) { setMobileOpen(true); return; }
       if (position) { close(); return; }
       const rect = trigger.current!.getBoundingClientRect();
@@ -77,7 +77,7 @@ export function EventShareButton({ eventId, event, viewer, canShare = false, can
       {label:"Share in feed",disabled:!canShare||!event||!viewer,onSelect:()=>setFeedOpen(true)},
       {label:"Send to contact",disabled:!canSend||!viewer,onSelect:()=>setSendOpen(true)},
     ]}/>
-    {position ? createPortal(<div aria-label="Share event options" className="fixed z-torch-sticky w-[200px] overflow-hidden rounded-xl border border-weldoo-border-light bg-white shadow-torch-lg" onKeyDown={(event) => { if (event.key === "Escape") close(); if (event.key === "Tab") setPosition(null); }} ref={panel} style={position}>
+    {position ? createPortal(<div data-premium="post" aria-label="Share event options" className="fixed z-torch-sticky w-[200px] overflow-hidden rounded-xl border border-weldoo-border-light bg-white shadow-torch-lg" onKeyDown={(event) => { if (event.key === "Escape") close(); if (event.key === "Tab") setPosition(null); }} ref={panel} style={position}>
       <button className="flex min-h-11 w-full cursor-pointer items-center gap-torch-10 px-torch-16 py-torch-12 text-left text-size-ui font-medium text-weldoo-ink hover:bg-weldoo-bg focus-visible:bg-weldoo-bg" onClick={() => void copyLink()} type="button">
         <svg aria-hidden="true" className="h-4 w-4 text-weldoo-indigo" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
         Copy link

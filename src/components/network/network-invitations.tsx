@@ -1,3 +1,4 @@
+import {FreemiumAlternative} from "@/components/plans/freemium";
 import Link from "next/link";
 
 import { NetworkInvitationActions } from "@/components/network/network-invitation-actions";
@@ -13,6 +14,7 @@ type NetworkInvitationsSummaryProps = {
 type NetworkInvitationsListProps = {
   invitations: NetworkInvitationItem[];
   mode: "received" | "sent";
+  totalCount?: number;
 };
 
 function InvitationAvatar({
@@ -121,6 +123,7 @@ export function NetworkInvitationsSummary({
             <InvitationInfo invitation={invitation} />
             <div className="ml-auto shrink-0">
               <NetworkInvitationActions
+                inviter={invitation.name} totalCount={totalCount}
                 canAccept={invitation.canAccept}
                 connectionId={invitation.connectionId}
                 density="summary"
@@ -136,7 +139,7 @@ export function NetworkInvitationsSummary({
 
 export function NetworkInvitationsList({
   invitations,
-  mode,
+  mode,totalCount,
 }: NetworkInvitationsListProps) {
   if (!invitations.length) {
     return (
@@ -163,7 +166,7 @@ export function NetworkInvitationsList({
             showMessage={mode === "received"}
           />
           <div className="ml-auto w-full shrink-0 torch-wide:w-auto">
-            {mode === "received" ? <button className="min-h-11 rounded-full border-[1.5px] border-weldoo-indigo px-torch-16 text-size-meta font-semibold text-weldoo-indigo disabled:cursor-not-allowed disabled:opacity-50" disabled title="Messaging before accepting an invitation is not available yet." type="button">Send message</button> : <NetworkInvitationActions connectionId={invitation.connectionId} density="page" mode="sent"/>}
+            {mode === "received" ? <FreemiumAlternative free={<NetworkInvitationActions inviter={invitation.name} totalCount={totalCount} canAccept={invitation.canAccept} connectionId={invitation.connectionId} density="page" mode="received"/>}><button className="min-h-11 rounded-full border-[1.5px] border-weldoo-indigo px-torch-16 text-size-meta font-semibold text-weldoo-indigo disabled:cursor-not-allowed disabled:opacity-50" disabled title="Messaging before accepting an invitation is not available yet." type="button">Send message</button></FreemiumAlternative> : <NetworkInvitationActions connectionId={invitation.connectionId} density="page" mode="sent"/>}
           </div>
         </div>
       ))}

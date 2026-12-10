@@ -139,7 +139,7 @@ export function ContactRequestButton({
     <>
       <button
         className={buttonClass}
-        onClick={() => setOpen(true)}
+        data-premium="message" onClick={() => setOpen(true)}
         style={buttonStyle}
         type="button"
       >

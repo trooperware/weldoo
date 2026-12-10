@@ -1,3 +1,4 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 
 import { hasAcceptedConnection } from "@/lib/contact/queries";
@@ -11,6 +12,7 @@ type CreateContactRequestPayload = {
 };
 
 export async function POST(request: Request) {
+  const denied=await premiumResponse(); if(denied)return denied;
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },

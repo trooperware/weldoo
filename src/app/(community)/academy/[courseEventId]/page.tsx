@@ -1,3 +1,5 @@
+import {currentFreemium} from "@/lib/plans/freemium";
+import {PremiumLink,PremiumFeature} from "@/components/plans/freemium";
 import {sanitizeCurriculum} from '@/lib/academy/lesson-content';
 import {CoursePlayerV23} from '@/components/academy/course-player-v23';
 import {curriculumSchema} from '@/lib/academy/curriculum';
@@ -51,7 +53,9 @@ export default async function AcademyDetailPage({params,searchParams}:Props) {
  // Old event links continue on their canonical page, before reading private course actions.
  if(item.type==="sector_event")redirect(`/events/${item.id}`);
  const eligible=Boolean(auth&&auth.status==="active"&&auth.onboardingCompleted&&["professional","company","training_provider"].includes(auth.profileType??""));
+ const free=await currentFreemium();
  if(academyCatalogEnabled()&&item.type==='online_course'){
+ if(free)return <PremiumFeature action="course"/>;
  const {data,error}=await (await createSupabaseServerClient()).from('course_curricula' as never).select('chapters').eq('course_id',item.id).maybeSingle();
  const parsed=curriculumSchema.safeParse(data?(data as {chapters:unknown}).chapters:[]);
  if(error||!parsed.success)return <><main className="mx-auto max-w-[1128px] p-torch-24"><h1 className="text-lg font-bold">Could not load this course</h1><a href={selfHref} className="inline-flex min-h-11 items-center text-weldoo-indigo">Try again</a></main></>;
@@ -77,7 +81,7 @@ export default async function AcademyDetailPage({params,searchParams}:Props) {
  if(academyCatalogEnabled()&&(item.type==='in_person_course'||item.type==='workshop')){
  const client=await createSupabaseServerClient();const {data,error}=await client.rpc('academy_catalog_metadata' as never,{course_ids:[item.id]} as never);
  const metrics=!error&&Array.isArray(data)?data as Array<{registered_count?:number|null}>:[];
- return <><InPersonCourseV23 item={item} navigation={navigation} saved={states.saved} eligible={eligible} viewerId={auth?.profileId} signInHref={signInHref} registeredCount={metrics[0]?.registered_count??null}/></>;
+ return <><InPersonCourseV23 free={free} item={item} navigation={navigation} saved={states.saved} eligible={eligible} viewerId={auth?.profileId} signInHref={signInHref} registeredCount={metrics[0]?.registered_count??null}/></>;
  }
  const own=eligible&&auth?.profileType==="training_provider"&&auth.publicProfileHref===`/training-providers/${item.provider?.id}`;
  const gradient=webinar?"from-[var(--torch-night)] via-weldoo-indigo to-[var(--torch-sky)]":online?"from-[var(--torch-night)] to-weldoo-indigo":"from-[var(--torch-ink)] to-[var(--torch-night)]";
@@ -100,15 +104,15 @@ export default async function AcademyDetailPage({params,searchParams}:Props) {
      {webinar&&schedule.status?<p className="inline-flex rounded-full bg-weldoo-indigo/[0.08] px-torch-16 py-torch-8 text-size-ui font-bold text-weldoo-indigo">{schedule.status}</p>:null}
      <div className="flex flex-wrap items-baseline justify-between gap-torch-8 rounded-xl bg-weldoo-bg px-torch-20 py-torch-16"><div className="min-w-0"><p className="text-xs text-weldoo-muted">Price</p><p className="text-size-title font-extrabold tracking-[-0.5px] text-weldoo-ink [overflow-wrap:anywhere]">{price}</p></div>{price.toLowerCase()==="free"?<span className="rounded-full bg-emerald-500/10 px-torch-10 py-torch-4 text-xs font-bold text-emerald-700">Free</span>:null}</div>
      <div className="space-y-torch-8">
-      {registration?<a className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-torch-gradient-indigo px-torch-16 py-torch-8 text-center text-size-body font-bold text-white shadow-weldoo-md hover:brightness-110" href={registration} target="_blank" rel="noopener noreferrer">Register on provider’s site</a>:null}
+      {registration?<PremiumLink action="course" className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-torch-gradient-indigo px-torch-16 py-torch-8 text-center text-size-body font-bold text-white shadow-weldoo-md hover:brightness-110" href={free?undefined:registration} target="_blank" rel="noopener noreferrer">Register on provider’s site</PremiumLink>:null}
       {eligible&&auth?<>
        {states.interested===null?<p role="status" className="rounded-xl border border-weldoo-border p-torch-12 text-sm text-weldoo-slate">Could not load your interest.</p>:<CourseInterestButton allowCancel courseEventId={item.id} initialInterested={states.interested} itemLabel={webinar?"webinar":"course"} ownerLabel="training provider" signedIn viewerId={auth.profileId} key={`interest:${item.id}:${auth.profileId}`}/>}
        {states.saved===null?<p role="status" className="rounded-xl border border-weldoo-border p-torch-12 text-sm text-weldoo-slate">Could not load your saved status.</p>:<CourseSaveButton courseEventId={item.id} initialSaved={states.saved} signedIn viewerId={auth.profileId} key={`save:${item.id}:${auth.profileId}`}/>}
        {states.saved===null||states.interested===null?<a className="inline-flex min-h-11 items-center text-sm font-semibold text-weldoo-indigo" href={selfHref}>Reload actions</a>:null}
       </>:!auth?<><Link className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-weldoo-indigo px-torch-16 text-sm font-semibold text-white" href={signInHref}>Sign in to express interest</Link><Link className={externalClass} href={signInHref}>Sign in to save</Link></>:!auth.onboardingCompleted?<Link className="inline-flex min-h-11 items-center text-sm font-semibold text-weldoo-indigo" href="/onboarding">Complete your profile to save or express interest</Link>:<p className="text-sm text-weldoo-muted">Saving and expressing interest are unavailable for this account.</p>}
       <ShareLinkButton path={`/academy/${item.id}`} entity="course"/>
-      {onlineUrl?<a className={externalClass} href={onlineUrl} target="_blank" rel="noopener noreferrer">Open provider’s online link</a>:null}
-      {recording?<a className={externalClass} href={recording} target="_blank" rel="noopener noreferrer">View recording</a>:null}
+      {onlineUrl?<PremiumLink action="course" className={externalClass} href={free?undefined:onlineUrl} target="_blank" rel="noopener noreferrer">Open provider’s online link</PremiumLink>:null}
+      {recording?<PremiumLink action="course" className={externalClass} href={free?undefined:recording} target="_blank" rel="noopener noreferrer">View recording</PremiumLink>:null}
       <p className="pt-torch-4 text-xs leading-torch-1-4 text-weldoo-muted">Interest in Weldoo does not confirm registration, reserve a place or process payment. {registration?"Registration is managed by the training provider on their site.":"Contact the training provider for registration details."}</p>
      </div>
      <dl className="space-y-torch-16 border-t border-weldoo-border-light pt-torch-20"><InfoRow label="Date">{schedule.date}</InfoRow>{schedule.time?<InfoRow label="Time">{schedule.time}</InfoRow>:null}{item.duration_text?<InfoRow label="Duration">{item.duration_text}</InfoRow>:null}<InfoRow label="Location">{location}</InfoRow><InfoRow label="Format">{typeLabels[item.type]}</InfoRow>{item.level?<InfoRow label="Level">{levelLabels[item.level]}</InfoRow>:null}{item.course_language?<InfoRow label="Language">{courseLanguageLabel(item.course_language)}</InfoRow>:null}{item.capacity!==null?<InfoRow label="Capacity">{item.capacity}</InfoRow>:null}</dl>

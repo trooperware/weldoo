@@ -1,3 +1,4 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { academyActionFailure, AcademyActionError, requireAcademyAction } from "@/lib/academy/action-access";
@@ -6,6 +7,7 @@ import { publishNotificationEvent } from "@/lib/notifications/events";
 type Context = { params: Promise<{ courseEventId: string }> };
 const interestSchema=z.strictObject({note:z.string().trim().max(1000,"Your note must be 1,000 characters or fewer.").optional()});
 export async function POST(request: Request, context: Context) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const {courseEventId}=await context.params;
     const {supabase,user,target}=await requireAcademyAction(request,courseEventId,true);
@@ -20,6 +22,7 @@ export async function POST(request: Request, context: Context) {
   } catch(error) { return academyActionFailure(error); }
 }
 export async function DELETE(request: Request, context: Context) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const {courseEventId}=await context.params;
     const {supabase,user}=await requireAcademyAction(request,courseEventId,false);

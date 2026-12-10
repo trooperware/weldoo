@@ -1,3 +1,4 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -10,6 +11,7 @@ type CommentDeleteContext = {
 };
 
 export async function PATCH(request: Request, context: CommentDeleteContext) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const { commentId } = await context.params;
     const formData = await request.formData();
@@ -98,6 +100,7 @@ export async function PATCH(request: Request, context: CommentDeleteContext) {
 }
 
 export async function DELETE(_request: Request, context: CommentDeleteContext) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const { commentId } = await context.params;
     const supabase = await createSupabaseServerClient();

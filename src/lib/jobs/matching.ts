@@ -45,6 +45,7 @@ export function calculateMatch(person:Candidate,job:Requirements):JobMatch{
 export async function readJobMatches(db:SupabaseClient<Database>,viewer:{profileType:string|null;profileId:string|null}|null|undefined,ids:string[]){
   const matches=new Map<string,JobMatch>();
   if(viewer?.profileType!=='professional'||!viewer.profileId||!ids.length)return matches;
+  if(process.env.WELDOO_FREEMIUM_V29_ENABLED==="true"){const {data,error}=await db.rpc("is_freemium_v29");if(error)throw error;if(data)return matches;}
   const [profile,identity,jobs]=await Promise.all([
     db.from('professional_profiles').select('professional_roles,skill_declarations,years_experience,materials,welding_processes,positions').eq('profile_id',viewer.profileId).maybeSingle(),
     db.from('professional_identity').select('languages').eq('profile_id',viewer.profileId).maybeSingle(),

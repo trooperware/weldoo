@@ -81,7 +81,7 @@ function ComposerActionButton({
   return (
     <button
       className="inline-flex flex-1 items-center justify-center gap-torch-6 rounded-torch-input px-torch-20 py-torch-8 text-size-meta font-medium tracking-[-0.01em] text-weldoo-ink transition hover:bg-weldoo-bg-strong hover:text-weldoo-indigo"
-      onClick={onClick}
+      data-premium="post" onClick={onClick}
       type="button"
     >
       {icon}
@@ -900,7 +900,7 @@ export function PostComposer({ avatarUrl, displayName, initial, videoPublishingE
           <ComposerAvatar avatarUrl={avatarUrl} initial={initial} />
           <button
             className="h-10 min-w-0 flex-1 cursor-pointer rounded-full border-[1.5px] border-weldoo-border-light bg-weldoo-bg-strong px-torch-16 text-left text-sm leading-torch-1-4 tracking-[-0.01em] text-weldoo-muted transition hover:border-[var(--torch-border-focus)] hover:bg-weldoo-bg"
-            onClick={() => openComposer("text")}
+            data-premium="post" onClick={() => openComposer("text")}
             type="button"
           >
             Share something with the community...
@@ -921,7 +921,7 @@ export function PostComposer({ avatarUrl, displayName, initial, videoPublishingE
           </ComposerActionButton>
         </div>
       </section>
-      <button aria-label="Create post" className={styles.fab} onClick={() => openComposer("text")} type="button">
+      <button aria-label="Create post" className={styles.fab} data-premium="post" onClick={() => openComposer("text")} type="button">
         <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
       </button>
       {modal}

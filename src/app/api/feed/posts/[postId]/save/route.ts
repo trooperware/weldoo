@@ -1,3 +1,4 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -32,6 +33,7 @@ async function getUserAndPost(context: SaveRouteContext) {
 }
 
 export async function POST(_request: Request, context: SaveRouteContext) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const { error, postId, supabase, user } = await getUserAndPost(context);
 
@@ -65,6 +67,7 @@ export async function POST(_request: Request, context: SaveRouteContext) {
 }
 
 export async function DELETE(_request: Request, context: SaveRouteContext) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const { error, postId, supabase, user } = await getUserAndPost(context);
 

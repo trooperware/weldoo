@@ -1,8 +1,10 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { AcademyActionError, academyActionFailure, requireAcademyAction } from "@/lib/academy/action-access";
 import { eventFeedSharingEnabled } from "@/lib/events/feed-sharing";
 export async function POST(request: Request, { params }: { params: Promise<{ courseEventId: string }> }) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const {courseEventId}=await params;
     const parsed=z.strictObject({requestId:z.string().uuid(),thoughts:z.string().trim().max(5000)}).safeParse(await request.json().catch(()=>null));

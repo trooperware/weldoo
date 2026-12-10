@@ -1,3 +1,4 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 
 import { publishNotificationEvent } from "@/lib/notifications/events";
@@ -87,6 +88,7 @@ export async function GET(_request: Request, context: CommentCreateContext) {
 }
 
 export async function POST(request: Request, context: CommentCreateContext) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const { postId } = await context.params;
     const formData = await request.formData();

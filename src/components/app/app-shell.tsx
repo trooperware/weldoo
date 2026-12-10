@@ -1,3 +1,4 @@
+import {FreemiumBanner} from "@/components/plans/freemium";
 import { NavigationFeedback } from "./navigation-feedback";
 import { MarketplaceNavLink } from "./marketplace-nav-link";
 import Link from "next/link";
@@ -279,6 +280,7 @@ export async function AppShell({ auth, children }: AppShellProps) {
             )}
           </div>
         </div>
+        <FreemiumBanner/>
       </header>
       <div data-weldoo-page-content className={showMobileBottomNav ? "pb-[calc(var(--layout-mobile-nav-height)+24px)] torch-wide:pb-0" : undefined}>
         {children}

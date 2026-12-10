@@ -1,3 +1,4 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 
 import { publishNotificationEvent } from "@/lib/notifications/events";
@@ -33,6 +34,7 @@ async function getUserAndPost(context: LikeRouteContext) {
 }
 
 export async function POST(_request: Request, context: LikeRouteContext) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const { error, postId, supabase, user } = await getUserAndPost(context);
 
@@ -79,6 +81,7 @@ export async function POST(_request: Request, context: LikeRouteContext) {
 }
 
 export async function DELETE(_request: Request, context: LikeRouteContext) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const { error, postId, supabase, user } = await getUserAndPost(context);
 

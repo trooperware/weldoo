@@ -136,7 +136,7 @@ export function JobDetailPanel({
         <div className="flex min-w-0 flex-1 items-center gap-torch-14">
           <JobDetailLogo name={companyName} src={job.company?.logo_url}/>
           <div className="min-w-0">
-            <div className="break-words text-size-body font-bold text-weldoo-ink">{companyName}</div>
+            <div className="break-words text-size-body font-bold text-weldoo-ink">{job.employerHidden?<span className="select-none blur-sm">Company Name</span>:companyName}</div>
             <div className="mt-torch-2 flex items-center gap-torch-6 text-size-meta text-weldoo-muted">
               <LocationIcon className="h-[13px] w-[13px]" />
               <span>{companyLocation ?? "Location not set"}</span>
@@ -264,7 +264,7 @@ export function JobDetailPanel({
 
 
       <JobTechnicalRequirements job={job} />
-      <JobAttachments jobId={job.id}/>
+      {!job.employerHidden&&<JobAttachments jobId={job.id}/>}
     </div>
   );
 }

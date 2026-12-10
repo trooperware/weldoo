@@ -61,6 +61,7 @@ export type JobListItem = Pick<
   | "welding_processes"
   | "work_mode"
 > & Partial<Pick<Tables<"jobs">, "professional_roles" | "welder_types" | "welding_positions" | "inspection_methods" | "salary_period" | "display_company_name" | "salary_text" | "skill_requirements" | "job_products">> & {
+  employerHidden?:boolean;
   company: CompanySummary | null;
 };
 

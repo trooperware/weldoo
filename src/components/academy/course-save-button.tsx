@@ -21,7 +21,7 @@ export function CourseSaveButton({courseEventId,initialSaved,itemLabel="course",
     finally{inFlight.current=false;setPending(false);}
   }
   return <div className={compactMobile ? "torch-compact-save space-y-torch-8" : "space-y-torch-8"}>
-    <button aria-label={pending?"Saving…":saved?savedLabel:"Save "+itemLabel} aria-busy={pending} aria-pressed={saved} className={`inline-flex min-h-11 w-full items-center justify-center gap-torch-8 rounded-xl border-[1.5px] border-weldoo-indigo px-torch-20 text-size-body-long font-semibold text-weldoo-indigo transition disabled:opacity-60 ${saved?'bg-weldoo-indigo/10':'bg-transparent hover:bg-weldoo-indigo/5'}`} disabled={!signedIn||pending} onClick={toggleSave} type="button">
+    <button data-premium={itemLabel==="event"?"event":"course"} aria-label={pending?"Saving…":saved?savedLabel:"Save "+itemLabel} aria-busy={pending} aria-pressed={saved} className={`inline-flex min-h-11 w-full items-center justify-center gap-torch-8 rounded-xl border-[1.5px] border-weldoo-indigo px-torch-20 text-size-body-long font-semibold text-weldoo-indigo transition disabled:opacity-60 ${saved?'bg-weldoo-indigo/10':'bg-transparent hover:bg-weldoo-indigo/5'}`} disabled={!signedIn||pending} onClick={toggleSave} type="button">
       <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill={saved?'currentColor':'none'} viewBox="0 0 24 24"><path d="M19 21 12 17l-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="2"/></svg>
       <span className={compactMobile?"torch-mobile:sr-only":undefined}>{pending?"Saving…":saved?savedLabel:"Save "+itemLabel}</span>
     </button>

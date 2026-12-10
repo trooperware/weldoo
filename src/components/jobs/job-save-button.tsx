@@ -78,7 +78,7 @@ export function JobSaveButton({ initialSaved, jobId, signedIn, viewerId }: JobSa
           !signedIn || pending ? "opacity-60" : "hover:bg-weldoo-indigo/5",
         )}
         disabled={!signedIn || pending}
-        onClick={toggleSave}
+        data-premium="default" onClick={toggleSave}
         type="button"
       >
         {isSaved ? "Saved ✓" : "Save"}

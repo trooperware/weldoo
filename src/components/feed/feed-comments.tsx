@@ -350,7 +350,7 @@ export function FeedComments({
       </div>
 
       {canComment ? (
-        <form
+        <form data-premium="comment"
           className="flex items-start gap-torch-10 px-torch-16 pb-torch-14 pt-torch-10"
           onSubmit={handleSubmit}
         >
@@ -457,14 +457,14 @@ export function FeedComments({
                         <div ref={menuPanelRef} style={menuPosition} className="fixed z-torch-dropdown w-32 overflow-hidden rounded-weldoo-sm border border-weldoo-border-light bg-white shadow-weldoo-lg">
                           <button
                             className="block w-full px-torch-12 py-torch-8 text-left text-size-meta font-semibold text-weldoo-slate transition hover:bg-weldoo-bg hover:text-weldoo-ink"
-                            onClick={() => startEdit(comment)}
+                            data-premium="comment" onClick={() => startEdit(comment)}
                             type="button"
                           >
                             Edit
                           </button>
                           <button
                             className="block w-full px-torch-12 py-torch-8 text-left text-size-meta font-semibold text-red-600 transition hover:bg-red-50"
-                            onClick={() => deleteComment(comment.comment.id)}
+                            data-premium="comment" onClick={() => deleteComment(comment.comment.id)}
                             type="button"
                           >
                             Delete

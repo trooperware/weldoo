@@ -14,6 +14,7 @@ export function FeedCommentTrigger({ commentCount, postId }: FeedCommentTriggerP
   return (
     <button
       className="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold tracking-[-0.01em] text-weldoo-muted transition hover:text-weldoo-indigo"
+      data-premium={commentCount===0?'comment':undefined}
       onClick={() => {
         window.dispatchEvent(
           new CustomEvent("weldoo:toggle-comments", {

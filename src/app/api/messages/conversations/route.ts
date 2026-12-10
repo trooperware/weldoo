@@ -1,9 +1,11 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 import { getMessagesInbox, sendDirectMessage } from "@/lib/messages/queries";
 import { directMessageSchema, MessageAccessError, messageErrorResponse, privateMessageHeaders, requireMessageActor } from "@/lib/messages/access";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function GET() {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const supabase = await createSupabaseServerClient();
     const actor = await requireMessageActor(supabase);
@@ -12,6 +14,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const supabase = await createSupabaseServerClient();
     const actor = await requireMessageActor(supabase);

@@ -1,3 +1,5 @@
+import {currentFreemium} from "@/lib/plans/freemium";
+import {PremiumFeature} from "@/components/plans/freemium";
 import {messagePreferencesEnabled} from "@/lib/messages/preferences";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -20,6 +22,7 @@ type MessagesPageProps = {
 };
 
 export default async function MessagesPage({ searchParams }: MessagesPageProps) {
+  if(await currentFreemium())return <PremiumFeature/>;
   const supabase = await createSupabaseServerClient();
   // Start RLS-protected reads alongside shell identity; verify the live user before rendering.
   const inboxPromise = readWithVerifiedUser(supabase, id => getMessagesInbox(supabase, id), getCurrentUser)

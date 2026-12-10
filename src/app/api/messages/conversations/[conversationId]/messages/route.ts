@@ -1,3 +1,4 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 import { sendMessage } from "@/lib/messages/queries";
 import { messageSchema, messageIdSchema, MessageAccessError, messageErrorResponse, privateMessageHeaders, requireMessageActor } from "@/lib/messages/access";
@@ -5,6 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type RouteContext = { params: Promise<{ conversationId: string }> };
 export async function POST(request: Request, context: RouteContext) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const supabase = await createSupabaseServerClient();
     const actor = await requireMessageActor(supabase);

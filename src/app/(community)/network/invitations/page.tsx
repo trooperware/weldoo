@@ -108,7 +108,7 @@ export default async function NetworkInvitationsPage({
                 </TabLink>
               </div>
 
-              {result.error ? <NetworkInvitationsError /> : page > 1 && !visibleInvitations.length ? <div className="py-torch-32 text-center text-sm text-weldoo-muted"><p>No invitations on this page.</p><Link className="inline-flex min-h-11 items-center font-semibold text-weldoo-indigo" href={pageHref(1)}>First page</Link></div> : <NetworkInvitationsFeed invitations={visibleInvitations} mode={activeTab} page={page} totalPages={totalPages}/>}
+              {result.error ? <NetworkInvitationsError /> : page > 1 && !visibleInvitations.length ? <div className="py-torch-32 text-center text-sm text-weldoo-muted"><p>No invitations on this page.</p><Link className="inline-flex min-h-11 items-center font-semibold text-weldoo-indigo" href={pageHref(1)}>First page</Link></div> : <NetworkInvitationsFeed totalCount={total} invitations={visibleInvitations} mode={activeTab} page={page} totalPages={totalPages}/>}
 
             </section>
           </div>

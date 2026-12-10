@@ -97,7 +97,7 @@ export function FeedPostActions({
             isLiked ? "text-weldoo-indigo" : "text-weldoo-ink torch-mobile:text-torch-slate"
           }`}
           disabled={pending || !canInteract}
-          onClick={() => submitInteraction(!isLiked)}
+          data-premium="comment" onClick={() => submitInteraction(!isLiked)}
           type="button"
         >
           <svg
@@ -128,7 +128,7 @@ export function FeedPostActions({
           aria-label="Comment"
           className={`${actionButtonClass} text-weldoo-ink torch-mobile:text-torch-slate`}
           disabled={!canInteract}
-          onClick={focusCommentInput}
+          data-premium="comment" onClick={focusCommentInput}
           type="button"
         >
           <svg

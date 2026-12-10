@@ -97,7 +97,7 @@ export function JobApplyButton({
       <>
         <button
           className={cn(jobActionButtonClass, primaryJobActionButtonClass, "gap-torch-6")}
-          onClick={() => setOpen(true)}
+          data-premium="apply" onClick={() => setOpen(true)}
           type="button"
         >
           <ApplyIcon />
@@ -202,7 +202,7 @@ export function JobApplyButton({
     <>
       <button
         className={cn(jobActionButtonClass, primaryJobActionButtonClass, "gap-torch-6")}
-        onClick={() => setOpen(true)}
+        data-premium="apply" onClick={() => setOpen(true)}
         type="button"
       >
         <ApplyIcon />

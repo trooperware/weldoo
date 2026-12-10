@@ -176,7 +176,7 @@ export function AcademyCard({ item, returnHref, v23=false }: { item: AcademyItem
         </div>
         <Link prefetch={false}
           className="relative z-torch-raised mt-torch-12 flex min-h-11 w-full items-center justify-center gap-torch-6 rounded-full border-[1.5px] border-weldoo-border bg-white text-size-meta font-semibold tracking-[-0.01em] text-weldoo-slate transition hover:border-weldoo-indigo hover:bg-weldoo-indigo/[0.04] hover:text-weldoo-indigo hover:shadow-torch-ring"
-          aria-label={`View course: ${item.title}`}
+          data-premium={item.type==="online_course"?"course":undefined} aria-label={`View course: ${item.title}`}
           href={academyDetailHref(item.id,returnHref)}
         >
           <PlayIcon />

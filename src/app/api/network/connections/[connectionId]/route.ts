@@ -1,3 +1,4 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 
 import { publishNotificationEvent } from "@/lib/notifications/events";
@@ -30,6 +31,7 @@ export async function PATCH(request: Request, { params }: ConnectionRouteProps) 
     );
   }
   const payload = parsed.data;
+  if(payload.action!=='reject'){const denied=await premiumResponse();if(denied)return denied;}
   const { data: profile, error: profileError } = await supabase.from("profiles")
     .select("id").eq("id", user.id).eq("status", "active").eq("onboarding_completed", true).maybeSingle();
   if (profileError) return NextResponse.json({ message: "Could not verify your profile. Try again.", status: "error" }, { status: 503 });
@@ -144,6 +146,7 @@ export async function PATCH(request: Request, { params }: ConnectionRouteProps) 
 }
 
 export async function DELETE(_request: Request, { params }: ConnectionRouteProps) {
+  const denied=await premiumResponse(); if(denied)return denied;
   const { connectionId } = await params;
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();

@@ -1,3 +1,5 @@
+import {currentFreemium} from "@/lib/plans/freemium";
+import {PremiumFeature} from "@/components/plans/freemium";
 import {notFound,redirect} from 'next/navigation';
 import {WebinarRoomV23} from '@/components/academy/webinar-room-v23';
 import {academyCatalogEnabled} from '@/lib/academy/catalog';
@@ -11,6 +13,7 @@ export default async function WebinarRoomPage({params,searchParams}:{params:Prom
  const navigation=academyDetailNavigation((await searchParams).returnTo,auth?.publicProfileHref);
  const leaveHref=academyDetailHref(courseEventId,navigation.href,auth?.publicProfileHref);
  if(!auth)redirect(`/auth/sign-in?redirectTo=${encodeURIComponent(`/academy/${courseEventId}/room?returnTo=${encodeURIComponent(navigation.href)}`)}`);
+ if(await currentFreemium())return <PremiumFeature action="course"/>;
  if(auth.status!=='active'||!auth.onboardingCompleted||!['professional','company','training_provider'].includes(auth.profileType??''))redirect(leaveHref);
  const item=await readAcademyDetail(courseEventId);if(!item||item.type!=='webinar')notFound();
  // eslint-disable-next-line react-hooks/purity -- The server checks the live window at request time before exposing the room.

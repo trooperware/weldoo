@@ -3,6 +3,8 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import {ConnectionStatus} from "@/components/app/connection-status";
 import "./globals.css";
+import {currentFreemium} from "@/lib/plans/freemium";
+import {FreemiumProvider} from "@/components/plans/freemium";
 
 export const viewport: Viewport = { viewportFit: "cover" };
 
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
   description: "A vertical professional network for welders.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
   overlay,
 }: Readonly<{
@@ -21,8 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-deployment={process.env.NEXT_PUBLIC_VERCEL_ENV ?? "development"}>
       <body>
-        {children}
-        {overlay}
+        <FreemiumProvider active={await currentFreemium()}>{children}{overlay}</FreemiumProvider>
         <ConnectionStatus />
         {process.env.VERCEL ? <SpeedInsights /> : null}
       </body>

@@ -1,8 +1,10 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 import { academyActionFailure, AcademyActionError, requireAcademyAction } from "@/lib/academy/action-access";
 
 type Context = { params: Promise<{ courseEventId: string }> };
 export async function POST(request: Request, context: Context) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const {courseEventId}=await context.params;
     const {supabase,user}=await requireAcademyAction(request,courseEventId,true);
@@ -12,6 +14,7 @@ export async function POST(request: Request, context: Context) {
   } catch(error) { return academyActionFailure(error); }
 }
 export async function DELETE(request: Request, context: Context) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const {courseEventId}=await context.params;
     const {supabase,user}=await requireAcademyAction(request,courseEventId,false);

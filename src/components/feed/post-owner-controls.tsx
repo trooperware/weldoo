@@ -121,8 +121,8 @@ export function PostOwnerControls({ compact = false, defaultValues, postId }: Po
   return (
     <>
       <div className={compact ? "flex flex-col" : "mt-torch-16 flex gap-torch-8 border-t border-weldoo-border-light pt-torch-16"}>
-        <button data-close-action-menu className={menuClass} disabled={deletePending} onClick={() => { setEditing(true); setState({}); }} role={compact ? "menuitem" : undefined} type="button">Edit</button>
-        <button data-close-action-menu className={`${menuClass} text-red-600 hover:bg-red-50`} disabled={deletePending} onClick={() => { setDeleteModalOpen(true); setState({}); }} role={compact ? "menuitem" : undefined} type="button">Delete</button>
+        <button data-premium="post" data-close-action-menu className={menuClass} disabled={deletePending} onClick={() => { setEditing(true); setState({}); }} role={compact ? "menuitem" : undefined} type="button">Edit</button>
+        <button data-premium="post" data-close-action-menu className={`${menuClass} text-red-600 hover:bg-red-50`} disabled={deletePending} onClick={() => { setDeleteModalOpen(true); setState({}); }} role={compact ? "menuitem" : undefined} type="button">Delete</button>
       </div>
       <FeedDialog busy={busy} onOpenChange={(open) => { if (!busy) { setEditing(open); setState({}); } }} open={editing} title="Edit post"
         footer={<><Button disabled={busy} onClick={() => setEditing(false)} variant="ghost">Cancel</Button><Button disabled={busy} form={editFormId} type="submit">{uploadPending ? "Uploading…" : updatePending ? "Saving…" : "Save changes"}</Button></>}>

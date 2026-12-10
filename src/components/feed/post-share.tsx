@@ -58,7 +58,7 @@ export function PostShare({ postId, canSend = false }: { postId: string; canSend
   }
 
   return <>
-    <button aria-label="Share" aria-expanded={Boolean(position)||mobileOpen} aria-haspopup="true" className="inline-flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-torch-6 rounded-torch-input px-torch-6 py-torch-8 text-size-meta font-medium text-weldoo-ink torch-mobile:text-torch-slate transition hover:bg-weldoo-bg-strong hover:text-weldoo-indigo" onClick={() => {
+    <button data-premium="post" aria-label="Share" aria-expanded={Boolean(position)||mobileOpen} aria-haspopup="true" className="inline-flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-torch-6 rounded-torch-input px-torch-6 py-torch-8 text-size-meta font-medium text-weldoo-ink torch-mobile:text-torch-slate transition hover:bg-weldoo-bg-strong hover:text-weldoo-indigo" onClick={() => {
       if (mobile) { setMobileOpen(true); return; }
       if (position) { close(); return; }
       const rect = trigger.current!.getBoundingClientRect();

@@ -1,3 +1,5 @@
+import {currentFreemium} from "@/lib/plans/freemium";
+import {freemiumJob} from "@/lib/jobs/freemium";
 import {JobMatchIndicator} from "@/components/jobs/job-match";
 import {readJobMatches,type JobMatch} from "@/lib/jobs/matching";
 import {JobDetailPanel} from "@/components/jobs/job-detail-panel";
@@ -307,7 +309,7 @@ function JobCard({
           {job.title}
         </h2>
         <p className="mb-px text-size-meta font-medium text-weldoo-ink">
-          {job.company?.name ?? "Weldoo company"}
+          {job.employerHidden?<span className="select-none blur-sm">Company Name</span>:job.company?.name ?? "Weldoo company"}
         </p>
         <p className="mb-torch-6 flex items-center gap-torch-4 text-size-meta text-weldoo-muted">
           <LocationIcon className="h-3 w-3 shrink-0" />
@@ -329,15 +331,17 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
   const params = await searchParams;
   const filters = parseJobFilters(params);
   const supabase = await createSupabaseServerClient();
-  const [appShellAuth, listing] = await Promise.all([getAppShellIdentity(), getJobsListing(supabase, filters).catch(() => null)]);
+  const [appShellAuth, result, free] = await Promise.all([getAppShellIdentity(), getJobsListing(supabase, filters).catch(() => null),currentFreemium()]);
+  const listing=free&&result?{...result,items:result.items.map(freemiumJob)}:result;
   if (!listing) return <><main className="mx-auto max-w-[1128px] px-torch-16 py-torch-32"><h1 className="text-xl font-bold">Could not load Jobs</h1><p className="mt-torch-8 text-sm text-weldoo-muted">Your filters are preserved. Please try again.</p><a className="mt-torch-12 inline-flex min-h-11 items-center font-semibold text-weldoo-indigo" href={getJobsHref(filters)}>Reload Jobs</a></main></>;
   const rawSelectedId = Array.isArray(params.job) ? params.job[0] : params.job;
   const selectedJobId = z.string().uuid().safeParse(rawSelectedId).success ? rawSelectedId : undefined;
   const selectedJobHref = selectedJobId ? getJobsHref(filters) : null;
-  const selectedJob =
+  const selected =
     listing.items.find((job) => job.id === selectedJobId) ??
     (selectedJobId && !hasActiveJobFilters(filters) ? await getPublishedJobById(supabase, selectedJobId) : null) ??
     (listing.items[0] ?? null);
+  const selectedJob=free&&selected?freemiumJob(selected):selected;
   const [selectedApplication, selectedSavedJob, matches] = await Promise.all([
     selectedJob && appShellAuth?.profileType === "professional" && appShellAuth.profileId
       ? getApplicationForCurrentUser(supabase, selectedJob.id, appShellAuth.profileId)

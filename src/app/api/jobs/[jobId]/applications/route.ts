@@ -1,3 +1,4 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { jobDeadlinePassed } from "@/lib/jobs/deadlines";
 import { requireJobMember, jobActionFailure } from "@/lib/jobs/access";
 import { z } from "zod";
@@ -16,6 +17,7 @@ type RouteContext = {
 };
 
 export async function POST(request: Request, context: RouteContext) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const {supabase,user}=await requireJobMember(request,"professional");
     const { jobId } = await context.params;

@@ -1,3 +1,4 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { feedVideoEnabled, feedVideoColumns, POST_VIDEO_BUCKET } from "@/lib/feed/video";
 import { validateOwnedPostVideo } from "@/lib/feed/video-storage";
 import { NextResponse } from "next/server";
@@ -69,6 +70,7 @@ async function requirePostOwner(postId: string) {
 }
 
 export async function PATCH(request: Request, context: PostRouteContext) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const { postId } = await context.params;
     const formData = await request.formData();
@@ -144,6 +146,7 @@ export async function PATCH(request: Request, context: PostRouteContext) {
 }
 
 export async function DELETE(_request: Request, context: PostRouteContext) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const { postId } = await context.params;
     const ownerCheck = await requirePostOwner(postId);

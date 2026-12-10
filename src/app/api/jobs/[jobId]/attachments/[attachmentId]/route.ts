@@ -1,9 +1,11 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { JOB_ATTACHMENT_BUCKET, jobAttachmentsEnabled, jobAttachmentsSchema } from "@/lib/jobs/attachments";
 
 export async function GET(_request:Request,{params}:{params:Promise<{jobId:string;attachmentId:string}>}) {
+  const denied=await premiumResponse(); if(denied)return denied;
   if(!jobAttachmentsEnabled()) return NextResponse.json({message:"Not found."},{status:404});
   const {jobId,attachmentId}=await params;
   if(!z.string().uuid().safeParse(jobId).success||!z.string().uuid().safeParse(attachmentId).success) return NextResponse.json({message:"Not found."},{status:404});

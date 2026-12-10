@@ -1,8 +1,10 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { isSameOrigin } from "@/lib/request-origin";
 import { z } from 'zod';
 import { marketplaceActor } from '@/lib/marketplace/server';
 import { messageErrorResponse, MessageAccessError } from '@/lib/messages/access';
 export async function POST(request: Request) {
+  const denied=await premiumResponse(); if(denied)return denied;
     try {
         if (!isSameOrigin(request))
             throw new MessageAccessError('Invalid origin.', 403);

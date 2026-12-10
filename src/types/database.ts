@@ -391,6 +391,7 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      is_freemium_v29: { Args: Record<never, never>; Returns: boolean };
       send_marketplace_inquiry: {Args:{product:string;message_body:string;request:string};Returns:string};
       create_feed_repost: { Args: { source_post_id: string; thoughts?: string }; Returns: string };
       save_profile_education_v23: { Args: { entries: Json }; Returns: string };

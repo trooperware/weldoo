@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "
 import { createPortal } from "react-dom";
 
 type FeedDialogProps = {
+  className?: string;
   children: ReactNode;
   description?: string;
   footer?: ReactNode;
@@ -21,7 +22,7 @@ const subscribeToClient = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 
-export function FeedDialog({ children, description, footer, busy = false, size = "default", bodyClassName = "p-torch-20", onOpenChange, open, title, header, mobileMode = "sheet" }: FeedDialogProps) {
+export function FeedDialog({ className="", children, description, footer, busy = false, size = "default", bodyClassName = "p-torch-20", onOpenChange, open, title, header, mobileMode = "sheet" }: FeedDialogProps) {
   const mounted = useSyncExternalStore(subscribeToClient, clientSnapshot, serverSnapshot);
   const titleId = useId();
   const descriptionId = useId();
@@ -59,7 +60,7 @@ export function FeedDialog({ children, description, footer, busy = false, size =
       aria-busy={busy}
       aria-describedby={description ? descriptionId : undefined}
       aria-labelledby={titleId}
-      className={`torch-responsive-dialog torch-dialog-${mobileMode} torch-dialog-size-${size}`}
+      className={`torch-responsive-dialog torch-dialog-${mobileMode} torch-dialog-size-${size} ${className}`}
       onCancel={(event) => { event.preventDefault(); if (!busy) onOpenChange(false); }}
       onKeyDown={(event) => {
         event.stopPropagation();

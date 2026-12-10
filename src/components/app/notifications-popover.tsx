@@ -1,4 +1,5 @@
 "use client";
+import {useFreemium} from "@/components/plans/freemium";
 import { NotificationItemContents } from "@/components/ui/notification-item";
 
 import { PublicImage } from "@/components/ui/public-image";
@@ -124,7 +125,10 @@ function NotificationRow({
   item: NotificationDropdownItem;
   onRead: (id: string) => void;
 }) {
+  const free=useFreemium();
   const unread = !item.readAt;
+  const contents=<NotificationItemContents avatar={<NotificationAvatar item={item}/>} title={item.title} body={item.body} time={formatNotificationTime(item.createdAt)} unread={unread}/>;
+  if(free)return <button type="button" className={`torch-notification-row w-full text-left ${unread?'unread':''}`} onClick={()=>{if(unread)onRead(item.id);}}>{contents}</button>;
 
   return (
     <Link
@@ -137,7 +141,7 @@ function NotificationRow({
       href={item.href}
       onClick={() => onRead(item.id)}
     >
-      <NotificationItemContents avatar={<NotificationAvatar item={item}/>} title={item.title} body={item.body} time={formatNotificationTime(item.createdAt)} unread={unread}/>
+      {contents}
     </Link>
   );
 }

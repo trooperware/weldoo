@@ -1,3 +1,5 @@
+import {currentFreemium} from "@/lib/plans/freemium";
+import {freemiumJob} from "@/lib/jobs/freemium";
 import {JobMatchIndicator} from "@/components/jobs/job-match";
 import {readJobMatches} from "@/lib/jobs/matching";
 import { JobDetailLogo } from "@/components/jobs/job-detail-logo";
@@ -128,7 +130,8 @@ export async function generateMetadata({
 }: JobDetailPageProps): Promise<Metadata> {
   const { jobId } = await params;
   const supabase = await createSupabaseServerClient();
-  const job = await getPublishedJobById(supabase, jobId);
+  const [original,free]=await Promise.all([getPublishedJobById(supabase,jobId),currentFreemium()]);
+  const job:typeof original & ({employerHidden?:boolean}|null)=free&&original?freemiumJob(original):original;
 
   if (!job) {
     return {
@@ -148,7 +151,8 @@ export default async function JobDetailPage({ params, searchParams }: JobDetailP
     getAppShellIdentity(),
     createSupabaseServerClient(),
   ]);
-  const job = await getPublishedJobById(supabase, jobId);
+  const [original,free]=await Promise.all([getPublishedJobById(supabase,jobId),currentFreemium()]);
+  const job:typeof original & ({employerHidden?:boolean}|null)=free&&original?freemiumJob(original):original;
 
   if (!job) {
     notFound();
@@ -176,7 +180,7 @@ export default async function JobDetailPage({ params, searchParams }: JobDetailP
             <div className="flex min-w-0 flex-1 items-center gap-torch-14">
               <JobDetailLogo name={companyName} src={job.company?.logo_url}/>
               <div>
-                <div className="break-words text-size-body font-bold text-weldoo-ink">{companyName}</div>
+                <div className="break-words text-size-body font-bold text-weldoo-ink">{job.employerHidden?<span className="select-none blur-sm">Company Name</span>:companyName}</div>
                 <div className="mt-torch-2 flex items-center gap-torch-6 text-size-meta text-weldoo-muted">
                   <LocationIcon className="h-[13px] w-[13px]" />
                   <span>{companyLocation ?? "Location not set"}</span>
@@ -288,7 +292,7 @@ export default async function JobDetailPage({ params, searchParams }: JobDetailP
             ) : null}
 
             <JobTechnicalRequirements job={job} />
-      <JobAttachments jobId={job.id}/>
+      {!job.employerHidden&&<JobAttachments jobId={job.id}/>}
           </div>
         </article>
   );

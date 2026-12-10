@@ -1,3 +1,4 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 
 import { publishNotificationEvent } from "@/lib/notifications/events";
@@ -6,6 +7,7 @@ import { createConnectionSchema } from "@/lib/validators/connection";
 import type { TablesInsert, Tables } from "@/types/database";
 
 export async function POST(request: Request) {
+  const denied=await premiumResponse(); if(denied)return denied;
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },

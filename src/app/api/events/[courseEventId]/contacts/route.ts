@@ -1,3 +1,4 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -27,6 +28,7 @@ export async function GET(request:Request,ctx:Context){
   }catch(error){return messageErrorResponse(error);}
 }
 export async function POST(request:Request,ctx:Context){
+  const denied=await premiumResponse(); if(denied)return denied;
   try{
     const parsed=z.strictObject({recipients:z.array(z.uuid()).min(1).max(8).refine(ids=>new Set(ids).size===ids.length)}).safeParse(await request.json().catch(()=>null));
     if(!parsed.success)throw new MessageAccessError('Select between 1 and 8 different contacts.',400);

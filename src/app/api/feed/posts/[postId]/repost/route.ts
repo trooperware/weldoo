@@ -1,9 +1,11 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { feedRepostsEnabled } from "@/lib/feed/reposts";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request, { params }: { params: Promise<{ postId: string }> }) {
+  const denied=await premiumResponse(); if(denied)return denied;
   const { postId } = await params;
   const parsed = z.object({ thoughts: z.string().trim().max(5000) }).safeParse(await request.json().catch(() => null));
   if (!z.string().uuid().safeParse(postId).success || !parsed.success) return NextResponse.json({ status: "error", message: "Use 5000 characters or fewer." }, { status: 400 });

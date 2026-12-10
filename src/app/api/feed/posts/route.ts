@@ -1,3 +1,4 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import { feedVideoEnabled } from "@/lib/feed/video";
 import { validateOwnedPostVideo } from "@/lib/feed/video-storage";
 import { NextResponse } from "next/server";
@@ -6,6 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getPostFieldErrors, postSchema, postBodyForStorage } from "@/lib/validators/post";
 
 export async function POST(request: Request) {
+  const denied=await premiumResponse(); if(denied)return denied;
   try {
     const formData = await request.formData();
     const parsed = postSchema.safeParse({

@@ -1,9 +1,11 @@
+import {premiumResponse} from "@/lib/plans/freemium";
 import {NextResponse} from 'next/server';
 import {z} from 'zod';
 import {academyCatalogEnabled} from '@/lib/academy/catalog';
 import {academyActionFailure,AcademyActionError,requireAcademyAction} from '@/lib/academy/action-access';
 const schema=z.object({lessonId:z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/),completed:z.boolean(),quizAnswers:z.record(z.string().regex(/^\d{1,2}$/),z.array(z.number().int().min(0).max(7)).max(50)).default({})}).strict();
-export async function POST(request:Request,{params}:{params:Promise<{courseEventId:string}>}){try{
+export async function POST(request:Request,{params}:{params:Promise<{courseEventId:string}>}){
+  const denied=await premiumResponse(); if(denied)return denied;try{
  if(!academyCatalogEnabled())throw new AcademyActionError(404,'Not available.');
  const {courseEventId}=await params,{supabase}=await requireAcademyAction(request,courseEventId,true);
  const body=await request.text();if(body.length>100000)throw new AcademyActionError(400,'Invalid progress.');
