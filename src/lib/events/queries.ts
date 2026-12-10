@@ -22,16 +22,71 @@ export async function getEventDiscovery(supabase: SupabaseClient<Database>, sele
   if (selection.invalid) throw new Error("Invalid event selection");
   const f = selection.filters;
   const multiple = [f.mode,f.country,f.city,f.language].some(v => eventFilterValues(v).length > 1);
-  const value = (v: string | string[] | undefined) => multiple ? (eventFilterValues(v).length ? eventFilterValues(v) : undefined) : eventFilterValues(v)[0];
-  const args = {
-    filter_query:f.query,filter_mode:value(f.mode),filter_country:value(f.country),filter_city:value(f.city),filter_language:value(f.language),
-    filter_location:f.location,filter_topic:f.topic,date_from:f.from,date_to:f.to,
-    calendar_month:`${selection.month}-01`,calendar_view:selection.view === "calendar",page_number:selection.page,
+  const byStart = selection.view === "calendar" || Boolean(f.startsOn);
+  const args = (arrays: boolean) => {
+    const value = (filter: string | string[] | undefined) => {
+      const values = eventFilterValues(filter);
+      return arrays && values.length ? values : values[0];
+    };
+    return {
+      filter_query:f.query, filter_mode:value(f.mode), filter_country:value(f.country),
+      filter_city:value(f.city), filter_language:value(f.language), filter_location:f.location,
+      filter_topic:f.topic, date_from:f.from, date_to:f.to, calendar_month:`${selection.month}-01`,
+      calendar_view:selection.view === "calendar", page_number:selection.page,
+    };
   };
-  // Same typed boundary as the existing RPCs for the hand-maintained schema.
-  const {data,error} = await supabase.rpc((multiple ? "events_discovery_multi_page" : "events_discovery_page") as never, args as never);
-  if (error || !data) throw new Error("Could not load events");
-  const result = resultSchema.parse(data) as EventDiscoveryResult;
+  const legacyRpc = multiple ? "events_discovery_multi_page" : "events_discovery_page";
+  const {data,error} = await supabase.rpc((byStart ? "events_starting_page" : legacyRpc) as never, args(byStart || multiple) as never);
+  let result: EventDiscoveryResult;
+  if (byStart && error?.code === "PGRST202") {
+    // Pre-0077 databases expose only the overlap-based RPC. Read all pages of
+    // the requested interval: its old three-item day previews can omit starters.
+    const first = selection.month + "-01";
+    const end = new Date(first + "T00:00:00Z");
+    end.setUTCMonth(end.getUTCMonth() + 1, 0);
+    const last = end.toISOString().slice(0,10);
+    const from = selection.view === "grid" ? f.startsOn! : f.from && f.from > first ? f.from : first;
+    const to = selection.view === "grid" ? f.startsOn! : f.to && f.to < last ? f.to : last;
+    const items: AcademyItem[] = [];
+    let page = 1;
+    let batch: EventDiscoveryResult;
+    do {
+      const response = await supabase.rpc(legacyRpc as never, {
+        ...args(multiple), date_from:from, date_to:to < from ? from : to,
+        calendar_view:false, page_number:page,
+      } as never);
+      if (response.error) throw new Error("Could not load events");
+      batch = resultSchema.parse(response.data) as EventDiscoveryResult;
+      for (const item of batch.items) {
+        const day = item.starts_at && new Date(item.starts_at).toISOString().slice(0,10);
+        if (day && day >= from && day <= to) items.push(item);
+      }
+      page++;
+    } while (from <= to && batch.items.length === EVENT_PAGE_SIZE && (page - 1) * EVENT_PAGE_SIZE < batch.totalCount);
+    const days = new Map<string, EventCalendarDay>();
+    let pageResult = batch;
+    if (selection.view === "calendar") {
+      const original = await supabase.rpc(legacyRpc as never, {...args(multiple), calendar_view:false} as never);
+      if (original.error) throw new Error("Could not load events");
+      pageResult = resultSchema.parse(original.data) as EventDiscoveryResult;
+    }
+    if (selection.view === "calendar") {
+      for (const item of [...items].sort((a,b) => Date.parse(a.starts_at!) - Date.parse(b.starts_at!) || a.id.localeCompare(b.id))) {
+        const day = new Date(item.starts_at!).toISOString().slice(0,10);
+        const group = days.get(day) ?? {day, count:0, events:[]};
+        group.count++;
+        if (group.events.length < 3) group.events.push({id:item.id, title:item.title});
+        days.set(day, group);
+      }
+    }
+    const offset = (selection.page - 1) * EVENT_PAGE_SIZE;
+    result = selection.view === "calendar"
+      ? {...pageResult, days:[...days.values()], monthCount:items.length}
+      : {...batch, items:items.slice(offset,offset+EVENT_PAGE_SIZE), page:selection.page, totalCount:items.length};
+  } else {
+    if (error || !data) throw new Error("Could not load events");
+    result = resultSchema.parse(data) as EventDiscoveryResult;
+  }
   if (eventCoversEnabled() && result.items.length) {
     const { data: covers, error: coverError } = await supabase.from("course_events").select("id, cover_path").in("id", result.items.map(item => item.id)).eq("status", "published").eq("type", "sector_event");
     if (!coverError && covers) {

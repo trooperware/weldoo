@@ -638,7 +638,7 @@ export function MessagesInbox({
                     </div>
 
                     <div
-                      className="min-h-0 flex-1 overflow-y-auto bg-white px-torch-16 py-torch-20 torch-wide:px-torch-24"
+                      className="min-h-0 flex-1 overflow-y-auto bg-[var(--torch-bg)] p-torch-16 torch-wide:px-torch-24 torch-wide:py-torch-20"
                       ref={messagesScrollRef}
                     >
                       {activeConversation.messages.length ? (
@@ -656,7 +656,7 @@ export function MessagesInbox({
                             <Fragment key={message.id}>
                               {showDaySeparator ? (
                                 <div className="relative my-torch-20 text-center text-size-badge font-semibold uppercase tracking-[0.07em] text-weldoo-muted before:absolute before:left-0 before:right-0 before:top-1/2 before:h-px before:bg-weldoo-border-light">
-                                  <span className="relative z-torch-raised bg-white px-torch-12">
+                                  <span className="relative z-torch-raised bg-[var(--torch-bg)] px-torch-12">
                                     {formatMessageDay(message.created_at)}
                                   </span>
                                 </div>

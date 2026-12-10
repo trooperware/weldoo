@@ -3,7 +3,7 @@ export type EventDiscoveryFilters = {
   query?: string; location?: string; topic?: string;
   mode?: "in_person" | "virtual" | Array<"in_person" | "virtual">;
   country?: string | string[]; city?: string | string[]; language?: string | string[];
-  from?: string; to?: string;
+  from?: string; to?: string; startsOn?: string;
 };
 export function eventFilterValues(value: string | string[] | undefined): string[] {
   return value === undefined ? [] : Array.isArray(value) ? value : [value];
@@ -42,6 +42,8 @@ export function parseEventSelection(params: Record<string, string | string[] | u
     return unique.length > 1 ? unique : unique[0];
   };
   const mode = readMany("mode"), view = read("view"), month = read("month"), page = read("page"), from = read("from"), to = read("to");
+  const startsOn = read("startsOn");
+  if (startsOn && (!isDate(startsOn) || startsOn !== from || startsOn !== to)) invalid = true;
   const country = readMany("country"), language = readMany("language");
   if (eventFilterValues(mode).some(v => !["in_person", "virtual"].includes(v))) invalid = true;
   if (view && !["grid", "calendar"].includes(view)) invalid = true;
@@ -50,13 +52,13 @@ export function parseEventSelection(params: Record<string, string | string[] | u
   if (page && (!/^[1-9]\d{0,4}$/.test(page) || Number(page) > 10000)) invalid = true;
   if (eventFilterValues(country).some(v => !COUNTRY_CODES.includes(v))) invalid = true;
   if (eventFilterValues(language).some(v => !EVENT_LANGUAGES.includes(v))) invalid = true;
-  const filters: EventDiscoveryFilters = {query:read("q"),location:read("location",180),topic:read("topic",100),city:readMany("city"),country,language,from,to,mode:mode as EventDiscoveryFilters["mode"]};
+  const filters: EventDiscoveryFilters = {query:read("q"),location:read("location",180),topic:read("topic",100),city:readMany("city"),country,language,from,to,startsOn,mode:mode as EventDiscoveryFilters["mode"]};
   return { filters, view: view === "calendar" ? "calendar" : "grid", month: month && isDate(`${month}-01`) ? month : currentMonth(now), page: page && /^[1-9]\d{0,4}$/.test(page) ? Math.min(Number(page),10000) : 1, invalid };
 }
 export function eventDiscoveryHref(selection: Pick<EventSelection,"filters"|"view"|"month"|"page">) {
   const params = new URLSearchParams();
   const f = selection.filters;
-  for (const [key,value] of Object.entries({q:f.query,mode:f.mode,from:f.from,to:f.to,country:f.country,city:f.city,language:f.language,location:f.location,topic:f.topic})) for (const item of eventFilterValues(value)) if(item) params.append(key,item);
+  for (const [key,value] of Object.entries({q:f.query,mode:f.mode,from:f.from,to:f.to,startsOn:f.startsOn,country:f.country,city:f.city,language:f.language,location:f.location,topic:f.topic})) for (const item of eventFilterValues(value)) if(item) params.append(key,item);
   if(selection.view === "calendar") params.set("view","calendar");
   // Retain the selected month when switching to the grid and back.
   params.set("month",selection.month);

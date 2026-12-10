@@ -5,6 +5,8 @@ import { SearchField } from "@/components/ui/search-field";
 import { DateRange } from "@/components/ui/date-range";
 
 import Link from "next/link";
+import { CalendarFilterPopover } from "./calendar-filter-popover";
+import { useMobile } from "@/components/ui/use-mobile";
 import { FilterOptions } from "@/components/ui/filter-options";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -79,8 +81,10 @@ export function EventsFilters({ selection, countries, cities, languages, canMana
   }
   function changeDate(key: "from" | "to", value: string) {
     const date = value || undefined;
-    if (latest.current.filters[key] !== date) change({ [key]: date });
+    if (latest.current.filters[key] !== date) change({ [key]: date, startsOn: undefined });
   }
+  const mobile = useMobile();
+  const desktopCalendar = draft.view === "calendar" && !mobile;
   const f = draft.filters;
   const error = dateError(f);
   const options: Record<"mode" | "country" | "city" | "language", Option[]> = {
@@ -96,6 +100,7 @@ export function EventsFilters({ selection, countries, cities, languages, canMana
   function optionList(key: Exclude<Panel, "date">) {
     return <>
       <div role="group" aria-label={`${labels[key]} options`} className="max-h-[280px] overflow-y-auto">
+        {desktopCalendar && key === "mode" && <Checkbox label="All types" checked={options.mode.every(option => selected("mode", option.value))} onChange={event => change({ mode: event.target.checked ? ["in_person", "virtual"] : undefined })}/>}
         {options[key].map(option => <Checkbox sheet data-event-option checked={selected(key, option.value)} label={option.label} className="min-h-11 w-full px-torch-16 py-torch-8 text-size-meta hover:bg-weldoo-bg-strong focus-within:bg-weldoo-bg-strong" key={option.value} onChange={() => choose(key, option.value)}/>)}
         {!options[key].length ? <p className="px-torch-16 py-torch-12 text-xs text-weldoo-muted">{key === "city" ? "No matching cities." : "No options available."}</p> : null}
       </div>
@@ -108,18 +113,40 @@ export function EventsFilters({ selection, countries, cities, languages, canMana
     {canManage ? <MobileCreateLink label="Create event" href={eventCreateHref(eventDiscoveryHref(selection))}/> : null}
     <form ref={formRef} action="/events" aria-label="Filter events" method="get" className="torch-events-filter-form min-w-0 flex-wrap items-center gap-torch-8" onSubmit={event => { event.preventDefault(); navigate(latest.current, true); }}>
       <input name="view" type="hidden" value={draft.view}/><input name="month" type="hidden" value={draft.month}/>
-      {Object.entries({ mode: f.mode, from: f.from, to: f.to, country: f.country, city: f.city, language: f.language, location: f.location, topic: f.topic }).flatMap(([key, value]) => eventFilterValues(value).map(v => <input key={`${key}:${v}`} name={key} type="hidden" value={v}/>))}
+      {Object.entries({ mode: f.mode, from: f.from, to: f.to, startsOn: f.startsOn, country: f.country, city: f.city, language: f.language, location: f.location, topic: f.topic }).flatMap(([key, value]) => eventFilterValues(value).map(v => <input key={`${key}:${v}`} name={key} type="hidden" value={v}/>))}
         <div className="torch-events-search order-2 min-w-0 flex-1">
           <SearchField aria-label="Search events" maxLength={120} name="q" onChange={event => change({ query: event.target.value || undefined }, true)} placeholder="Search events…" value={f.query ?? ""}/>
         </div>
       <div className="torch-events-chips order-1 flex min-w-0 flex-wrap items-center gap-torch-8 torch-mobile:w-full torch-mobile:flex-nowrap torch-mobile:overflow-x-auto torch-mobile:px-0 torch-mobile:pt-0 torch-mobile:pb-0 [scrollbar-width:none]">
-        {(["mode", "date", "country", "city", "language"] as const).map(key => <FilterOptions key={key} label={labels[key]} count={key==="date"?Number(Boolean(f.from||f.to)):eventFilterValues(f[key]).length} disabled={!discoveryEnabled&&key!=="mode"} resultCount={resultCount} pending={pending} reset={()=>key==="date"?change({from:undefined,to:undefined}):choose(key,"")}>
-          {key==="date"?<DateRange from={f.from??""} to={f.to??""} onChange={changeDate} onClear={()=>change({from:undefined,to:undefined})} error={error||undefined}/>:optionList(key)}
-        </FilterOptions>)}
+        {(["mode", "date", "country", "city", "language"] as const).map(key => {
+          const values = key === "date" ? [] : eventFilterValues(f[key]);
+          const count = key === "date" ? Number(Boolean(f.from || f.to)) : values.length;
+          const reset = () => key === "date" ? change({ from: undefined, to: undefined, startsOn: undefined }) : choose(key, "");
+          const content = key === "date"
+            ? <DateRange from={f.from ?? ""} to={f.to ?? ""} onChange={changeDate} onClear={desktopCalendar ? undefined : reset} error={error || undefined}/>
+            : optionList(key);
+          if (desktopCalendar) {
+            let caption = labels[key];
+            if (key !== "date" && count === 1) caption = options[key].find(option => selected(key, option.value))?.label ?? values[0];
+            if (count > 1) caption = labels[key] + " (" + count + ")";
+            return <CalendarFilterPopover key={key} label={labels[key]} caption={caption} active={count > 0}
+              date={key === "date"} icon={<Icon kind={key === "date" ? "calendar" : "chevron"}/>} reset={reset}>
+              {content}
+            </CalendarFilterPopover>;
+          }
+          return <FilterOptions key={key} label={labels[key]} count={count} disabled={!discoveryEnabled && key !== "mode"}
+            resultCount={resultCount} pending={pending} reset={reset}>{content}</FilterOptions>;
+        })}
 
       </div>
       <div className={`torch-events-views order-3 flex max-w-full flex-wrap items-center gap-torch-8 torch-mobile:mx-0 ${canManage ? "torch-mobile:justify-between" : "torch-mobile:justify-end"}`}>
-        {canManage ? <Link className={`hidden torch-wide:inline-flex items-center justify-center gap-torch-6 rounded-full bg-weldoo-indigo px-torch-16 py-torch-6 text-size-meta font-semibold text-white hover:brightness-110 ${focus}`} href={eventCreateHref(eventDiscoveryHref(selection))}><span aria-hidden="true">＋</span>Create event</Link> : null}
+        {canManage ? <Link
+          className={`hidden torch-wide:inline-flex items-center justify-center gap-torch-6 rounded-full bg-torch-indigo px-torch-16 py-torch-8 text-size-ui font-semibold [line-height:normal] text-white transition-[filter] duration-torch-base hover:brightness-110 ${focus}`}
+          href={eventCreateHref(eventDiscoveryHref(selection))}
+        >
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Create event
+        </Link> : null}
         <nav aria-label="Events view" className="flex gap-torch-4">
           {([['grid', 'Grid view'], ['calendar', 'Calendar view']] as const).map(([view, label]) => !discoveryEnabled&&view==="calendar"?<button aria-label={label} className="inline-flex h-8 w-8 torch-mobile:h-torch-field-m torch-mobile:w-torch-field-m items-center justify-center rounded-torch-sm torch-mobile:rounded-torch-md border-[1.5px] border-weldoo-border text-weldoo-muted opacity-50" disabled key={view} title="Calendar is not available yet." type="button"><Icon kind="calendar"/></button>:<Link aria-label={label} title={label} aria-current={draft.view === view ? "page" : undefined} className={`inline-flex h-8 w-8 torch-mobile:h-torch-field-m torch-mobile:w-torch-field-m items-center justify-center rounded-torch-sm torch-mobile:rounded-torch-md border-[1.5px] ${focus} ${draft.view === view ? "border-weldoo-indigo bg-weldoo-indigo text-white" : "border-weldoo-border bg-white text-weldoo-muted hover:border-weldoo-indigo"}`} href={eventDiscoveryHref({ ...draft, view, page: 1 })} key={view} prefetch={false} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate({ ...latest.current, view, page: 1 }); }}><Icon kind={view === "grid" ? "grid" : "calendar"} className="h-4 w-4 torch-mobile:h-5 torch-mobile:w-5"/></Link>)}
         </nav>

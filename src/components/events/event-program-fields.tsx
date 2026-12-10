@@ -4,7 +4,7 @@ import { EventSpeakerPhotoField } from "@/components/events/event-speaker-photo-
 import { useRef, useState } from "react";
 import { agendaDayTimes, EVENT_AGENDA_DAY_LIMIT, EVENT_SPEAKER_LIMIT, speakerInitials, type EventAgendaDay, type EventSpeaker } from "@/lib/events/program";
 
-const field = "h-11 w-full min-w-0 rounded-lg border-[1.5px] border-weldoo-border-light bg-weldoo-bg px-torch-12 text-size-meta torch-mobile:text-base text-weldoo-ink outline-none placeholder:text-weldoo-muted focus:border-weldoo-indigo focus:bg-white focus:ring-2 focus:ring-weldoo-indigo/10";
+const field = "torch-field min-w-0";
 const remove = "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-xl text-weldoo-muted hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-weldoo-indigo";
 const add = "flex min-h-11 w-full items-center justify-center rounded-lg border-[1.5px] border-dashed border-[var(--torch-border-focus)] px-torch-12 py-torch-8 text-size-meta font-semibold text-weldoo-muted hover:border-weldoo-indigo hover:bg-[var(--torch-bg)] hover:text-weldoo-indigo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-weldoo-indigo disabled:cursor-not-allowed disabled:opacity-50";
 const legend = "mb-torch-12 torch-field-label";

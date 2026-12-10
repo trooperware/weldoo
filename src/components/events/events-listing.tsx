@@ -6,7 +6,7 @@ import { useId } from "react";
 
 import { PublicProfileImage } from "@/components/profile/public-profile-image";
 import { eventDetailHref } from "@/lib/events/filters";
-import { getEventDatePresentation, getEventLocation, isVirtualEvent } from "@/lib/events/presentation";
+import { getEventArtworkTheme, getEventDatePresentation, getEventLocation, isVirtualEvent } from "@/lib/events/presentation";
 import { EmptyState } from "@/components/ui";
 import type { AcademyItem } from "@/lib/academy/queries";
 
@@ -58,17 +58,8 @@ function ExternalLinkIcon({ className = "h-3 w-3" }: { className?: string }) {
   );
 }
 
-const eventArtworkThemes = [
-  { accent: "var(--torch-sky)", badge: "var(--torch-indigo)", glow: "var(--torch-mint)", start: "var(--torch-ink)", stop: "var(--torch-night)" },
-  { accent: "var(--torch-star)", badge: "var(--torch-star)", glow: "var(--torch-sky)", start: "var(--torch-ink)", stop: "var(--torch-night)" },
-  { accent: "var(--torch-mint)", badge: "var(--torch-mint)", glow: "var(--torch-indigo)", start: "var(--torch-ink)", stop: "var(--torch-ink)" },
-  { accent: "var(--torch-peri)", badge: "var(--torch-peri)", glow: "var(--torch-offer)", start: "var(--torch-ink)", stop: "var(--torch-night)" },
-  { accent: "var(--torch-sky)", badge: "var(--torch-sky)", glow: "var(--torch-mint)", start: "var(--torch-night)", stop: "var(--torch-success-ink)" },
-  { accent: "var(--torch-mint)", badge: "var(--torch-mint)", glow: "var(--torch-star)", start: "var(--torch-ink)", stop: "var(--torch-night)" },
-];
-
-function EventArtwork({ index, title,compact=false }: { index: number; title: string;compact?:boolean }) {
-  const theme = eventArtworkThemes[index % eventArtworkThemes.length];
+function EventArtwork({ id, title,compact=false }: { id: string; title: string;compact?:boolean }) {
+  const theme = getEventArtworkTheme(id);
   const gradientId = useId();
   const label = title.split(":")[0]?.slice(0, 26) || "Weldoo Event";
 
@@ -96,7 +87,6 @@ function EventArtwork({ index, title,compact=false }: { index: number; title: st
 
 
 export function EventCard({ item, returnHref,compact=false }: { item: AcademyItem; returnHref?: string;compact?:boolean }) {
-  const index = Array.from(item.id).reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const location = getEventLocation(item);
   const { label: dateLabel } = getEventDatePresentation(item.starts_at, item.ends_at);
   const isVirtual = isVirtualEvent(item);
@@ -104,7 +94,7 @@ export function EventCard({ item, returnHref,compact=false }: { item: AcademyIte
   return (
     <article aria-label={item.title} className={"group relative flex min-w-0 flex-col overflow-hidden rounded-torch-lg border border-weldoo-border-light bg-white shadow-weldoo-sm torch-mobile:shadow-none transition torch-wide:motion-safe:hover:-translate-y-1 hover:border-[var(--torch-border-strong)] torch-wide:hover:shadow-torch-lg torch-mobile:rounded-torch-lg torch-mobile:border-0 "+(compact?"torch-mobile:flex-row torch-mobile:items-center torch-mobile:gap-torch-12 torch-mobile:p-torch-12":"")}>
       <div className={"relative h-[var(--torch-event-image)] overflow-hidden bg-weldoo-bg-strong "+(compact?"torch-mobile:h-[72px] torch-mobile:w-[72px] torch-mobile:shrink-0 torch-mobile:rounded-xl torch-mobile:aspect-auto":"")}>
-        <PublicProfileImage className="h-full w-full object-cover" src={eventCoverHref(item.cover_path)} fallback={<EventArtwork compact={compact} index={index} title={item.title} />}/>
+        <PublicProfileImage className="h-full w-full object-cover" src={eventCoverHref(item.cover_path)} fallback={<EventArtwork compact={compact} id={item.id} title={item.title} />}/>
         <span className={"absolute left-3 top-3 inline-flex h-6 items-center gap-torch-4 rounded-full px-torch-10 text-size-badge font-bold tracking-[0.04em] backdrop-blur "+(compact?"torch-mobile:hidden ":"torch-mobile:left-3.5 torch-mobile:top-3.5 torch-mobile:h-7 torch-mobile:text-xs ")+(isVirtual?"bg-weldoo-indigo/85 text-white":"bg-[var(--torch-mint)]/90 text-torch-ink")}>
           {isVirtual?<MonitorIcon/>:<PeopleIcon/>}{isVirtual?"Virtual":"In person"}
         </span>

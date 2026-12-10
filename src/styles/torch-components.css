@@ -155,6 +155,7 @@
  .torch-chat-message { display:flex; flex-direction:column; align-items:flex-start; margin-bottom:var(--torch-space-6); }
  .torch-chat-message.outgoing { align-items:flex-end; }
  .torch-chat-bubble { max-width:78%; min-width:0; overflow-wrap:anywhere; white-space:pre-wrap; padding:var(--torch-space-10) var(--torch-space-14); border-radius:var(--torch-chat-radius); border-bottom-left-radius:var(--torch-chat-tail); background:var(--torch-white); color:var(--torch-ink); font-size:var(--torch-fs-body); line-height:var(--torch-leading-1-4); }
+ .incoming>.torch-chat-bubble { box-shadow:0 1px 2px rgb(12 12 24 / 5%); }
  .outgoing>.torch-chat-bubble { background:var(--torch-indigo); color:var(--torch-white); border-bottom-left-radius:var(--torch-chat-radius); border-bottom-right-radius:var(--torch-chat-tail); }
  .torch-chat-time { margin:var(--torch-space-4) var(--torch-space-6) var(--torch-space-10); color:var(--torch-muted); font-size:var(--torch-fs-caption); }
  .torch-chat-compose { display:flex; align-items:flex-end; gap:var(--torch-space-12); margin-top:var(--torch-space-16); padding:var(--torch-space-14) var(--torch-space-20); border-top:var(--torch-bw-hair) solid var(--torch-borderl); }
@@ -314,6 +315,11 @@
  .torch-route-grip { display:none; }
  @media (width <= 760px) {
   .torch-route-sheet { top:calc(var(--torch-h-touch) + env(safe-area-inset-top,0px)); height:calc(100dvh - var(--torch-h-touch) - env(safe-area-inset-top,0px)); border-radius:var(--torch-radius-sheet) var(--torch-radius-sheet) 0 0; box-shadow:var(--torch-sh-sheet); }
+  .torch-create-sheet {
+    top:var(--layout-shell-header-height);
+    height:calc(100dvh - var(--layout-shell-header-height));
+  }
+  .torch-create-sheet::backdrop { top:var(--layout-shell-header-height); }
   .torch-route-sheet[open] { display:flex; flex-direction:column; }
   .torch-route-grip { position:relative; display:flex; align-items:center; justify-content:center; height:var(--torch-sheet-grip-height); flex-shrink:0; touch-action:none; background:var(--torch-white); }
   .torch-route-grip>span { width:var(--torch-space-40); height:var(--torch-sheet-handle-height); border-radius:var(--torch-radius-pill); background:var(--torch-grip); }
@@ -408,4 +414,28 @@
   .torch-route-sheet[data-full-page] [data-weldoo-page-content]>main { padding-top:var(--torch-space-16); }
   .torch-route-sheet[data-full-page] .torch-event-cta { bottom:var(--layout-mobile-nav-height); }
  }
+}
+
+@layer components {
+  .torch-audience-chip {
+    height:var(--torch-h-chip);
+    max-width:100%;
+    padding-inline:var(--torch-space-12);
+    border:var(--torch-bw-control) solid var(--torch-border);
+    border-radius:var(--torch-radius-pill);
+    background:var(--torch-white);
+    color:var(--torch-slate);
+    font-size:var(--torch-fs-meta);
+    font-weight:600;
+    cursor:pointer;
+  }
+  .torch-audience-chip:hover:not(:disabled) { border-color:var(--torch-indigo); }
+  .torch-audience-chip[aria-pressed=true] { border-color:var(--torch-indigo); background:var(--torch-indigo); color:var(--torch-white); }
+  .torch-audience-chip:focus-visible { outline:var(--torch-bw-active) solid var(--torch-indigo); outline-offset:var(--torch-space-2); }
+  .torch-audience-chip:disabled { opacity:.45; cursor:not-allowed; }
+  @media (width <= 760px) {
+    .torch-create-actions { bottom:var(--layout-mobile-nav-height); }
+    .torch-create-sheet .torch-create-actions { bottom:0; }
+    .torch-create-actions .torch-button { padding-inline:var(--torch-space-12); }
+  }
 }

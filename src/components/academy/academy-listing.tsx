@@ -66,7 +66,7 @@ export function AcademyListing({filters,items,totalCount,page=1,paginated=false,
   // when that data changes so newly published or edited courses appear at once.
   const streamKey = createHash("sha256").update(JSON.stringify([getAcademyHref(filters),page,totalCount,items])).digest("hex");
   return <div className="flex min-w-0 flex-col gap-torch-16">
-    <h1 className="torch-mobile:sr-only px-torch-8 text-lg font-extrabold tracking-[-0.3px] text-weldoo-ink torch-wide:px-0">Academy <span className="ml-torch-4 text-xs font-medium text-weldoo-muted">{totalCount} {totalCount===1?"course":"courses"}{!paginated?" shown":""}</span></h1>
+    <h1 className={academyCatalogEnabled() ? "sr-only" : "torch-mobile:sr-only px-torch-8 text-lg font-extrabold tracking-[-0.3px] text-weldoo-ink torch-wide:px-0"}>Academy <span className="ml-torch-4 text-xs font-medium text-weldoo-muted">{totalCount} {totalCount===1?"course":"courses"}{!paginated?" shown":""}</span></h1>
     {academyCatalogEnabled()?<AcademyFiltersV23 totalCount={totalCount} filters={filters} canCreate={canCreate}/>:<AcademyFiltersBar filters={filters} canCreate={canCreate} enabled={paginated}/>}
     {filters.invalid?<p role="status" className="px-torch-8 text-xs text-weldoo-muted">Some filters were invalid and have been reset. Dates must be valid UTC days in order, between 1900 and 2100.</p>:null}
     {!academyCatalogEnabled()?<ActiveFilterPills filters={filters}/>:null}

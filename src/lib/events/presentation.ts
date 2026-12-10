@@ -30,3 +30,17 @@ export function isVirtualEvent(item: Pick<AcademyItem, "online_url" | "location"
 export function getEventLocation(item: Pick<AcademyItem, "online_url" | "location"> & { provider: {location?:string|null}|null }) {
   return isVirtualEvent(item) ? "Online" : item.location?.trim() || item.provider?.location?.trim() || "Location TBC";
 }
+
+const eventArtworkThemes = [
+  { accent: "var(--torch-sky)", badge: "var(--torch-indigo)", glow: "var(--torch-mint)", start: "var(--torch-ink)", stop: "var(--torch-night)" },
+  { accent: "var(--torch-star)", badge: "var(--torch-sky)", glow: "var(--torch-sky)", start: "var(--torch-ink)", stop: "var(--torch-night)" },
+  { accent: "var(--torch-mint)", badge: "var(--torch-mint)", glow: "var(--torch-indigo)", start: "var(--torch-ink)", stop: "var(--torch-ink)" },
+  { accent: "var(--torch-peri)", badge: "var(--torch-peri)", glow: "var(--torch-offer)", start: "var(--torch-ink)", stop: "var(--torch-night)" },
+  { accent: "var(--torch-sky)", badge: "var(--torch-sky)", glow: "var(--torch-mint)", start: "var(--torch-night)", stop: "var(--torch-success-ink)" },
+  { accent: "var(--torch-mint)", badge: "var(--torch-mint)", glow: "var(--torch-star)", start: "var(--torch-ink)", stop: "var(--torch-night)" },
+];
+
+export function getEventArtworkTheme(id: string) {
+  const index = Array.from(id).reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  return eventArtworkThemes[index % eventArtworkThemes.length];
+}

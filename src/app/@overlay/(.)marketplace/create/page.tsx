@@ -9,5 +9,5 @@ export default async function CreateProductOverlay() {
   // The intercepted page bypasses the community layout. Keep its header in
   // desktop views; the existing mobile sheet CSS hides the duplicate shell.
   const marketplace = await MarketplaceLayout({ children: content });
-  return <RouteSheet title="Create product" form><AppShell auth={auth}>{marketplace}</AppShell></RouteSheet>;
+  return <RouteSheet title="Create product" form className="torch-create-sheet"><AppShell auth={auth}>{marketplace}</AppShell></RouteSheet>;
 }

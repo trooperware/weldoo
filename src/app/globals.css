@@ -3,6 +3,7 @@
 @import "../styles/torch-legacy-theme.css";
 @import "../styles/torch-theme.css";
 @import "../styles/torch-components.css";
+@import "../components/events/events-calendar.css";
 
 @font-face {
   font-family: "Albert Sans";

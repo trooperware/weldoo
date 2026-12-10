@@ -39,7 +39,7 @@ export default async function CreateEventPage({ searchParams }: { searchParams?:
           <NetworkSidebar avatarUrl={auth.avatarUrl} displayName={auth.displayName} email={auth.email} headline={auth.headline} isAuthenticated location={auth.location} onboardingCompleted={auth.onboardingCompleted} profileType={auth.profileType} publicProfileHref={auth.publicProfileHref}/>
         </div>
         <section className="min-w-0">
-          <h1 className="mb-torch-24 text-size-auth-title font-extrabold tracking-[-0.5px] text-weldoo-ink">Create event</h1>
+          <h1 className="mb-torch-24 text-torch-title torch-mobile:mb-torch-8 text-weldoo-ink">Create event</h1>
           <div className="max-w-[680px]">
             <EventCreateForm platformEnabled={eventPlatformEnabled()} locationEnabled={eventLocationEnabled()} speakerPhotosEnabled={eventSpeakerPhotosEnabled()} agendaDetailsEnabled={eventAgendaDetailsEnabled()} programEnabled={eventProgramEnabled()} contentEnabled={eventContentEnabled()} coversEnabled={eventCoversEnabled()} key={auth.profileId} metadataEnabled={eventsDiscoveryEnabled()} provider={provider} returnHref={navigation.href} returnLabel={navigation.label} viewerId={auth.profileId}/>
           </div>

@@ -1,3 +1,4 @@
+import { JobDetailLogo } from "@/components/jobs/job-detail-logo";
 import Link from 'next/link';
 import type {ReactNode} from 'react';
 import {JobAttachments} from './job-attachments';
@@ -126,17 +127,10 @@ export function JobDetailPanel({
   const companyLocation = job.company?.location ?? job.location;
 
   return (
-    <div className="px-torch-20 py-torch-24 torch-mobile:pt-torch-8 torch-mobile:pb-[calc(110px+env(safe-area-inset-bottom))] torch-wide:px-torch-32 torch-wide:py-torch-24">
+    <div className="px-torch-20 py-torch-24 torch-mobile:pt-0 torch-mobile:pb-[calc(110px+env(safe-area-inset-bottom))] torch-wide:px-torch-32 torch-wide:py-torch-32">
       <div className="mb-torch-16 flex flex-wrap items-start justify-between gap-torch-16">
         <div className="flex min-w-0 flex-1 items-center gap-torch-14">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-weldoo-border-light bg-white text-xl font-extrabold text-weldoo-indigo">
-            {job.company?.logo_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img alt="" className="h-11 w-11 rounded-lg object-contain" src={job.company.logo_url} />
-            ) : (
-              companyName.slice(0, 1).toUpperCase()
-            )}
-          </div>
+          <JobDetailLogo name={companyName} src={job.company?.logo_url}/>
           <div className="min-w-0">
             <div className="break-words text-size-body font-bold text-weldoo-ink">{companyName}</div>
             <div className="mt-torch-2 flex items-center gap-torch-6 text-size-meta text-weldoo-muted">
