@@ -1,5 +1,6 @@
 "use client";
 import { MobileCreateLink } from "@/components/ui/mobile-controls";
+import { Checkbox } from "@/components/ui/choice";
 import { SearchField } from "@/components/ui/search-field";
 import { DateRange } from "@/components/ui/date-range";
 
@@ -7,7 +8,7 @@ import Link from "next/link";
 import { FilterSheet } from "@/components/ui/filter-sheet";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition, type KeyboardEvent, type ReactNode } from "react";
-import { countryLabel, languageLabel, eventCreateHref, eventDiscoveryHref, isDate, type EventDiscoveryFilters, type EventSelection } from "@/lib/events/filters";
+import { eventFilterValues, toggleEventFilter, countryLabel, languageLabel, eventCreateHref, eventDiscoveryHref, isDate, type EventDiscoveryFilters, type EventSelection } from "@/lib/events/filters";
 
 const mobileQuery="(max-width:760px)";
 const subscribeMobile=(listener:()=>void)=>{const query=window.matchMedia(mobileQuery);query.addEventListener('change',listener);return()=>query.removeEventListener('change',listener);};
@@ -25,7 +26,7 @@ function Icon({ kind, className = "h-3.5 w-3.5" }: { kind: "calendar" | "grid" |
 }
 
 function normalized(selection: EventSelection): EventSelection {
-  const filters = Object.fromEntries(Object.entries(selection.filters).map(([key, value]) => [key, value?.trim() || undefined])) as EventDiscoveryFilters;
+  const filters = Object.fromEntries(Object.entries(selection.filters).map(([key, value]) => [key, Array.isArray(value) ? value.map(v => v.trim()).filter(Boolean) : value?.trim() || undefined])) as EventDiscoveryFilters;
   return { ...selection, filters, invalid: false };
 }
 function dateError(filters: EventDiscoveryFilters) {
@@ -95,7 +96,7 @@ export function EventsFilters({ selection, countries, cities, languages, canMana
     };
     const frame = requestAnimationFrame(() => {
       const panel = panelRef.current;
-      (panel?.querySelector<HTMLElement>('[data-autofocus]') ?? panel?.querySelector<HTMLElement>('[data-event-option][aria-pressed="true"]') ?? panel?.querySelector<HTMLElement>('[data-event-option]') ?? panel?.querySelector<HTMLElement>('input'))?.focus();
+      (panel?.querySelector<HTMLElement>('[data-autofocus]') ?? panel?.querySelector<HTMLElement>('[data-event-option]:checked') ?? panel?.querySelector<HTMLElement>('[data-event-option]') ?? panel?.querySelector<HTMLElement>('input'))?.focus();
     });
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("focusin", dismiss);
@@ -145,15 +146,22 @@ export function EventsFilters({ selection, countries, cities, languages, canMana
   const f = draft.filters;
   const error = dateError(f);
   const options: Record<"mode" | "country" | "city" | "language", Option[]> = {
-    mode: [{ value: "", label: "All types" }, { value: "in_person", label: "In person" }, { value: "virtual", label: "Virtual" }],
-    country: [...new Set([...countries, ...(f.country ? [f.country] : [])])].map(value => ({ value, label: countryLabel(value) })).sort((a, b) => a.label.localeCompare(b.label)),
-    city: [...new Map([...(f.city ? [f.city] : []), ...cities].map(value => [value.toLocaleLowerCase(), value])).values()].sort().map(value => ({ value, label: value })),
-    language: [...new Set([...languages, ...(f.language ? [f.language] : [])])].map(value => ({ value, label: languageLabel(value) })).sort((a, b) => a.label.localeCompare(b.label)),
+    mode: [{ value: "in_person", label: "In person" }, { value: "virtual", label: "Virtual" }],
+    country: [...new Set([...countries, ...eventFilterValues(f.country)])].map(value => ({ value, label: countryLabel(value) })).sort((a, b) => a.label.localeCompare(b.label)),
+    city: [...new Map([...eventFilterValues(f.city), ...cities].map(value => [value.toLocaleLowerCase(), value])).values()].sort().map(value => ({ value, label: value })),
+    language: [...new Set([...languages, ...eventFilterValues(f.language)])].map(value => ({ value, label: languageLabel(value) })).sort((a, b) => a.label.localeCompare(b.label)),
   };
-  const buttonLabel = (key: Panel) => key === "mode" ? options.mode.find(option => option.value === f.mode)?.label ?? "Type" : key === "country" && f.country ? countryLabel(f.country) : key === "language" && f.language ? languageLabel(f.language) : key === "city" && f.city ? f.city : labels[key];
-  const isActive = (key: Panel) => key === "date" ? Boolean(f.from || f.to) : key === "city" ? Boolean(f.city || f.location) : Boolean(f[key]);
-  const selected = (key: Exclude<Panel, "date">, value: string) => key === "city" ? (f.city ?? "").toLocaleLowerCase() === value.toLocaleLowerCase() : (f[key] ?? "") === value;
-  const choose = (key: Exclude<Panel, "date">, value: string) => { change({ [key]: value || undefined }); if (!mobile) close(); };
+  const buttonLabel = (key: Panel) => {
+    if (key === "date") return labels[key];
+    const values = eventFilterValues(f[key]);
+    if (values.length > 1) return `${labels[key]} (${values.length})`;
+    return options[key].find(option => option.value === values[0])?.label ?? labels[key];
+  };
+  const isActive = (key: Panel) => key === "date" ? Boolean(f.from || f.to) : eventFilterValues(f[key]).length > 0 || (key === "city" && Boolean(f.location));
+  const selected = (key: Exclude<Panel, "date">, value: string) => eventFilterValues(f[key]).some(v => v.toLowerCase() === value.toLowerCase());
+  const choose = (key: Exclude<Panel, "date">, value: string) => {
+    change({ [key]: value ? toggleEventFilter(latest.current.filters[key], value) : undefined });
+  };
   function popover(key: Panel, children: ReactNode) {
     if(open!==key)return null;
     if (mobile) return <FilterSheet title={labels[key]} open onClose={() => close()} resultCount={resultCount} pending={pending} reset={<button type="button" onClick={() => key === "date" ? change({from:undefined,to:undefined}) : choose(key, "")}>Reset</button>}><div ref={panelRef} id={`${id}-${key}`}>{children}</div></FilterSheet>;
@@ -162,10 +170,7 @@ export function EventsFilters({ selection, countries, cities, languages, canMana
   function optionList(key: Exclude<Panel, "date">) {
     return <>
       <div role="group" aria-label={`${labels[key]} options`} className="max-h-[280px] overflow-y-auto">
-        {options[key].map(option => <button data-event-option aria-pressed={selected(key, option.value)} className={`flex min-h-11 w-full items-center gap-torch-10 px-torch-16 py-torch-8 text-left text-size-meta hover:bg-weldoo-bg-strong focus-visible:bg-weldoo-bg-strong focus-visible:outline-none ${selected(key, option.value) ? "font-semibold text-weldoo-indigo" : "text-weldoo-ink"}`} key={option.value} onClick={() => choose(key, option.value)} type="button">
-          <span aria-hidden="true" className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border-[1.5px] ${selected(key, option.value) ? "border-weldoo-indigo bg-weldoo-indigo text-white" : "border-weldoo-border"}`}>{selected(key, option.value) ? <svg className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="2.8" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg> : null}</span>
-          <span className="min-w-0 [overflow-wrap:anywhere]">{option.label}</span>
-        </button>)}
+        {options[key].map(option => <Checkbox data-event-option checked={selected(key, option.value)} label={option.label} className="min-h-11 w-full px-torch-16 py-torch-8 text-size-meta hover:bg-weldoo-bg-strong focus-within:bg-weldoo-bg-strong" key={option.value} onChange={() => choose(key, option.value)}/>)}
         {!options[key].length ? <p className="px-torch-16 py-torch-12 text-xs text-weldoo-muted">{key === "city" ? "No matching cities." : "No options available."}</p> : null}
       </div>
       <div className="mt-torch-4 border-t border-weldoo-border-light pt-torch-4"><button aria-label={`Clear ${labels[key].toLowerCase()} filter`} className={`flex min-h-11 w-full items-center px-torch-16 text-xs font-medium text-weldoo-muted hover:text-weldoo-indigo ${focus}`} onClick={() => choose(key, "")} type="button">Clear</button></div>
@@ -177,13 +182,13 @@ export function EventsFilters({ selection, countries, cities, languages, canMana
     {canManage ? <MobileCreateLink label="Create event" href={eventCreateHref(eventDiscoveryHref(selection))}/> : null}
     <form ref={formRef} action="/events" aria-label="Filter events" method="get" className="torch-events-filter-form min-w-0 flex-wrap items-center gap-torch-8" onSubmit={event => { event.preventDefault(); navigate(latest.current, true); }}>
       <input name="view" type="hidden" value={draft.view}/><input name="month" type="hidden" value={draft.month}/>
-      {Object.entries({ mode: f.mode, from: f.from, to: f.to, country: f.country, city: f.city, language: f.language, location: f.location, topic: f.topic }).map(([key, value]) => value ? <input key={key} name={key} type="hidden" value={value}/> : null)}
+      {Object.entries({ mode: f.mode, from: f.from, to: f.to, country: f.country, city: f.city, language: f.language, location: f.location, topic: f.topic }).flatMap(([key, value]) => eventFilterValues(value).map(v => <input key={`${key}:${v}`} name={key} type="hidden" value={v}/>))}
         <div className="torch-events-search order-2 min-w-0 flex-1">
           <SearchField aria-label="Search events" maxLength={120} name="q" onChange={event => change({ query: event.target.value || undefined }, true)} placeholder="Search events…" value={f.query ?? ""}/>
         </div>
       <div className="torch-events-chips order-1 flex min-w-0 flex-wrap items-center gap-torch-8 torch-mobile:w-full torch-mobile:flex-nowrap torch-mobile:overflow-x-auto torch-mobile:px-0 torch-mobile:pt-0 torch-mobile:pb-0 [scrollbar-width:none]">
         {(["mode", "date", "country", "city", "language"] as const).map(key => <div className="relative max-w-full shrink-0" key={key}>
-          <button disabled={!discoveryEnabled&&key!=="mode"} title={!discoveryEnabled&&key!=="mode"?"This event filter is not available yet.":undefined} aria-label={`${labels[key]}${isActive(key) && key !== "date" ? `: ${buttonLabel(key)}` : ""}`} aria-expanded={open === key} aria-controls={open === key ? `${id}-${key}` : undefined} aria-haspopup="dialog" ref={element => { triggers.current[key] = element; }} className={`torch-mobile:h-torch-chip-m torch-mobile:rounded-torch-chip torch-mobile:text-size-ui torch-mobile:font-semibold torch-mobile:shadow-none inline-flex ${key === "date" ? "py-torch-6 leading-torch-1-4" : "h-8"} max-w-full items-center gap-torch-6 rounded-full disabled:cursor-not-allowed disabled:opacity-50 border-[1.5px] px-torch-12 text-size-meta shadow-weldoo-sm transition ${focus} ${isActive(key) || open === key ? "border-weldoo-indigo bg-weldoo-indigo/[0.08] font-semibold text-weldoo-indigo" : "border-weldoo-border-light bg-white font-medium text-weldoo-ink hover:border-[var(--torch-border-focus)] hover:text-weldoo-indigo"}`} onClick={() => toggle(key)} onKeyDown={event => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setOpen(key); } }} type="button">
+          <button disabled={!discoveryEnabled&&key!=="mode"} title={!discoveryEnabled&&key!=="mode"?"This event filter is not available yet.":undefined} aria-label={key !== "date" && eventFilterValues(f[key]).length > 1 ? buttonLabel(key) : `${labels[key]}${isActive(key) && key !== "date" ? `: ${buttonLabel(key)}` : ""}`} aria-expanded={open === key} aria-controls={open === key ? `${id}-${key}` : undefined} aria-haspopup="dialog" ref={element => { triggers.current[key] = element; }} className={`torch-mobile:h-torch-chip-m torch-mobile:rounded-torch-chip torch-mobile:text-size-ui torch-mobile:font-semibold torch-mobile:shadow-none inline-flex ${key === "date" ? "py-torch-6 leading-torch-1-4" : "h-8"} max-w-full items-center gap-torch-6 rounded-full disabled:cursor-not-allowed disabled:opacity-50 border-[1.5px] px-torch-12 text-size-meta shadow-weldoo-sm transition ${focus} ${isActive(key) || open === key ? "border-weldoo-indigo bg-weldoo-indigo/[0.08] font-semibold text-weldoo-indigo" : "border-weldoo-border-light bg-white font-medium text-weldoo-ink hover:border-[var(--torch-border-focus)] hover:text-weldoo-indigo"}`} onClick={() => toggle(key)} onKeyDown={event => { if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setOpen(key); } }} type="button">
             {key === "date" ? <Icon kind="calendar"/> : null}<span className="truncate">{buttonLabel(key)}</span>{key === "date" && isActive(key) ? <span aria-label="Date filter active" className="rounded-full bg-weldoo-indigo/10 px-torch-6 text-size-badge">✓</span> : <Icon kind="chevron" className={`h-3 w-3 transition ${open === key ? "rotate-180" : ""}`}/>}
           </button>
           {key === "date" ? popover(key, <div className="px-torch-16 pb-torch-8">

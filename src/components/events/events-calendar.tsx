@@ -28,7 +28,21 @@ export function EventsCalendar({selection,result}:{selection:EventSelection;resu
         {Array.from({length:count},(_,i)=>{const day=`${selection.month}-${String(i+1).padStart(2,'0')}`,data=days.get(day);return <li aria-label={day} className={"min-w-0 min-h-[100px] rounded-lg border p-torch-4 "+(day===today?"border-weldoo-indigo bg-[var(--torch-bg)]":"border-weldoo-border-light bg-white")} key={day}>
           <p className={"p-torch-4 text-xs font-bold "+(day===today?"text-weldoo-indigo":"text-weldoo-ink")}>{i+1}</p>
           {data?.events.map(event=><Link className="mb-torch-4 flex min-h-6 min-w-0 items-center rounded bg-weldoo-indigo px-torch-6 text-size-badge font-semibold leading-torch-1-4 text-white" href={eventDetailHref(event.id,eventDiscoveryHref(selection))} key={event.id} prefetch={false}><span className="truncate">{event.title}</span></Link>)}
-          {data&&data.count>data.events.length?<p className="p-torch-2 text-size-badge text-weldoo-muted">+{data.count-data.events.length} more</p>:null}
+          {data && data.count > data.events.length && (
+            <Link
+              aria-label={`+${data.count - data.events.length} more, show all ${data.count} events on ${day}`}
+              className="flex min-h-11 w-full items-center rounded px-torch-2 text-size-badge font-semibold text-weldoo-indigo underline underline-offset-2 hover:bg-weldoo-bg-strong focus-visible:outline-2 focus-visible:outline-weldoo-indigo"
+              href={eventDiscoveryHref({
+                ...selection,
+                view: "grid",
+                page: 1,
+                filters: { ...selection.filters, from: day, to: day },
+              })}
+              prefetch={false}
+            >
+              +{data.count - data.events.length} more
+            </Link>
+          )}
         </li>})}
       </ol>
     </div>

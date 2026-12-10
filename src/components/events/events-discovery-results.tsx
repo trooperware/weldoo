@@ -8,11 +8,11 @@ import { getEventDiscovery } from "@/lib/events/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function EventsDiscoveryResults({selection,enabled,canManage=false}:{selection:EventSelection;enabled:boolean;canManage?:boolean}) {
-  if(selection.invalid) return <section className="rounded-xl border border-weldoo-border-light bg-white p-torch-24"><h1 className="text-lg font-bold text-weldoo-ink">Review your event filters</h1><p className="mt-torch-8 text-sm text-weldoo-slate">Use valid dates, a From date before To, and a single value for each filter.</p><Link prefetch={false} className="mt-torch-12 inline-flex min-h-11 items-center text-sm font-semibold text-weldoo-indigo" href="/events">Clear filters</Link></section>;
+  if(selection.invalid) return <section className="rounded-xl border border-weldoo-border-light bg-white p-torch-24"><h1 className="text-lg font-bold text-weldoo-ink">Review your event filters</h1><p className="mt-torch-8 text-sm text-weldoo-slate">Use valid dates, a From date before To, and valid filter selections.</p><Link prefetch={false} className="mt-torch-12 inline-flex min-h-11 items-center text-sm font-semibold text-weldoo-indigo" href="/events">Clear filters</Link></section>;
   if(!enabled) {
     const f=selection.filters;
     if(f.country||f.city||f.language||f.from||f.to||selection.view==='calendar'||selection.page>1) return <section className="rounded-xl border border-weldoo-border-light bg-white p-torch-24"><h1 className="text-lg font-bold text-weldoo-ink">These event filters are not available yet</h1><Link prefetch={false} className="mt-torch-12 inline-flex min-h-11 items-center text-sm font-semibold text-weldoo-indigo" href="/events">View events</Link></section>;
-    return <EventsResults selection={selection} canManage={canManage} filters={f}/>;
+    return <EventsResults selection={selection} canManage={canManage} filters={{query:f.query,location:f.location,topic:f.topic}}/>;
   }
   let result: Awaited<ReturnType<typeof getEventDiscovery>>;
   try { result=await getEventDiscovery(await createSupabaseServerClient(),selection); }

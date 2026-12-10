@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AcademyItem } from "@/lib/academy/queries";
 import type { Database } from "@/types/database";
-import { COUNTRY_CODES, EVENT_LANGUAGES, EVENT_PAGE_SIZE, type EventSelection } from "@/lib/events/filters";
+import { eventFilterValues, COUNTRY_CODES, EVENT_LANGUAGES, EVENT_PAGE_SIZE, type EventSelection } from "@/lib/events/filters";
 
 export type EventCalendarDay = { day: string; count: number; events: { id: string; title: string }[] };
 export type EventDiscoveryResult = {
@@ -21,13 +21,15 @@ const resultSchema = z.object({
 export async function getEventDiscovery(supabase: SupabaseClient<Database>, selection: EventSelection): Promise<EventDiscoveryResult> {
   if (selection.invalid) throw new Error("Invalid event selection");
   const f = selection.filters;
-  const args: Database["public"]["Functions"]["events_discovery_page"]["Args"] = {
-    filter_query:f.query,filter_mode:f.mode,filter_country:f.country,filter_city:f.city,filter_language:f.language,
+  const multiple = [f.mode,f.country,f.city,f.language].some(v => eventFilterValues(v).length > 1);
+  const value = (v: string | string[] | undefined) => multiple ? (eventFilterValues(v).length ? eventFilterValues(v) : undefined) : eventFilterValues(v)[0];
+  const args = {
+    filter_query:f.query,filter_mode:value(f.mode),filter_country:value(f.country),filter_city:value(f.city),filter_language:value(f.language),
     filter_location:f.location,filter_topic:f.topic,date_from:f.from,date_to:f.to,
     calendar_month:`${selection.month}-01`,calendar_view:selection.view === "calendar",page_number:selection.page,
   };
   // Same typed boundary as the existing RPCs for the hand-maintained schema.
-  const {data,error} = await supabase.rpc("events_discovery_page" as never, args as never);
+  const {data,error} = await supabase.rpc((multiple ? "events_discovery_multi_page" : "events_discovery_page") as never, args as never);
   if (error || !data) throw new Error("Could not load events");
   const result = resultSchema.parse(data) as EventDiscoveryResult;
   if (eventCoversEnabled() && result.items.length) {

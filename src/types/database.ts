@@ -401,6 +401,10 @@ export type Database = {
         Args: { filter_query?: string; filter_mode?: string; filter_country?: string; filter_city?: string; filter_language?: string; filter_location?: string; filter_topic?: string; date_from?: string; date_to?: string; calendar_month?: string; calendar_view?: boolean; page_number?: number; };
         Returns: Json;
       };
+      events_discovery_multi_page: {
+        Args: { filter_query?: string; filter_mode?: string[]; filter_country?: string[]; filter_city?: string[]; filter_language?: string[]; filter_location?: string; filter_topic?: string; date_from?: string; date_to?: string; calendar_month?: string; calendar_view?: boolean; page_number?: number; };
+        Returns: Json;
+      };
       network_mutual_connections_v21: {
         Args: { target_profile_ids: string[]; detail_target_profile_id?: string; detail_page?: number };
         Returns: Json;
