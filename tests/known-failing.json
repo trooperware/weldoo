@@ -5,7 +5,6 @@
     "test-v21-events-listing-sql.cjs": "ERR_ASSERTION",
     "test-v21-my-activity-sql.cjs": "Error: Unsupported field",
     "test-v21-network-directory.cjs": "TypeError: Cannot read properties of undefined (reading 'getClaims')",
-    "test-v21-network-filters.cjs": "TypeError: Cannot read properties of undefined (reading 'getClaims')",
     "test-v21-photo-only-posts.cjs": "Error: Unsupported field",
     "test-v21-profile-integrated-pages.cjs": "TypeError: db.from(...).select(...).eq(...).eq(...).order is not a function",
     "test-v21-profile-integration.cjs": "Error: Unsupported field",
