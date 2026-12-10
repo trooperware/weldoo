@@ -11,7 +11,11 @@ let current;Module._load=function(n,...a){if(n==='@/lib/supabase/server')return{
  await db.exec(fs.readFileSync('src/db/migrations/0071_feed_video_v23.sql','utf8'));
  const {POST}=require(root+'/src/app/api/feed/posts/route.ts'),{PATCH,DELETE}=require(root+'/src/app/api/feed/posts/[postId]/route.ts'),{GET}=require(root+'/src/app/api/feed/video/route.ts');
  const {hydrateFeedPosts}=require(root+'/src/lib/feed/queries.ts');
- const bytes=fs.readFileSync('../.tmp/torch-auth-validation/test-video.mp4');
+ // The route verifies the MP4 container signature. The optional playback server needs a complete clip.
+ const clip='../.tmp/torch-auth-validation/test-video.mp4';
+ const bytes=process.env.FEED_VIDEO_REVIEW_SERVER==='true'||fs.existsSync(clip)
+  ? fs.readFileSync(clip)
+  : Buffer.from('000000186674797069736f6d0000020069736f6d6d703432','hex');
  function client(actor){return {...r.client(actor),storage:{from(bucket){assert.equal(bucket,'post-videos');return {
  async info(path){const row=(await r.as(actor,"select metadata from storage.objects where bucket_id=$1 and name=$2",[bucket,path])).rows[0];return row?{data:{size:row.metadata.size,contentType:row.metadata.mimetype},error:null}:{data:null,error:{message:'not found'}}},
  async download(path){const row=(await r.as(actor,"select name from storage.objects where bucket_id=$1 and name=$2",[bucket,path])).rows[0];return row?{data:new Blob([assets.get(path)]),error:null}:{data:null,error:{message:'not found'}}},
