@@ -3,7 +3,10 @@ const fs=require('node:fs'),Module=require('node:module'),assert=require('node:a
 const root=process.cwd(),resolve=Module._resolveFilename,load=Module._load;
 Module._resolveFilename=function(n,...a){return resolve.call(this,n.startsWith('@/')?root+'/src/'+n.slice(2):n,...a)};
 for(const ext of ['.ts','.tsx'])require.extensions[ext]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,f);
-let client,auth,account;Module._load=function(n,...a){if(n==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>client};if(n==='@/lib/auth/session')return{get getAppShellIdentity(){return this.getAppShellAuth},getAppShellAuth:async()=>auth,requireCompletedOnboarding:async()=>({profile:account})};if(n==='@/lib/notifications/events')return{publishNotificationEvent:async()=>{}};if(n==='@/components/app/app-shell')return{AppShell:({children})=>children};return load.call(this,n,...a)};
+let client,auth,account;Module._load=function(n,...a){
+ if(n==='@/lib/time/request-zone')return {requestZone:async()=> 'UTC'};
+ if(n==='@/components/app/viewer-zone')return {useViewerZone:()=> 'UTC'};
+ if(n==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>client};if(n==='@/lib/auth/session')return{get getAppShellIdentity(){return this.getAppShellAuth},getAppShellAuth:async()=>auth,requireCompletedOnboarding:async()=>({profile:account})};if(n==='@/lib/notifications/events')return{publishNotificationEvent:async()=>{}};if(n==='@/components/app/app-shell')return{AppShell:({children})=>children};return load.call(this,n,...a)};
 const expand=t=>typeof t?.type==='function'&&['AcademyCard','InfoRow'].includes(t.type.name)?t.type(t.props):t;
 const els=t=>t!==expand(t)?els(expand(t)):t==null||typeof t!=='object'?[]:Array.isArray(t)?t.flatMap(els):[t,...els(t.props?.children)];
 const text=t=>t!==expand(t)?text(expand(t)):t==null?'':typeof t==='string'||typeof t==='number'?String(t):Array.isArray(t)?t.map(text).join(' '):text(t.props?.children);

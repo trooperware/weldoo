@@ -4,12 +4,16 @@ const root=process.cwd(),resolve=Module._resolveFilename,load=Module._load;
 Module._resolveFilename=function(n,...a){return resolve.call(this,n.startsWith('@/')?root+'/src/'+n.slice(2):n,...a)};
 for(const ext of ['.ts','.tsx'])require.extensions[ext]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,f);
 let activeClient,auth;
-Module._load=function(n,...a){if(n==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>activeClient};if(n==='@/lib/auth/session')return{get getAppShellIdentity(){return this.getAppShellAuth},getAppShellAuth:async()=>auth};if(n==='@/components/app/app-shell')return{AppShell:({children})=>children};return load.call(this,n,...a)};
+Module._load=function(n,...a){
+ if(n==='@/lib/time/request-zone')return {requestZone:async()=> 'UTC'};
+ if(n==='@/components/app/viewer-zone')return {useViewerZone:()=> 'UTC'};
+ if(n==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>activeClient};if(n==='@/lib/auth/session')return{get getAppShellIdentity(){return this.getAppShellAuth},getAppShellAuth:async()=>auth};if(n==='@/components/app/app-shell')return{AppShell:({children})=>children};return load.call(this,n,...a)};
 const nodes=t=>t==null||typeof t!=='object'?[]:Array.isArray(t)?t.flatMap(nodes):[t,...nodes(t.props?.children)];
 const text=t=>t==null?'':typeof t==='string'||typeof t==='number'?String(t):Array.isArray(t)?t.map(text).join(' '):text(t.props?.children);
 (async()=>{
  const r=await require('./test-support/events-db.cjs').createEventsDb(),{db,ids}=r;
- await db.exec(fs.readFileSync(root+'/src/db/migrations/0023_academy_management_access.sql','utf8'));
+ await require('./test-support/event-covers-db.cjs').addOrganisationEventSchema(r);
+
  const {POST}=require(root+'/src/app/api/events/route.ts'),{eventCreateSchema,eventCreatePayload}=require(root+'/src/lib/validators/event-create.ts');
  const base={mode:'in_person',title:'Local creation review event',description:'A genuine event for local creation validation.',status:'draft'};
  const request=(extra={},id=crypto.randomUUID(),viewer=ids.training_provider)=>{const f=new FormData();for(const[k,v]of Object.entries({...base,...extra}))f.set(k,v);return new Request('http://localhost/api/events',{method:'POST',body:f,headers:{'X-Weldoo-Viewer':viewer,'X-Weldoo-Event-Request':id}})};
@@ -17,7 +21,7 @@ const text=t=>t==null?'':typeof t==='string'||typeof t==='number'?String(t):Arra
  const row=async id=>(await r.as(ids.training_provider,'select * from public.course_events where id=$1',[id])).rows[0];
  try{
   process.env.WELDOO_EVENTS_DISCOVERY_V21_ENABLED='true';
-  for(const[actor,expected]of [[null,401],[ids.professional,403],[ids.company,403],[ids.inactive,403],[ids.pending,403]]){activeClient=r.client(actor);assert.equal((await POST(request({},crypto.randomUUID(),actor??""))).status,expected)}
+  for(const[actor,expected]of [[null,401],[ids.professional,403],[ids.company,200],[ids.inactive,403],[ids.pending,403]]){activeClient=r.client(actor);assert.equal((await POST(request({},crypto.randomUUID(),actor??""))).status,expected)}
   activeClient=r.client(ids.training_provider);assert.equal((await POST(request({},crypto.randomUUID(),ids.company))).status,409);
   for(const update of ["onboarding_completed=false","status='deactivated'","profile_type='professional'"]){await admin('update public.profiles set '+update+' where id=$1',[ids.training_provider]);assert.equal((await POST(request())).status,403);await admin("update public.profiles set onboarding_completed=true,status='active',profile_type='training_provider' where id=$1",[ids.training_provider]);}
   for(const input of [{courseEventId:ids.event},{training_provider_id:ids.providerEntity},{created_by_profile_id:ids.professional},{type:'online_course'},{mode:'webinar'},{status:'archived'},{title:'ab'},{description:'short'},{startDate:'2026-02-30'},{startDate:'2101-01-01'},{startTime:'24:00'},{startDate:'2026-11-08',endDate:'2026-11-07'},{startDate:'2026-11-08',startTime:'12:00',endTime:'11:00'},{endDate:'2026-11-08'},{capacity:'1e3'},{capacity:'0'},{capacity:'2147483648'},{priceText:'x'.repeat(81)},{topics:Array(25).fill('topic').join(',')},{onlineUrl:'https://example.test/meeting'},{location:'Online'},{externalRegistrationUrl:'https://u:p@example.test'},{status:'published'},{mode:'virtual',status:'published',startDate:'2026-11-08'},{mode:'virtual',onlineUrl:'javascript:alert(1)'},{eventCountry:'invalid'}])assert.equal((await POST(request(input))).status,400,JSON.stringify(input));
@@ -42,7 +46,13 @@ const text=t=>t==null?'':typeof t==='string'||typeof t==='number'?String(t):Arra
   const page=require(root+'/src/app/(community)/events/create/page.tsx').default;const own=`/training-providers/${ids.providerEntity}`;auth={profileId:ids.training_provider,profileType:'training_provider',status:'active',onboardingCompleted:true,publicProfileHref:own};
   process.env.WELDOO_EVENTS_DISCOVERY_V21_ENABLED='true';let tree=await page({searchParams:Promise.resolve({returnTo:own+'?tab=events&createdPage=2'})});let props=nodes(tree).find(n=>n.props?.viewerId)?.props;assert.equal(props.returnHref,own+'?tab=events&createdPage=2');assert.equal(props.provider.id,ids.providerEntity);assert.equal(props.metadataEnabled,true);
   tree=await page({searchParams:Promise.resolve({returnTo:'https://evil.test/'})});assert.equal(nodes(tree).find(n=>n.props?.viewerId).props.returnHref,'/events');
-  for(const role of ['professional','company']){auth={...auth,profileType:role};await assert.rejects(()=>page({}),/NEXT_REDIRECT/)}auth=undefined;await assert.rejects(()=>page({}),e=>e.digest.includes('/auth/sign-in?redirectTo='));
+  auth={...auth,profileType:'professional'};
+  await assert.rejects(()=>page({}),/NEXT_REDIRECT/);
+  auth={...auth,profileId:ids.company,profileType:'company',publicProfileHref:'/companies/'+ids.companyEntity};
+  activeClient=r.client(ids.company);
+  const companyPage=await page({searchParams:Promise.resolve({})});
+  assert.equal(nodes(companyPage).find(n=>n.props?.viewerId).props.provider.id,ids.companyEntity);
+  auth=undefined;await assert.rejects(()=>page({}),e=>e.digest.includes('/auth/sign-in?redirectTo='));
   auth={profileId:ids.training_provider,profileType:'training_provider',status:'active',onboardingCompleted:true,publicProfileHref:own};activeClient=r.client(ids.training_provider,{failTable:'training_providers'});tree=await page({searchParams:Promise.resolve({returnTo:'/events?view=calendar&month=2026-11&country=ES'})});assert.ok(text(tree).includes('Could not load event creation'));assert.ok(nodes(tree).some(n=>n.props?.href?.includes('returnTo=')));
   console.log('PASS recoverable errors including a committed write with lost response, flag-off operation, protected create page, own-profile/public-filter returns and retry context');
  }finally{delete process.env.WELDOO_EVENTS_DISCOVERY_V21_ENABLED;await r.idle();await db.close()}

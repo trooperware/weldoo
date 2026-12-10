@@ -4,12 +4,14 @@ const root=process.cwd(),resolve=Module._resolveFilename,load=Module._load;
 Module._resolveFilename=function(n,...a){return resolve.call(this,n.startsWith('@/')?root+'/src/'+n.slice(2):n,...a)};
 for(const ext of ['.ts','.tsx'])require.extensions[ext]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,f);
 let activeClient;
-Module._load=function(n,...a){if(n==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>activeClient};return load.call(this,n,...a)};
+Module._load=function(n,...a){
+ if(n==='@/lib/time/request-zone')return {requestZone:async()=> 'UTC'};
+ if(n==='@/components/app/viewer-zone')return {useViewerZone:()=> 'UTC'};
+ if(n==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>activeClient};return load.call(this,n,...a)};
 (async()=>{
  const r=await require('./test-support/events-db.cjs').createEventsDb(),{db,ids}=r;
- await db.exec(fs.readFileSync(root+'/src/db/migrations/0023_academy_management_access.sql','utf8'));
- const media=await require('./test-support/event-covers-db.cjs').addEventCovers(r);
- for(const migration of ['0026_event_agenda_speakers','0044_event_agenda_details_v23','0045_event_speaker_photos_v23'])await db.exec(fs.readFileSync(root+'/src/db/migrations/'+migration+'.sql','utf8'));
+
+ const media=await require('./test-support/event-covers-db.cjs').addOrganisationEventSchema(r);
  process.env.WELDOO_EVENT_PROGRAM_V21_ENABLED='true';
  const speakers=path=>JSON.stringify(path?[{name:'Anna Martí',role:'Engineer',photoPath:path}]:[]);
  const upload=require(root+'/src/app/api/events/speaker-photos/route.ts').POST,get=require(root+'/src/app/api/events/speaker-photos/[ownerId]/[assetName]/route.ts').GET,create=require(root+'/src/app/api/events/route.ts').POST,edit=require(root+'/src/app/api/training-provider/academy/route.ts').POST;
@@ -24,7 +26,7 @@ Module._load=function(n,...a){if(n==='@/lib/supabase/server')return{createSupaba
  const patch=(id,action)=>status(new Request('http://local/status',{method:'PATCH',body:JSON.stringify({action}),headers:{'Content-Type':'application/json'}}),{params:Promise.resolve({courseEventId:id})});
  try{
   process.env.WELDOO_EVENT_SPEAKER_PHOTOS_V23_ENABLED='true';process.env.WELDOO_EVENTS_DISCOVERY_V21_ENABLED='true';
-  for(const[actor,expected]of [[null,401],[ids.professional,403],[ids.company,403],[ids.inactive,403]]){activeClient=media.client(actor);assert.equal((await up()).status,expected)}
+  for(const[actor,expected]of [[null,401],[ids.professional,403],[ids.company,200],[ids.inactive,403]]){activeClient=media.client(actor);assert.equal((await up()).status,expected)}
   activeClient=media.client(ids.training_provider);assert.equal((await up(file(),ids.company)).status,409);
   for(const asset of [file(Buffer.from('<svg/>'),'image/svg+xml'),file(Buffer.from('not a photo'),'image/png'),file(png,'image/jpeg'),file(Buffer.alloc(3145729),'image/png'),file(await sharp({create:{width:12001,height:1,channels:3,background:'red'}}).png().toBuffer())])assert.equal((await up(asset)).status,400);
   const duplicated=new FormData();duplicated.append('photo',file());duplicated.append('photo',file());assert.equal((await upload(new Request('http://local/upload',{method:'POST',body:duplicated}))).status,400);

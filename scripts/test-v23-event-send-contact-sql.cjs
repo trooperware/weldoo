@@ -2,7 +2,10 @@
 const fs=require('node:fs'),Module=require('node:module'),assert=require('node:assert/strict'),ts=require('typescript'),root=process.cwd(),resolve=Module._resolveFilename,load=Module._load;
 Module._resolveFilename=function(n,...a){return resolve.call(this,n.startsWith('@/')?root+'/src/'+n.slice(2):n,...a)};
 for(const ext of ['.ts','.tsx'])require.extensions[ext]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,f);
-let activeClient;Module._load=function(n,...a){if(n==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>activeClient};return load.call(this,n,...a)};
+let activeClient;Module._load=function(n,...a){
+ if(n==='@/lib/time/request-zone')return {requestZone:async()=> 'UTC'};
+ if(n==='@/components/app/viewer-zone')return {useViewerZone:()=> 'UTC'};
+ if(n==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>activeClient};return load.call(this,n,...a)};
 (async()=>{
  const r=await require('./test-support/events-db.cjs').createEventsDb(),{db,ids}=r;
  try{

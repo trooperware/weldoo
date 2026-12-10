@@ -8,7 +8,7 @@ async function createEventsDb(){
   return {...original,from(table){
    const query=original.from(table),then=query.then;
    // PostgREST resolves constraint errors as {error}; direct SQL remains rejecting.
-   query.then=(resolve,reject)=>then.call(query,v=>v).catch(e=>({data:null,error:{code:e.code,message:e.message}})).then(resolve,reject);
+   query.then=(resolve,reject)=>then.call(query,v=>JSON.parse(JSON.stringify(v))).catch(e=>({data:null,error:{code:e.code,message:e.message}})).then(resolve,reject);
    return query;
   },rpc(name,args){
    if(name==='events_starting_page')return Promise.resolve({data:null,error:{code:'PGRST202'}});

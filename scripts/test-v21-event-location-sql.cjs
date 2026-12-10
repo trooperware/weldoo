@@ -4,13 +4,17 @@ const root=process.cwd(),resolve=Module._resolveFilename,load=Module._load;
 Module._resolveFilename=function(n,...a){return resolve.call(this,n.startsWith('@/')?root+'/src/'+n.slice(2):n,...a)};
 for(const ext of ['.ts','.tsx'])require.extensions[ext]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,f);
 let activeClient;
-Module._load=function(n,...a){if(n==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>activeClient};if(n==='@/lib/auth/session')return{get getAppShellIdentity(){return this.getAppShellAuth},getAppShellAuth:async()=>null};if(n==='@/components/app/app-shell')return{AppShell:({children})=>children};return load.call(this,n,...a)};
+Module._load=function(n,...a){
+ if(n==='@/lib/time/request-zone')return {requestZone:async()=> 'UTC'};
+ if(n==='@/components/app/viewer-zone')return {useViewerZone:()=> 'UTC'};
+ if(n==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>activeClient};if(n==='@/lib/auth/session')return{get getAppShellIdentity(){return this.getAppShellAuth},getAppShellAuth:async()=>null};if(n==='@/components/app/app-shell')return{AppShell:({children})=>children};return load.call(this,n,...a)};
 const expand=t=>typeof t?.type==='function'&&['EventAgendaSection','EventSpeakersSection','InfoRow'].includes(t.type.name)?t.type(t.props):t;
 const nodes=t=>t!==expand(t)?nodes(expand(t)):t==null||typeof t!=='object'?[]:Array.isArray(t)?t.flatMap(nodes):[t,...nodes(t.props?.children)];
 const text=t=>t!==expand(t)?text(expand(t)):t==null?'':typeof t==='string'||typeof t==='number'?String(t):Array.isArray(t)?t.map(text).join(' '):text(t.props?.children);
 (async()=>{
  const r=await require('./test-support/events-db.cjs').createEventsDb(),{db,ids}=r;
- await db.exec(fs.readFileSync(root+'/src/db/migrations/0023_academy_management_access.sql','utf8'));await db.exec(fs.readFileSync(root+'/src/db/migrations/0027_event_address.sql','utf8'));
+ await require('./test-support/event-covers-db.cjs').addOrganisationEventSchema(r);
+
  const create=require(root+'/src/app/api/events/route.ts').POST,edit=require(root+'/src/app/api/training-provider/academy/route.ts').POST,patch=require(root+'/src/app/api/training-provider/academy/[courseEventId]/status/route.ts').PATCH;
  const {getPublishedAcademyItemById}=require(root+'/src/lib/academy/queries.ts'),{getTrainingProviderCourseEvents}=require(root+'/src/lib/academy/provider-management.ts');
  const {eventMapHref,eventAddressLine}=require(root+'/src/lib/events/location.ts'),page=require(root+'/src/app/(community)/events/[courseEventId]/page.tsx').default;
@@ -22,7 +26,7 @@ const text=t=>t!==expand(t)?text(expand(t)):t==null?'':typeof t==='string'||type
  const row=async id=>(await sql('select * from public.course_events where id=$1',[id])).rows[0];
  try{
   process.env.WELDOO_EVENT_LOCATION_V21_ENABLED='true';process.env.WELDOO_EVENTS_DISCOVERY_V21_ENABLED='true';
-  for(const[actor,expected]of [[null,401],[ids.professional,403],[ids.company,403],[ids.inactive,403]]){activeClient=r.client(actor);assert.equal((await create(make())).status,expected)}
+  for(const[actor,expected]of [[null,401],[ids.professional,403],[ids.company,200],[ids.inactive,403]]){activeClient=r.client(actor);assert.equal((await create(make())).status,expected)}
   activeClient=r.client(ids.training_provider);assert.equal((await create(make({},undefined,{'X-Weldoo-Viewer':ids.company}))).status,409);
   for(const address of ['X'.repeat(241),'Street\n12','Street'+String.fromCharCode(1)+'12']){const res=await create(make({eventAddress:address}));assert.equal(res.status,400);assert.ok((await res.json()).errors.eventAddress)}
   const repeated=await make().formData();repeated.append('eventAddress','A');repeated.append('eventAddress','B');assert.equal((await create(new Request('http://local/events',{method:'POST',body:repeated,headers:{'X-Weldoo-Event-Request':crypto.randomUUID()}}))).status,400);
@@ -32,7 +36,7 @@ const text=t=>t!==expand(t)?text(expand(t)):t==null?'':typeof t==='string'||type
   for(const actor of [null,ids.professional,ids.company])assert.equal(await getPublishedAcademyItemById(r.client(actor),id,{eventAddress:true}),null);
   assert.equal((await getTrainingProviderCourseEvents(r.client(ids.training_provider),ids.providerEntity)).find(x=>x.id===id).event_address,address);
   assert.equal((await edit(change(id))).status,200);assert.equal((await row(id)).event_address,address);
-  activeClient=r.client(ids.company);assert.equal((await edit(change(id,{eventAddress:'Foreign change'}))).status,403);
+  activeClient=r.client(ids.company);assert.equal((await edit(change(id,{eventAddress:'Foreign change'}))).status,404);
   await sql("insert into public.training_providers(id,owner_profile_id,name)values($1,$2,'Another centre')",['22000000-0000-4000-8000-000000000007',ids.other]);await sql("update public.profiles set profile_type='training_provider' where id=$1",[ids.other]);activeClient=r.client(ids.other);assert.equal((await edit(change(id,{eventAddress:'Foreign change'}))).status,404);assert.equal((await r.as(ids.other,'update public.course_events set event_address=$2 where id=$1 returning id',[id,'Foreign change'])).rows.length,0);activeClient=r.client(ids.training_provider);
   for(const value of ['', ' padded ', 'X'.repeat(241), 'Street\n12', '\t'])await assert.rejects(()=>r.as(ids.training_provider,'update public.course_events set event_address=$2 where id=$1',[id,value]));
   await assert.rejects(()=>r.as(ids.training_provider,"update public.course_events set type='online_course' where id=$1",[id]));await assert.rejects(()=>r.as(ids.training_provider,"update public.course_events set online_url='https://example.test/online' where id=$1",[id]));

@@ -4,9 +4,13 @@ const root=process.cwd(),resolve=Module._resolveFilename,load=Module._load;
 Module._resolveFilename=function(name,...args){return resolve.call(this,name.startsWith('@/')?root+'/src/'+name.slice(2):name,...args)};
 for(const ext of ['.ts','.tsx'])require.extensions[ext]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,f);
 let activeClient;
-Module._load=function(name,...args){if(name==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>activeClient};return load.call(this,name,...args)};
+Module._load=function(name,...args){
+ if(name==='@/lib/time/request-zone')return {requestZone:async()=> 'UTC'};
+ if(name==='@/components/app/viewer-zone')return {useViewerZone:()=> 'UTC'};
+ if(name==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>activeClient};return load.call(this,name,...args)};
 (async()=>{
  const review=await require('./test-support/events-db.cjs').createEventsDb(),{db,ids}=review;
+ await db.exec('alter table course_events add column company_id uuid references companies(id)');
  const {parseEventSelection,eventDiscoveryHref,shiftMonth,isDate,eventReturnHref}=require(root+'/src/lib/events/filters.ts');
  const {getEventDiscovery}=require(root+'/src/lib/events/queries.ts');
  const {EventsDiscoveryResults}=require(root+'/src/components/events/events-discovery-results.tsx');
@@ -85,7 +89,7 @@ Module._load=function(name,...args){if(name==='@/lib/supabase/server')return{cre
   // Actual existing owner endpoint: new details never widen management permissions.
   process.env.WELDOO_EVENTS_DISCOVERY_V21_ENABLED='true';const route=require(root+'/src/app/api/training-provider/academy/route.ts').POST;
   function request(extra={}){const form=new FormData();for(const [k,v]of Object.entries({courseEventId:ids.event,type:'sector_event',title:'Published welding event',description:'An existing event description for owner validation.',status:'published',agenda:'',capacity:'',durationText:'',endsAt:'',externalRegistrationUrl:'',level:'',location:'Girona, Spain',onlineUrl:'',priceText:'',recordingUrl:'',startsAt:'2026-11-15T10:00:00Z',topics:'',weldingProcesses:'',...extra}))form.set(k,v);return new Request('http://localhost/api/training-provider/academy',{method:'POST',body:form})}
-  for(const [actor,expected]of [[null,401],[ids.professional,403],[ids.company,403]]){activeClient=review.client(actor);assert.equal((await route(request({eventCountry:'ES',eventCity:'Girona',eventLanguage:'ca'}))).status,expected)}
+  for(const [actor,expected]of [[null,401],[ids.professional,403],[ids.company,404]]){activeClient=review.client(actor);assert.equal((await route(request({eventCountry:'ES',eventCity:'Girona',eventLanguage:'ca'}))).status,expected)}
   activeClient=review.client(ids.training_provider);assert.equal((await route(request({eventCountry:'ES',eventCity:' Girona ',eventLanguage:'ca'}))).status,200);
   let saved=await getEventDiscovery(review.client(null),selection({country:'ES',city:'Girona',language:'ca'}));assert.equal(saved.totalCount,1);assert.equal(saved.items[0].id,ids.event);
   assert.equal((await route(request())).status,200);saved=await getEventDiscovery(review.client(null),selection({country:'ES',city:'Girona',language:'ca'}));assert.equal(saved.totalCount,1);

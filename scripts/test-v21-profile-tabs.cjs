@@ -12,6 +12,7 @@ const {createReviewDb}=require('./test-support/profile-tabs-db.cjs');
  assert.equal(profileTabHref('/professionals/id',{tab:'jobs',pages:{applied:2,savedJobs:3}}),'/professionals/id?tab=jobs&appliedPage=2&savedJobsPage=3');
  console.log('PASS tab/page parsing, malformed and duplicate query values, recoverable links');
  const r=await createReviewDb(),{ids,db}=r;
+ await db.exec('alter table course_events add column company_id uuid references companies(id)');
  try{
   await db.query('update public.profiles set cover_url=$1 where id=$2',['https://example.test/professional-cover.jpg',ids.connected]);
   await db.query('update public.profiles set cover_url=$1 where id=$2',['https://example.test/account-cover.jpg',ids.company]);
@@ -39,7 +40,7 @@ const {createReviewDb}=require('./test-support/profile-tabs-db.cjs');
     }else{
      const title=tab==='events'?'Published welding event':'Published TIG course';
      for(const s of data.sections.filter(s=>s.key!=='created')){assert.equal(s.items.length,1);assert.equal(s.items[0].title,title);assert.equal(s.items[0].status,s.key==='interested'?'Interested':'Saved');}
-     assert.equal(data.sections.some(s=>s.key==='created'),type==='training_provider');
+     assert.equal(data.sections.some(s=>s.key==='created'),type==='training_provider'||(tab==='events'&&type==='company'));
      if(type==='training_provider'){const draft=data.sections.find(s=>s.key==='created').items.find(i=>i.status==='Draft');assert.equal(draft.href,tab==='events'?'/training-provider/academy?item='+draft.id:'/training-provider/academy?scope=courses&item='+draft.id);}
     }
    }

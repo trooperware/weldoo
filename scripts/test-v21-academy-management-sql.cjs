@@ -3,7 +3,10 @@ const fs=require('node:fs'),Module=require('node:module'),assert=require('node:a
 const root=process.cwd(),resolve=Module._resolveFilename,load=Module._load;
 Module._resolveFilename=function(n,...a){return resolve.call(this,n.startsWith('@/')?root+'/src/'+n.slice(2):n,...a)};
 for(const ext of ['.ts','.tsx'])require.extensions[ext]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,f);
-let activeClient,shellAuth,profile;Module._load=function(n,...a){if(n==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>activeClient};if(n==='@/lib/auth/session')return{get getAppShellIdentity(){return this.getAppShellAuth},getAppShellAuth:async()=>shellAuth,requireCompletedOnboarding:async()=>({profile})};if(n==='@/lib/notifications/events')return{publishNotificationEvent:async()=>{}};if(n==='@/components/app/app-shell')return{AppShell:({children})=>children};return load.call(this,n,...a)};
+let activeClient,shellAuth,profile;Module._load=function(n,...a){
+ if(n==='@/lib/time/request-zone')return {requestZone:async()=> 'UTC'};
+ if(n==='@/components/app/viewer-zone')return {useViewerZone:()=> 'UTC'};
+ if(n==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>activeClient};if(n==='@/lib/auth/session')return{get getAppShellIdentity(){return this.getAppShellAuth},getAppShellAuth:async()=>shellAuth,requireCompletedOnboarding:async()=>({profile})};if(n==='@/lib/notifications/events')return{publishNotificationEvent:async()=>{}};if(n==='@/components/app/app-shell')return{AppShell:({children})=>children};return load.call(this,n,...a)};
 const text=t=>t==null?'':typeof t==='string'||typeof t==='number'?String(t):Array.isArray(t)?t.map(text).join(' '):text(t.props?.children);
 const els=t=>t==null||typeof t!=='object'?[]:Array.isArray(t)?t.flatMap(els):[t,...els(t.props?.children)];
 (async()=>{const r=await require('./test-support/events-db.cjs').createEventsDb(),{db,ids}=r;try{
