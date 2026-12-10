@@ -12,7 +12,7 @@ import { EventAgendaDaysField, EventSpeakersField } from "@/components/events/ev
 import { EventAudienceField, EventExpectationsField } from "@/components/events/event-content-fields";
 import { EventCoverField } from "@/components/events/event-cover-field";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import { z } from "zod";
 
 import { FeedDialog } from "@/components/feed/feed-dialog";
@@ -47,7 +47,13 @@ function Tags({ name, value, custom, onCustom, onChange, error }: { name: "topic
   </fieldset>;
 }
 
+// The server preview has no submit handler or browser time zone yet.
+const subscribeReady = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
 function EventCreateEditor({ viewerId, metadataEnabled, platformEnabled = false, locationEnabled = false, agendaDetailsEnabled=false, speakerPhotosEnabled=false, programEnabled = false, contentEnabled = false, coversEnabled = false, returnHref, editItem, onCancel, onSaved, onBusyChange }: { editItem?:TrainingProviderCourseEvent; onCancel?:()=>void; onSaved?:()=>void; onBusyChange?:(busy:boolean)=>void; provider: TrainingProviderForAcademy; viewerId: string; metadataEnabled: boolean; platformEnabled?: boolean; locationEnabled?: boolean; agendaDetailsEnabled?:boolean; speakerPhotosEnabled?:boolean; programEnabled?: boolean; contentEnabled?: boolean; coversEnabled?: boolean; returnHref: string; returnLabel: string }) {
+  const ready = useSyncExternalStore(subscribeReady, clientReady, serverReady);
   const zone=useViewerZone();
   const router = useRouter();
   const [values, setValues] = useState(() => editItem?eventEditValues(editItem,zone):initialValues());
@@ -58,6 +64,7 @@ function EventCreateEditor({ viewerId, metadataEnabled, platformEnabled = false,
   const noticeRef = useRef<HTMLDivElement>(null), successRef = useRef<HTMLElement>(null);
   const [speakerBlocked,setSpeakerBlocked]=useState(false);
   const [coverUploading, setCoverUploading] = useState(false), [coverInvalid, setCoverInvalid] = useState(false);
+  const actionsDisabled = !ready || pending || coverUploading || speakerBlocked;
   const inFlight = useRef(false), requestId = useRef<string | null>(null);
   const onCoverInvalid = useCallback((invalid:boolean) => {
     setCoverInvalid(invalid);
@@ -81,7 +88,7 @@ function EventCreateEditor({ viewerId, metadataEnabled, platformEnabled = false,
   function cancel() { if(onCancel){onCancel();return;} if (dirty) setCancelOpen(true); else router.push(returnHref); }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (inFlight.current || receipt || coverUploading || speakerBlocked) return;
+    if (inFlight.current || receipt || actionsDisabled) return;
     if (coverInvalid) { setNotice({ message: "Retry the cover upload or choose to continue without the new cover." }); return; }
     const button = (event.nativeEvent as SubmitEvent).submitter;
     const status = button instanceof HTMLButtonElement && button.value === "published" ? "published" : "draft";
@@ -117,12 +124,12 @@ function EventCreateEditor({ viewerId, metadataEnabled, platformEnabled = false,
   </section>;
 
   return <>
-    <form data-dirty={dirty ? "true" : undefined} aria-label={editItem?"Edit event":"Create event"} aria-busy={pending} noValidate onSubmit={submit}>
+    <form data-dirty={dirty ? "true" : undefined} aria-label={editItem?"Edit event":"Create event"} aria-busy={!ready || pending} noValidate onSubmit={submit}>
       {notice ? <div className="torch-error-summary mb-torch-20" id="event-create-errors" ref={noticeRef} role="alert" tabIndex={-1}>
         <p className="font-semibold">{notice.message}</p>
         {notice.errors ? <ul className="mt-torch-8 list-inside list-disc space-y-torch-4">{Object.entries(notice.errors).map(([key, message]) => <li key={key}><a className="underline" href={`#event-${key}`}>{labels[key as EventCreateField] ?? key}: {message}</a></li>)}</ul> : null}
       </div> : null}
-      <fieldset className="min-w-0 space-y-torch-16 rounded-torch-md border border-weldoo-border-light bg-white p-torch-20 torch-wide:p-torch-24" disabled={pending || coverUploading}>
+      <fieldset className="min-w-0 space-y-torch-16 rounded-torch-md border border-weldoo-border-light bg-white p-torch-20 torch-wide:p-torch-24" disabled={!ready || pending || coverUploading}>
         <legend className="sr-only">Event details</legend>
         <fieldset><legend className="sr-only">Event format</legend><div className="grid grid-cols-2 gap-torch-12">
           {(["in_person", "virtual"] as const).map(mode => <label className={`relative min-w-0 cursor-pointer rounded-torch-cta border-2 px-torch-12 py-torch-20 text-center transition focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-weldoo-indigo ${values.mode === mode ? "border-weldoo-indigo bg-[var(--torch-bg2)]" : "border-weldoo-border-light bg-white hover:border-weldoo-indigo"}`} key={mode}>
@@ -157,8 +164,8 @@ function EventCreateEditor({ viewerId, metadataEnabled, platformEnabled = false,
 
       </fieldset>
       <div className="torch-create-actions mt-torch-20 flex flex-wrap items-center justify-between gap-torch-12">
-        <Button disabled={pending || coverUploading || speakerBlocked} onClick={cancel} variant="secondary">Cancel</Button>
-        <div className="flex flex-wrap gap-torch-8"><Button disabled={pending || coverUploading || speakerBlocked} name="status" type="submit" value="draft" variant="secondary">Save as draft</Button><Button disabled={pending || coverUploading || speakerBlocked} name="status" type="submit" value="published"><span className="torch-mobile:hidden">Publish event</span><span className="hidden torch-mobile:inline">Publish</span></Button></div>
+        <Button disabled={actionsDisabled} onClick={cancel} variant="secondary">Cancel</Button>
+        <div className="flex flex-wrap gap-torch-8"><Button disabled={actionsDisabled} name="status" type="submit" value="draft" variant="secondary">Save as draft</Button><Button disabled={actionsDisabled} name="status" type="submit" value="published"><span className="torch-mobile:hidden">Publish event</span><span className="hidden torch-mobile:inline">Publish</span></Button></div>
       </div>
       {pending ? <p className="mt-torch-12 text-sm text-weldoo-muted" role="status">Saving event…</p> : null}
     </form>

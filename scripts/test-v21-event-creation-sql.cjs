@@ -52,6 +52,20 @@ const text=t=>t==null?'':typeof t==='string'||typeof t==='number'?String(t):Arra
   activeClient=r.client(ids.company);
   const companyPage=await page({searchParams:Promise.resolve({})});
   assert.equal(nodes(companyPage).find(n=>n.props?.viewerId).props.provider.id,ids.companyEntity);
+  // The initial HTML must not accept edits or a native submit before hydration.
+  const {createElement}=require('react');
+  const {renderToStaticMarkup}=require('react-dom/server');
+  const {AppRouterContext}=require('next/dist/shared/lib/app-router-context.shared-runtime');
+  for(const pageTree of [tree,companyPage]){
+   const editor=nodes(pageTree).find(n=>n.props?.viewerId);
+   const html=renderToStaticMarkup(createElement(AppRouterContext.Provider,{value:{}},editor));
+   assert.match(html,/<form[^>]*aria-busy="true"/);
+   assert.match(html,/<fieldset[^>]*disabled=""[^>]*>[^]*?id="event-title"/);
+   const actions=html.match(/<button[^>]*type="submit"[^>]*>/g)??[];
+   assert.equal(actions.length,2);
+   for(const action of actions)assert.match(action,/disabled=""/);
+  }
+  console.log('PASS initial Company and School event forms wait for hydration');
   auth=undefined;await assert.rejects(()=>page({}),e=>e.digest.includes('/auth/sign-in?redirectTo='));
   auth={profileId:ids.training_provider,profileType:'training_provider',status:'active',onboardingCompleted:true,publicProfileHref:own};activeClient=r.client(ids.training_provider,{failTable:'training_providers'});tree=await page({searchParams:Promise.resolve({returnTo:'/events?view=calendar&month=2026-11&country=ES'})});assert.ok(text(tree).includes('Could not load event creation'));assert.ok(nodes(tree).some(n=>n.props?.href?.includes('returnTo=')));
   console.log('PASS recoverable errors including a committed write with lost response, flag-off operation, protected create page, own-profile/public-filter returns and retry context');
