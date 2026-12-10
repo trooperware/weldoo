@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 
 import { NetworkCard } from "@/components/network/network-card";
+import { AdvancedFilterButton } from "@/components/ui/advanced-filter-button";
 import { NetworkFilterDialog } from "@/components/network/network-filter-dialog";
 import { NetworkInvitationsSummary } from "@/components/network/network-invitations";
 import { LiveSearch } from "@/components/ui/live-search";
 import { EmptyState } from "@/components/ui";
 import { getNetworkHref } from "@/lib/network/directory-navigation";
-import { activeNetworkFilterCount } from "@/lib/network/filters";
+import { activeNetworkFilterCount, type NetworkProfileType } from "@/lib/network/filters";
 import { type NetworkDirectoryFilters, type NetworkDirectoryItem, type NetworkInvitationItem } from "@/lib/network/queries";
 
 type NetworkDirectoryProps = {
@@ -70,9 +71,9 @@ export function NetworkDirectory({ filters, filterIssue, structuredSkillsEnabled
     }
     return()=>{active=false;controller.abort();observer.disconnect();};
   },[paginationReady,pagingFailed,loadError,filterIssue,data.page,data.totalPages,filters,version]);
-  const activeType = filters.type ?? "all";
+  const activeTypes: NetworkProfileType[] = filters.type && filters.type !== "all" ? [filters.type].flat() : [];
   const advancedCount = activeNetworkFilterCount(filters);
-  const hasFilters = Boolean(filters.query || advancedCount || activeType !== "all");
+  const hasFilters = Boolean(filters.query || advancedCount || activeTypes.length > 0);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [retrying, startTransition] = useTransition();
   const [previewPending, startPreview] = useTransition();
@@ -87,13 +88,13 @@ export function NetworkDirectory({ filters, filterIssue, structuredSkillsEnabled
       <h1 className="sr-only">Network</h1>
       <div className="torch-network-header">
         <nav aria-label="Profile type" className="torch-network-types">
-          {typeOptions.map(({ value, label }) => <TypePill active={activeType === value} href={getNetworkHref({ ...filters, type: value })} key={value}>{label}</TypePill>)}
+          {typeOptions.map(({ value, label }) => {
+            const active = value==="all" ? !activeTypes.length : activeTypes.includes(value);
+            const next = value==="all" ? [] : active ? activeTypes.filter(type=>type!==value) : [...activeTypes,value];
+            return <TypePill active={active} href={getNetworkHref({...filters,type:next})} key={value}>{label}</TypePill>;
+          })}
         </nav>
-        <button aria-label="Advanced filter" aria-haspopup="dialog" aria-expanded={filtersOpen} className={`torch-network-advanced inline-flex items-center justify-center gap-torch-6 rounded-full border-[1.5px] px-torch-14 py-torch-6 text-size-meta leading-torch-1-4 font-semibold transition duration-torch-base torch-mobile:h-torch-field-m torch-mobile:w-torch-field-m torch-mobile:rounded-torch-md torch-mobile:p-0 torch-mobile:text-size-ui ${filtersOpen || advancedCount > 0 ? "border-weldoo-indigo bg-weldoo-indigo text-white" : "border-[var(--torch-border-focus)] bg-white text-weldoo-slate hover:border-weldoo-indigo hover:text-weldoo-indigo"}`} onClick={() => setFiltersOpen(!filtersOpen)} type="button">
-          <svg aria-hidden="true" className="h-3.5 w-3.5 torch-mobile:h-5 torch-mobile:w-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2" viewBox="0 0 24 24"><path d="M4 6h16M8 12h8m-5 6h2" /></svg>
-          <span className="torch-mobile:hidden">Advanced filter</span>
-          {advancedCount ? <span aria-label={`${advancedCount} active filters`} className="rounded-full bg-white/25 px-torch-6 text-size-badge text-white">{advancedCount}</span> : null}
-        </button>
+        <AdvancedFilterButton className="torch-network-advanced" open={filtersOpen} count={advancedCount} onClick={()=>setFiltersOpen(true)}/>
         <LiveSearch className="torch-network-search" label="Search by name or role" placeholder="Search by name or role…"/>
       </div>
 

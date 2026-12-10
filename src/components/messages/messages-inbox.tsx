@@ -227,7 +227,7 @@ export function MessagesInbox({
   const [activeConversationId, setActiveConversationId] = useState<string | null>(
     initialConversationId ?? null,
   );
-  const [inboxFilter,setInboxFilter]=useState<'all'|'unread'|'starred'>('all');
+  const [inboxFilters,setInboxFilters]=useState<Array<'unread'|'starred'>>([]);
   const [deleteOpen,setDeleteOpen]=useState(false),[preferenceBusy,setPreferenceBusy]=useState(false);
   const preferenceLock=useRef(false);
   const [search, setSearch] = useState("");
@@ -419,8 +419,7 @@ export function MessagesInbox({
   const filteredConversations = useMemo(() => {
     const query = normalize(search);
     return conversationItems.filter((conversation) => {
-      if(inboxFilter==="unread"&&conversation.unreadCount===0)return false;
-      if(inboxFilter==="starred"&&!conversation.starred)return false;
+      if(inboxFilters.length && !inboxFilters.some(filter => filter==="unread" ? conversation.unreadCount>0 : conversation.starred))return false;
       const participantText = conversation.participants
         .map((participant) => `${participant.display_name ?? ""} ${participant.headline ?? ""}`)
         .join(" ");
@@ -428,7 +427,7 @@ export function MessagesInbox({
 
       return normalize(`${participantText} ${messageText}`).includes(query);
     });
-  }, [conversationItems, search, inboxFilter]);
+  }, [conversationItems, search, inboxFilters]);
 
   const activeConversation =
     conversationItems.find((conversation) => conversation.id === activeConversationId) ?? null;
@@ -562,7 +561,7 @@ export function MessagesInbox({
 
                 </div>
 
-                {preferencesEnabled?<div className="flex gap-torch-6 border-b border-weldoo-border-light px-torch-16 pb-torch-12">{(['all','unread','starred'] as const).map(filter=><button key={filter} type="button" aria-pressed={inboxFilter===filter} onClick={()=>setInboxFilter(filter)} className={`torch-filter-chip ${inboxFilter===filter?'active':''}`}>{filter==='starred'?'★ ':''}{filter[0].toUpperCase()+filter.slice(1)}</button>)}</div>:null}
+                {preferencesEnabled?<div className="flex gap-torch-6 border-b border-weldoo-border-light px-torch-16 pb-torch-12">{(['all','unread','starred'] as const).map(filter=><button key={filter} type="button" aria-pressed={(filter==="all" ? !inboxFilters.length : inboxFilters.includes(filter))} onClick={()=>setInboxFilters(current=>filter==="all"?[]:current.includes(filter)?current.filter(value=>value!==filter):[...current,filter])} className={`torch-filter-chip ${(filter==="all" ? !inboxFilters.length : inboxFilters.includes(filter))?'active':''}`}>{filter==='starred'?'★ ':''}{filter[0].toUpperCase()+filter.slice(1)}</button>)}</div>:null}
                 {filteredConversations.length ? (
                   <div className="max-h-[calc(100dvh-14rem)] overflow-y-auto torch-desktop:max-h-none">
                     {filteredConversations.map((conversation) => {

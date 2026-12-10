@@ -22,6 +22,7 @@ export type Asset = {
 export const assetUrl = (id: string) => `/api/marketplace/assets/${id}`;
 export function matchesTechnicalFilters(p: ProductInput, filters: Record<string, string[]>) {
     const groups = MARKETPLACE_FILTERS[p.subcategory] ?? [];
+    if (Object.entries(filters).some(([key, values]) => key !== "brand" && values.length && !groups.some(group => group.key === key))) return false;
     return groups.every(g => !(filters[g.key]?.length) || filters[g.key].some(option => {
         const aliases: Record<string, string[]> = { process: ['welding process', 'process'], current: ['welding current', 'current', 'output current'], technology: ['technology'], power: ['power supply', 'input voltage'], material: ['material', 'materials'], application: ['application', 'applications'], dutycycle: ['duty cycle'] };
         const values = p.specs.filter(([k]) => aliases[g.key]?.includes(k.toLowerCase())).map(([, v]) => v.toLowerCase());

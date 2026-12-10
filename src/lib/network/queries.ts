@@ -376,13 +376,13 @@ export async function getNetworkDirectoryPage(
   const query = normalizeFilter(filters.query);
   const location = normalizeFilter(filters.location);
 
-  const type = filters.type ?? "all";
+  const types = [filters.type ?? "all"].flat() as string[];
 
-  const includeProfessionals = (type === "all" || type === "professional") && !filters.businessType?.length;
+  const includeProfessionals = (types.includes("all") || types.includes("professional")) && !filters.businessType?.length;
   const includeCompanies =
-    (type === "all" || type === "company") && !professionalFilters;
+    (types.includes("all") || types.includes("company")) && !professionalFilters;
   const includeTrainingProviders =
-    (type === "all" || type === "training_provider") &&
+    (types.includes("all") || types.includes("training_provider")) &&
     !professionalFilters;
 
   let professionalProfilesQuery = supabase

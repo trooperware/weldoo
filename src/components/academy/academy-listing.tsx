@@ -9,6 +9,7 @@ import Link from "next/link";
 
 import { EmptyState } from "@/components/ui";
 import {
+  academyValues, toggleAcademyChoice,
   getAcademyHref,
   hasActiveAcademyFilters,
   type AcademyFilters,
@@ -45,17 +46,19 @@ function clearFilterHref(filters: AcademyFilters, key: keyof AcademyFilters) {
 }
 
 function ActiveFilterPills({filters}: {filters:AcademyFilters}) {
-  const pills: Array<[keyof AcademyFilters,string]> = [];
+  const pills: Array<[keyof AcademyFilters,string,string?]> = [];
   if(filters.dateFrom)pills.push(["dateFrom",`From: ${filters.dateFrom}`]);
   if(filters.dateTo)pills.push(["dateTo",`To: ${filters.dateTo}`]);
-  if(filters.role)pills.push(["role",COURSE_ROLES.find(r=>r.value===filters.role)?.label??filters.role]);
-  if(filters.language)pills.push(["language",courseLanguageLabel(filters.language)]);
-  if(filters.type)pills.push(["type",typeBadgeLabels[filters.type]]);
+  for(const key of ["role","language","type","level"] as const) {
+    for(const value of academyValues(filters[key])) {
+      const label=key==="role"?COURSE_ROLES.find(r=>r.value===value)?.label:key==="language"?courseLanguageLabel(value):key==="type"?typeBadgeLabels[value]:levelLabels[value as keyof typeof levelLabels];
+      pills.push([key,label??value,getAcademyHref(toggleAcademyChoice(filters,key,value))]);
+    }
+  }
   if(filters.query)pills.push(["query",`Search: ${filters.query}`]);
-  if(filters.level)pills.push(["level",levelLabels[filters.level]]);
   for(const key of ["location","process","topic","provider"] as const)if(filters[key])pills.push([key,`${key[0].toUpperCase()+key.slice(1)}: ${filters[key]}`]);
   if(!pills.length)return null;
-  return <div className="flex flex-wrap gap-torch-6 px-torch-8 torch-wide:px-0">{pills.map(([key,label])=><Link aria-label={`Remove ${label} filter`} className="inline-flex min-h-11 max-w-full items-center gap-torch-8 rounded-full border border-weldoo-indigo/20 bg-weldoo-indigo/5 px-torch-12 text-xs font-semibold text-weldoo-indigo [overflow-wrap:anywhere]" href={clearFilterHref(filters,key)} key={key}>{label}<span aria-hidden="true">×</span></Link>)}<Link className="inline-flex min-h-11 items-center px-torch-8 text-xs font-semibold text-weldoo-muted" href="/academy">Clear all</Link></div>;
+  return <div className="flex flex-wrap gap-torch-6 px-torch-8 torch-wide:px-0">{pills.map(([key,label,href])=><Link aria-label={`Remove ${label} filter`} className="inline-flex min-h-11 max-w-full items-center gap-torch-8 rounded-full border border-weldoo-indigo/20 bg-weldoo-indigo/5 px-torch-12 text-xs font-semibold text-weldoo-indigo [overflow-wrap:anywhere]" href={href??clearFilterHref(filters,key)} key={href??key}>{label}<span aria-hidden="true">×</span></Link>)}<Link className="inline-flex min-h-11 items-center px-torch-8 text-xs font-semibold text-weldoo-muted" href="/academy">Clear all</Link></div>;
 }
 
 export function AcademyListing({filters,items,totalCount,page=1,paginated=false,canCreate=false}:AcademyListingProps) {
@@ -64,7 +67,7 @@ export function AcademyListing({filters,items,totalCount,page=1,paginated=false,
   const streamKey = createHash("sha256").update(JSON.stringify([getAcademyHref(filters),page,totalCount,items])).digest("hex");
   return <div className="flex min-w-0 flex-col gap-torch-16">
     <h1 className="torch-mobile:sr-only px-torch-8 text-lg font-extrabold tracking-[-0.3px] text-weldoo-ink torch-wide:px-0">Academy <span className="ml-torch-4 text-xs font-medium text-weldoo-muted">{totalCount} {totalCount===1?"course":"courses"}{!paginated?" shown":""}</span></h1>
-    {academyCatalogEnabled()?<AcademyFiltersV23 totalCount={totalCount} filters={filters} canCreate={canCreate}/>:<AcademyFiltersBar key={getAcademyHref(filters)} filters={filters} canCreate={canCreate} enabled={paginated}/>}
+    {academyCatalogEnabled()?<AcademyFiltersV23 totalCount={totalCount} filters={filters} canCreate={canCreate}/>:<AcademyFiltersBar filters={filters} canCreate={canCreate} enabled={paginated}/>}
     {filters.invalid?<p role="status" className="px-torch-8 text-xs text-weldoo-muted">Some filters were invalid and have been reset. Dates must be valid UTC days in order, between 1900 and 2100.</p>:null}
     {!academyCatalogEnabled()?<ActiveFilterPills filters={filters}/>:null}
     {!paginated && items.length===100?<p className="px-torch-8 text-xs leading-torch-1-4 text-weldoo-muted">Showing the first 100 courses. Refine your filters to see a smaller selection.</p>:null}

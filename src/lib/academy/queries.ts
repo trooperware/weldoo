@@ -9,20 +9,36 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database, Enums, Tables } from "@/types/database";
 
+const academyOptions = {
+  type: ["online_course", "webinar", "in_person_course", "workshop"],
+  level: ["basic", "intermediate", "advanced"],
+  role: COURSE_ROLES.map(role => role.value),
+  language: COURSE_LANGUAGES,
+} as const;
+export type AcademyChoice = keyof typeof academyOptions;
+export function academyValues(value?: string | string[]): string[] {
+  return Array.isArray(value) ? value : value ? [value] : [];
+}
+export function toggleAcademyChoice(filters: AcademyFilters, key: AcademyChoice, value: string) {
+  const current = academyValues(filters[key]);
+  const next = current.includes(value) ? current.filter(item => item !== value) : [...current, value];
+  return { ...filters, [key]: next.length ? next : undefined, page: 1 };
+}
+
 export type AcademyFilters = {
   dateFrom?: string;
   dateTo?: string;
-  language?: string;
-  role?: string;
+  language?: string | string[];
+  role?: string | string[];
   page?: number;
   invalid?: boolean;
-  level?: Enums<"course_level">;
+  level?: Enums<"course_level"> | Enums<"course_level">[];
   location?: string;
   process?: string;
   provider?: string;
   query?: string;
   topic?: string;
-  type?: Exclude<Enums<"course_event_type">, "sector_event">;
+  type?: Exclude<Enums<"course_event_type">, "sector_event"> | Exclude<Enums<"course_event_type">, "sector_event">[];
 };
 
 type TrainingProviderSummary = Pick<
@@ -105,14 +121,6 @@ export type AcademyDetail = Pick<
   provider: TrainingProviderDetail | null;
 } & {course_roles?:string[];course_language?:string|null;course_instructor?:string|null} & EventPlatformData & EventAddressData & EventProgram & EventContent & { cover_path?: string | null } & Partial<Pick<Tables<"course_events">, "event_country" | "event_city" | "event_language">>;
 
-const courseTypes = [
-  "online_course",
-  "webinar",
-  "in_person_course",
-  "workshop",
- ] as const;
-const courseLevels = ["basic", "intermediate", "advanced"] as const;
-
 function normalizeFilter(value?: string | string[]) {
   const normalized = typeof value === "string" ? value.trim() : undefined;
   return normalized ? normalized.slice(0, 120) : undefined;
@@ -122,32 +130,29 @@ function normalizeLike(value: string) {
   return `%${value.replaceAll("%", "\\%").replaceAll("_", "\\_")}%`;
 }
 
-function isCourseType(value?: string): value is (typeof courseTypes)[number] {
-  return courseTypes.includes(value as (typeof courseTypes)[number]);
-}
-
-function isCourseLevel(value?: string): value is Enums<"course_level"> {
-  return courseLevels.includes(value as Enums<"course_level">);
-}
-
 export function parseAcademyFilters(params: Record<string, string | string[] | undefined>): AcademyFilters {
-  const type = normalizeFilter(params.type);
-  const level = normalizeFilter(params.level);
-
   const dateFrom = academyDate(params.from), dateTo = academyDate(params.to);
-  const language = normalizeFilter(params.language), role = normalizeFilter(params.role);
   const page = typeof params.page === "string" && /^[1-9]\d{0,3}$/.test(params.page) ? Number(params.page) : 1;
-  const invalid = Object.values(params).some(Array.isArray) || Boolean(params.from && !dateFrom || params.to && !dateTo || dateFrom && dateTo && dateFrom > dateTo || language && !COURSE_LANGUAGES.includes(language as typeof COURSE_LANGUAGES[number]) || role && !COURSE_ROLES.some(r=>r.value===role) || params.page && String(page)!==params.page || type && !isCourseType(type) || level && !isCourseLevel(level));
+  let invalid = Object.entries(params).some(([key,value]) => Array.isArray(value) && !Object.hasOwn(academyOptions,key)) ||
+    Boolean(params.from && !dateFrom || params.to && !dateTo || dateFrom && dateTo && dateFrom > dateTo || params.page && String(page)!==params.page);
+  function selection<T extends string>(raw: string | string[] | undefined, options: readonly T[]) {
+    const values = [...new Set(academyValues(raw).map(s => s.trim()).filter(Boolean))];
+    const valid = values.filter((s): s is T => options.includes(s as T));
+    if (valid.length !== values.length) invalid = true;
+    return valid.length > 1 ? valid : valid[0];
+  }
   return {
-    dateFrom: dateFrom && dateTo && dateFrom > dateTo ? undefined : dateFrom, dateTo: dateFrom && dateTo && dateFrom > dateTo ? undefined : dateTo, language: COURSE_LANGUAGES.includes(language as typeof COURSE_LANGUAGES[number]) ? language : undefined,
-    role: COURSE_ROLES.some(r=>r.value===role) ? role : undefined, page, invalid,
-    level: isCourseLevel(level) ? level : undefined,
+    dateFrom: dateFrom && dateTo && dateFrom > dateTo ? undefined : dateFrom,
+    dateTo: dateFrom && dateTo && dateFrom > dateTo ? undefined : dateTo,
+    language: selection(params.language, academyOptions.language), role: selection(params.role, academyOptions.role),
+    type: selection(params.type, academyOptions.type), level: selection(params.level, academyOptions.level),
+    page, invalid,
     location: normalizeFilter(params.location),
     process: normalizeFilter(params.process),
     provider: normalizeFilter(params.provider),
     query: normalizeFilter(params.q),
     topic: normalizeFilter(params.topic),
-    type: isCourseType(type) ? type : undefined,
+
   };
 }
 
@@ -156,12 +161,12 @@ export function getAcademyHref(filters: AcademyFilters) {
 
   if (filters.dateFrom) params.set("from", filters.dateFrom);
   if (filters.dateTo) params.set("to", filters.dateTo);
-  if (filters.language) params.set("language", filters.language);
-  if (filters.role) params.set("role", filters.role);
+  for (const value of academyValues(filters.language)) params.append("language", value);
+  for (const value of academyValues(filters.role)) params.append("role", value);
   if (filters.page && filters.page > 1) params.set("page", String(filters.page));
   if (filters.query) params.set("q", filters.query);
-  if (filters.type) params.set("type", filters.type);
-  if (filters.level) params.set("level", filters.level);
+  for (const value of academyValues(filters.type)) params.append("type", value);
+  for (const value of academyValues(filters.level)) params.append("level", value);
   if (filters.location) params.set("location", filters.location);
   if (filters.process) params.set("process", filters.process);
   if (filters.topic) params.set("topic", filters.topic);
@@ -253,11 +258,11 @@ export async function getAcademyListing(
   }
 
   if (filters.type) {
-    query = query.eq("type", filters.type);
+    query = query.in("type", [filters.type].flat());
   }
 
   if (filters.level) {
-    query = query.eq("level", filters.level);
+    query = query.in("level", [filters.level].flat());
   }
 
   if (filters.location) {

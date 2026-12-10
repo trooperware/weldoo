@@ -6,10 +6,11 @@ export function academyReturnHref(value: string|string[]|undefined) {
  try {
   const url=new URL(value,"https://weldoo.invalid");
   if(url.origin!=="https://weldoo.invalid"||url.pathname!=="/academy"||url.hash)return "/academy";
-  const params:Record<string,string>={};
+  const params:Record<string,string|string[]>={};
   for(const key of url.searchParams.keys()) {
-   if(!keys.includes(key)||url.searchParams.getAll(key).length!==1)return "/academy";
-   params[key]=url.searchParams.get(key)!;
+   if(!keys.includes(key))return "/academy";
+   const values=url.searchParams.getAll(key);
+   params[key]=values.length===1?values[0]:values;
   }
   const filters=parseAcademyFilters(params);
   return filters.invalid?"/academy":getAcademyHref(filters);

@@ -12,6 +12,7 @@ export const NETWORK_FILTER_GROUPS = [
 
 export const NETWORK_ALL_FILTER_GROUPS = [NETWORK_FILTER_GROUPS[0], {key:"businessType",label:"Type of business",structuredOnly:false}, ...NETWORK_FILTER_GROUPS.slice(1)] as const;
 export type NetworkFilterKey = (typeof NETWORK_ALL_FILTER_GROUPS)[number]["key"];
+export type NetworkProfileType = "professional" | "company" | "training_provider";
 export type NetworkDirectoryFilters = {
   businessType?: string[];
   availability?: string;
@@ -24,7 +25,7 @@ export type NetworkDirectoryFilters = {
   material?: string[];
   inspection?: string[];
   query?: string;
-  type?: "all" | "professional" | "company" | "training_provider";
+  type?: "all" | NetworkProfileType | NetworkProfileType[];
 };
 export const NETWORK_FILTER_LIMIT = 24;
 export const EXPERIENCE_OPTIONS = ["0-2", "3-5", "6-10", "10+"] as const;
@@ -50,9 +51,10 @@ export function parseNetworkFilters(params: Record<string, string | string[] | u
     return raw.trim() || undefined;
   }
   const filters: NetworkDirectoryFilters = { query: single("q"), location: single("location"), availability: single("availability"), experience: single("experience"), type: "all" };
-  const type = single("type");
-  if (type === "professional" || type === "company" || type === "training_provider") filters.type = type;
-  else if (type && type !== "all") invalid = true;
+  const types = [...new Set(filterValues(params.type))].filter(value => value && value !== "all");
+  const validTypes = types.filter((value): value is NetworkProfileType => ["professional","company","training_provider"].includes(value));
+  if (types.length !== validTypes.length) invalid = true;
+  filters.type = validTypes.length > 1 ? validTypes : validTypes[0] ?? "all";
   if (filters.availability && !PROFESSIONAL_AVAILABILITY.some((option) => option.value === filters.availability)) { invalid = true; filters.availability = undefined; }
   if (filters.experience && !EXPERIENCE_OPTIONS.some((option) => option === filters.experience)) { invalid = true; filters.experience = undefined; }
   for (const { key } of NETWORK_ALL_FILTER_GROUPS) {
@@ -79,7 +81,7 @@ export function normalizeNetworkFilters(filters: NetworkDirectoryFilters) {
 export function networkFilterEntries(filters: NetworkDirectoryFilters): [string, string][] {
   const entries: [string, string][] = [];
   if (filters.query) entries.push(["q", filters.query]);
-  if (filters.type && filters.type !== "all") entries.push(["type", filters.type]);
+  for (const type of filterValues(filters.type)) if (type !== "all") entries.push(["type",type]);
   for (const key of ["location", "availability", "experience"] as const) if (filters[key]) entries.push([key, filters[key]]);
   for (const { key } of NETWORK_ALL_FILTER_GROUPS) for (const value of filterValues(filters[key])) entries.push([key, value]);
   return entries;
