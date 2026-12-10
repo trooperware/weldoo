@@ -442,7 +442,7 @@ export function TrainingProviderAcademyManager({
             />
             {contentEnabled && selectedItem.type === "sector_event" ? <EventExpectationsField initialPoints={selectedItem.expectations} error={state.errors?.expectations}/> : null}
 
-            {programEnabled && selectedItem.type === "sector_event" ? <><EventAgendaDaysField detailsEnabled={agendaDetailsEnabled} initialDays={selectedItem.agenda_days} error={state.errors?.agendaDays}/><EventSpeakersField viewerId={viewerId} photosEnabled={speakerPhotosEnabled} onBlockedChange={setSpeakerBlocked} initialSpeakers={selectedItem.speakers} error={state.errors?.speakers}/></> : null}
+            {programEnabled && selectedItem.type === "sector_event" ? <><EventAgendaDaysField multipleSlots={!selectedItem.online_url && selectedItem.location!=="Online"} detailsEnabled={agendaDetailsEnabled} initialDays={selectedItem.agenda_days} error={state.errors?.agendaDays}/><EventSpeakersField viewerId={viewerId} photosEnabled={speakerPhotosEnabled} onBlockedChange={setSpeakerBlocked} initialSpeakers={selectedItem.speakers} error={state.errors?.speakers}/></> : null}
             {(!programEnabled || selectedItem.type !== "sector_event" || selectedItem.agenda) ? <Textarea
               defaultValue={selectedItem.agenda ?? ""}
               error={state.errors?.agenda}

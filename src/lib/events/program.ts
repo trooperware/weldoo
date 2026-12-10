@@ -11,7 +11,13 @@ function jsonRows(value: unknown) {
 }
 export function eventAgendaDetailsEnabled() { return process.env.WELDOO_EVENT_AGENDA_V23_ENABLED === "true"; }
 const agendaTime = z.string().trim().refine(value => !value || /^([01]\d|2[0-3]):[0-5]\d$/.test(value), "Use a valid time (HH:MM).");
+export const agendaSlotSchema = z.strictObject({
+  startTime: agendaTime, endTime: agendaTime,
+  description: z.string().trim().max(2000).optional(),
+});
+export type AgendaSlot = z.infer<typeof agendaSlotSchema>;
 const day = z.strictObject({
+  slots: z.array(agendaSlotSchema).min(1).optional(),
   title: z.string().trim().min(1, "Give every agenda day a title, or remove the empty day.").max(180, "Day titles must be 180 characters or less."),
   timeRange: z.string().trim().max(80, "Time ranges must be 80 characters or less."),
   startTime: agendaTime.optional(),
@@ -38,7 +44,7 @@ export function eventProgramError(issue: { path: PropertyKey[]; message: string 
 }
 
 export function hasAgendaDetails(days: EventAgendaDay[]) {
-  return days.some(day => ["startTime","endTime","description"].some(key => key in day));
+  return days.some(day => ["startTime","endTime","description","slots"].some(key => key in day));
 }
 export function agendaDayTimes(day: EventAgendaDay) {
   const legacy=day.timeRange.match(/^((?:[01][0-9]|2[0-3]):[0-5][0-9])\s*[–—-]\s*((?:[01][0-9]|2[0-3]):[0-5][0-9])(?:\s*UTC)?$/);

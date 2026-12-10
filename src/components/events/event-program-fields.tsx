@@ -2,14 +2,41 @@
 
 import { EventSpeakerPhotoField } from "@/components/events/event-speaker-photo-field";
 import { useRef, useState } from "react";
-import { agendaDayTimes, EVENT_AGENDA_DAY_LIMIT, EVENT_SPEAKER_LIMIT, speakerInitials, type EventAgendaDay, type EventSpeaker } from "@/lib/events/program";
+import { agendaDayTimes, EVENT_AGENDA_DAY_LIMIT, EVENT_SPEAKER_LIMIT, speakerInitials, type AgendaSlot, type EventAgendaDay, type EventSpeaker } from "@/lib/events/program";
 
 const field = "torch-field min-w-0";
 const remove = "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-xl text-weldoo-muted hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-weldoo-indigo";
 const add = "flex min-h-11 w-full items-center justify-center rounded-lg border-[1.5px] border-dashed border-[var(--torch-border-focus)] px-torch-12 py-torch-8 text-size-meta font-semibold text-weldoo-muted hover:border-weldoo-indigo hover:bg-[var(--torch-bg)] hover:text-weldoo-indigo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-weldoo-indigo disabled:cursor-not-allowed disabled:opacity-50";
 const legend = "mb-torch-12 torch-field-label";
 
-export function EventAgendaDaysField({ initialDays = [], onChange, error, detailsEnabled=false }: { initialDays?: EventAgendaDay[]; onChange?: (value: string) => void; error?: string; detailsEnabled?:boolean }) {
+function AgendaTimeSlots({day, number, multiple, enabled, change}:{
+  day:EventAgendaDay; number:number; multiple:boolean; enabled:boolean; change:(patch:Partial<EventAgendaDay>)=>void;
+}){
+  const first = {...agendaDayTimes(day),description:day.description??""};
+  const slots = day.slots ?? [first];
+  const focusNew = useRef(false);
+  function update(next:AgendaSlot[]){
+    const head=next[0];
+    const range=[head.startTime,head.endTime].filter(Boolean).join(" – ");
+    change({...head,timeRange:range || (!first.startTime && !first.endTime && !agendaDayTimes({...day,startTime:undefined,endTime:undefined}).startTime ? day.timeRange : ""),slots:multiple || day.slots ? next : undefined});
+  }
+  return <>{slots.map((slot,i)=>{
+    const label="Day "+number+(i?" slot "+(i+1):"");
+    const edit=(patch:Partial<AgendaSlot>)=>update(slots.map((item,j)=>j===i?{...item,...patch}:item));
+    return <div key={i} className="flex flex-wrap items-center gap-torch-8 border-t border-weldoo-border-light px-torch-12 py-torch-8">
+      <input aria-label={label+" start time"} ref={el=>{if(el && focusNew.current && i===slots.length-1){el.focus();focusNew.current=false;}}} className={field+" w-24"} type="time" disabled={!enabled} value={slot.startTime} onChange={e=>edit({startTime:e.target.value})}/>
+      <span aria-hidden="true">→</span>
+      <input aria-label={label+" end time"} className={field+" w-24"} type="time" disabled={!enabled} value={slot.endTime} onChange={e=>edit({endTime:e.target.value})}/>
+      <input aria-label={label+" session description"} className={field+" basis-36 flex-1"} disabled={!enabled} maxLength={2000} placeholder="Session description (optional)" value={slot.description??""} onChange={e=>edit({description:e.target.value})}/>
+      {multiple&&enabled&&<div className="flex">
+        <button type="button" className={remove+" disabled:opacity-40"} aria-label={"Remove "+label+" time slot"} disabled={slots.length===1} onClick={()=>update(slots.filter((_,j)=>j!==i))}>×</button>
+        <button type="button" className={remove+" text-weldoo-indigo"} aria-label={"Add time slot to day "+number} onClick={()=>{focusNew.current=true;update([...slots,{startTime:"09:00",endTime:"17:00",description:""}]);}}>+</button>
+      </div>}
+    </div>;
+  })}</>;
+}
+
+export function EventAgendaDaysField({ initialDays = [], onChange, error, detailsEnabled=false, multipleSlots=false }: { initialDays?: EventAgendaDay[]; onChange?: (value: string) => void; error?: string; detailsEnabled?:boolean; multipleSlots?:boolean }) {
   const nextKey = useRef(initialDays.length), focusKey=useRef<number|null>(null);
   const [rows, setRows] = useState(() => initialDays.map((value, key) => ({ key, value })));
   function update(next: typeof rows) { setRows(next); onChange?.(JSON.stringify(next.map(row => row.value))); }
@@ -19,13 +46,8 @@ export function EventAgendaDaysField({ initialDays = [], onChange, error, detail
     <input name="agendaDays" type="hidden" value={JSON.stringify(rows.map(row => row.value))}/>
     <ol className="mb-torch-8 space-y-torch-8" aria-label="Agenda days">{rows.map((row, index) => <li className="min-w-0 overflow-hidden rounded-lg border-[1.5px] border-[var(--torch-border)]" key={row.key}>
       <div className="flex min-w-0 items-center gap-torch-8 bg-[var(--torch-bg)] px-torch-12 py-torch-4"><span aria-hidden="true" className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-weldoo-indigo text-size-badge font-bold text-white">{index + 1}</span><input aria-label={`Day ${index + 1} title`} aria-required="true" className={`${field} flex-1 border-transparent bg-transparent font-semibold`} maxLength={180} onChange={event => edit(row.key, { title: event.target.value })} placeholder={`Day title · e.g. Day ${index + 1} – Keynotes`} ref={input=>{if(input&&focusKey.current===row.key){input.focus();focusKey.current=null;}}} value={row.value.title}/><button aria-label={`Remove day ${index + 1}`} className={remove} onClick={() => update(rows.filter(item => item.key !== row.key))} type="button">×</button></div>
-      <div className="grid grid-cols-[minmax(0,1fr)_16px_minmax(0,1fr)] items-center gap-torch-8 px-torch-12 py-torch-8 torch-wide:grid-cols-[96px_16px_96px_minmax(0,1fr)]">
-        <input aria-label={`Day ${index+1} start time`} className={field} disabled={!detailsEnabled} type="time" value={agendaDayTimes(row.value).startTime} onChange={event=>{const times={...agendaDayTimes(row.value),startTime:event.target.value};edit(row.key,{...times,timeRange:[times.startTime,times.endTime].filter(Boolean).join(" – ")});}}/>
-        <span aria-hidden="true" className="text-center text-weldoo-muted">→</span>
-        <input aria-label={`Day ${index+1} end time`} className={field} disabled={!detailsEnabled} type="time" value={agendaDayTimes(row.value).endTime} onChange={event=>{const times={...agendaDayTimes(row.value),endTime:event.target.value};edit(row.key,{...times,timeRange:[times.startTime,times.endTime].filter(Boolean).join(" – ")});}}/>
-        <input aria-label={`Day ${index+1} session description`} className={field+" col-span-3 torch-wide:col-span-1"} disabled={!detailsEnabled} maxLength={2000} placeholder="Session description (optional)" value={row.value.description??""} onChange={event=>edit(row.key,{description:event.target.value})}/>
-      </div>
-      {row.value.timeRange && row.value.startTime===undefined && !agendaDayTimes(row.value).startTime ? <p className="px-torch-12 pb-torch-8 text-xs text-weldoo-muted [overflow-wrap:anywhere]">{row.value.timeRange}</p> : null}
+      <AgendaTimeSlots day={row.value} number={index+1} enabled={detailsEnabled} multiple={multipleSlots} change={patch=>edit(row.key,patch)}/>
+      {row.value.timeRange && !agendaDayTimes(row.value).startTime && !agendaDayTimes(row.value).endTime ? <p className="px-torch-12 pb-torch-8 text-xs text-weldoo-muted [overflow-wrap:anywhere]">{row.value.timeRange}</p> : null}
     </li>)}</ol>
     <button className={add} disabled={rows.length >= EVENT_AGENDA_DAY_LIMIT} onClick={() => {const key=nextKey.current++;focusKey.current=key;update([...rows,{key,value:detailsEnabled?{title:"",timeRange:"09:00 – 17:00",startTime:"09:00",endTime:"17:00",description:""}:{title:"",timeRange:""}}]);}} type="button">+ Add day</button>
     <p className="mt-torch-6 text-xs leading-torch-1-4 text-weldoo-muted" id="event-days-hint">{detailsEnabled ? "Up to 14 days. Times use UTC." : "Session start, end and description are not available yet."}</p>
