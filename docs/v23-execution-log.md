@@ -91,7 +91,7 @@ Hora local: Europe/Madrid. Los tiempos son intervalos reales de esta sesión e i
 | V23 E20 — Acciones de ocultar, mostrar, eliminar y retirar guardados de Events | Implementadas y verificadas en local; activación 0046 pendiente | 24/10/2026 10:26:06 | 24/10/2026 10:31:26 | 5 min 20 s |
 | V23 E21 — Validación completa de la gestión personal de Events | Revisión integrada realizada; cierre pendiente de dependencias | 24/10/2026 10:31:26 | 24/10/2026 10:38:50 | 7 min 24 s |
 
-**Total de trabajo registrado: 25 h 56 min 55 s, incluidos los dos tramos de AC05, sin contar la pausa.** Espera/interrupción excluida en H04: 1 h 28 min 41 s.
+**Total de trabajo registrado: 33 h 33 min 52 s, incluidos los dos tramos de AC05, sin contar la pausa.** Espera/interrupción excluida en H04: 1 h 28 min 41 s.
 
 L01: inicio UTC `2026-10-23T16:51:47Z`; fin UTC `2026-10-23T17:00:30Z`; duración: 523 segundos. [Validación y alcance](task-v23-l01-auth-composition-validation.md).
 
@@ -1872,3 +1872,598 @@ Total acumulat: **25 h 48 min 31 s**.
 Inici UTC `2026-11-20T09:31:26Z`; fi UTC `2026-11-20T09:39:50Z`; dedicació activa: **8 min 24 s** (504 segons). Candidat dpl_H2W8cqkBNgwi6EaaYqFGLy8tmKuN READY, sense activar PRO. Build local/remot, lint Events, 15 proves SQL i 10 smoke remots correctes. Preflight: 0072 i índex absents, zero admins. Cal còpia actualitzada, migracions i validació autenticada/visual abans de tancar activació. Projecte temporal source creat per vinculació absent; eliminació rebutjada per revisió automàtica, pendent autorització. Supabase sense canvis. Informe: output/planning/release-20261120/informe.html.
 
 Total acumulat: **25 h 56 min 55 s**.
+
+
+## DEP02 — Integració de branques i preparació del candidat R5
+
+Inici UTC `2026-11-20T10:12:43Z`; fi UTC `2026-11-20T10:18:23Z`; dedicació activa: **5 min 40 s** (340 segons). Integrades totes les branques disponibles a main (7bf4612), sense push ni activació PRO. R5 Ready; lint/build correctes; 12 comprovacions remotes correctes. Suite: 108 correctes + 2 repetides correctes; 12 fallades conegudes pendents. 0072/0073 verificades en lectura, ja instal·lades. Informe: output/planning/release-r5-20261120/informe.html.
+
+Total acumulat: **26 h 2 min 35 s**.
+
+
+## DEP03 — Activació R5 a PRO i comprovacions
+
+Inici UTC `2026-11-20T10:22:44Z`; fi UTC `2026-11-20T10:23:58Z`; dedicació activa: **1 min 14 s** (74 segons). R5 dpl_BvQBpmQbjpN1hDCEQjsAoKLjNB6R activat amb autorització explícita. Domini weldoo.vercel.app verificat; 12 comprovacions remotes correctes, versió R5-20261120 i data Nov 20, 2026, 11:15 AM. Sense migracions ni push. Es mantenen 12 proves conegudes pendents i bloquejos. No equival a una validació interactiva completa dels tres perfils.
+
+Total acumulat: **26 h 3 min 49 s**.
+
+
+## UI01 — Diagnòstic de capçaleres Academy i Events
+
+Inici UTC `2026-12-01T09:26:06Z`; fi UTC `2026-12-01T09:28:15Z`; dedicació activa: **2 min 9 s** (129 segons). PRO R5 retorna 200 i inclou topbar amb menú en ambdues pàgines (accés privat per HTTP). Navegador aturat a site-access: no validació visual de PRO completada. Academy oculta h1 en mòbil; Events el manté sr-only a totes les mides. Handoff Torch indica sense títols de secció mòbils; prototip ambdós catàlegs comencen en filtres. Pendent concretar quina capçalera falta al client i mida/pantalla. Sense canvis de codi ni deploy.
+
+Total acumulat: **26 h 5 min 58 s**.
+
+
+## UI02 — Reproducció visual de capçaleres als detalls
+
+Inici UTC `2026-12-01T09:33:30Z`; fi UTC `2026-12-01T09:36:30Z`; dedicació activa: **3 min 0 s** (180 segons). PRO amb Professional: barres visibles als catàlegs Events/Academy en mòbil i escriptori. En obrir detall des del catàleg en escriptori, RouteSheet modal de pantalla completa tapa la barra; reproduït en Event i curs online. Entrada directa al mateix Event conserva barra visible. Causa: overlays criden directament pages del grup community sense executar el layout AppShell, i RouteSheet mostra modal a totes les mides. Codi V23 conserva barra desktop; full només en mòbil. Prototip HTTP obert però comparació interactiva interior bloquejada: revisió automàtica rebutja enviament de dades fictícies al login; sense repetir. Contrast de referència per lectura de codi. Avís offline també observat a PRO i prototip; no atribuir-lo com a causa de capçalera tapada. Sense canvis ni deploy. Temps registrat només des de primera marca UTC disponible: exclou la primera inspecció visual no cronometrada.
+
+Total acumulat: **26 h 8 min 58 s**.
+
+
+## UI03 — Correcció i desplegament de capçaleres Academy i Events
+
+Inici UTC `2026-12-01T09:54:07Z`; fi UTC `2026-12-01T10:04:23Z`; dedicació activa: **10 min 16 s** (616 segons). R5.1-20261201 activat a PRO (dpl_29y8kvQJfAKDig8PFXv69rnfFSGu), commit e84ab2c. AppShell restaurat als dos detalls interceptats. Build local/remot i TypeScript passen; lint 0 errors/8 avisos previs. Validació navegador local desktop/820/390 i PRO Professional desktop/390: capçaleres, navegació, fulls i retorn correctes; 12 comprovacions HTTP a candidat i PRO. Sense migracions, dependències ni push. Bloquejos i pendents previs mantinguts. Informe output/planning/header-fix-20261201/informe.html.
+
+Total acumulat: **26 h 19 min 14 s**.
+
+
+## UI04 — Redirecció a login per navegació sense sessió
+
+Inici UTC `2026-12-01T11:29:06Z`; fi UTC `2026-12-01T11:32:05Z`; dedicació activa: **2 min 59 s** (179 segons). Implementat control global de pàgines amb getClaims verificat, cookies de sessió preservades, redirectTo segur i sense _rsc. Login/registre/recuperació/OAuth i recursos disponibles. API sense canvis. 6 proves noves + 10 auth passen, lint modificats i build correctes. Navegador local guest Academy→login→registre conserva filtre. Sense deploy ni migracions. Informe output/planning/member-access-20261201/informe.html.
+
+Total acumulat: **26 h 22 min 13 s**.
+
+
+## ADM01 — Creació de comptes Company i School a PRO
+
+Inici UTC `2026-12-01T11:54:36Z`; fi UTC `2026-12-01T11:55:44Z`; dedicació activa: **1 min 8 s** (68 segons). Dos correus sol·licitats comprovats inexistents i creats via Supabase Admin, confirmats, actius i amb onboarding complet. Noms Weldoo Company i Weldoo School. Organitzacions associades als propietaris correctes. Login real amb contrasenya proporcionada i lectura de perfil/organització com a membre verificats; sessions de prova tancades. Contrasenyes no incloses al registre. Sense deploy ni migracions.
+
+Total acumulat: **26 h 23 min 21 s**.
+
+
+## UI05 — Correcció de capçaleres Marketplace i desplegament
+
+Inici UTC `2026-12-01T12:21:44Z`; fi UTC `2026-12-01T12:31:15Z`; dedicació activa: **9 min 31 s** (571 segons). R5.1.1 desplegada a PRO. Restaurat AppShell autenticat als overlays de detall, creació i edició de Marketplace. Build i lint correctes; 12 comprovacions del candidat superades. Detall comprovat en navegador PRO Professional a 1280, 820 i 390 px, tancament mòbil i navegació a Academy correctes. Formularis de creació/edició revisats i compilats, no provats amb Company en navegador. Sense migracions. Canvi global de login exclòs del desplegament.
+
+Total acumulat: **26 h 32 min 52 s**.
+
+
+## UI06 — Ajustos locals del feed: etiquetes i carrusel
+
+Inici UTC `2026-12-01T16:01:19Z`; fi UTC `2026-12-01T16:02:29Z`; dedicació activa: **1 min 10 s** (70 segons). Servidor local iniciat a http://127.0.0.1:3207. Retirades les etiquetes de tipus de compte al costat de l’autor de les publicacions. Eliminada la franja negra: indicadors del carrusel superposats sobre les fotos, conservant els controls. ESLint dels dos components i git diff --check correctes. Navegador local obert a la pantalla de contrasenya del lloc; pendent validació visual autenticada. Sense desplegament a PRO.
+
+Total acumulat: **26 h 34 min 2 s**.
+
+
+## UI07 — Preparació del candidat del feed
+
+Inici UTC `2026-12-01T16:16:19Z`; fi UTC `2026-12-01T16:17:14Z`; dedicació activa: **0 min 55 s** (55 segons). Font congelada sobre R5.1.1, només els dos canvis del feed. ESLint i build correctes. Commit ffa7ee6. Sense desplegament.
+
+Total acumulat: **26 h 34 min 57 s**.
+
+
+## UI08 — Network: avatars i invitacions pendents
+
+Inici UTC `2026-12-01T16:17:14Z`; fi UTC `2026-12-01T16:20:05Z`; dedicació activa: **2 min 51 s** (171 segons). Corregits avatars de color uniforme amb inicials i eliminada acció Cancel de Pending. Validat en navegador local WA/MP, fotos/logotips conservats i Pending de Siemens sense cancel·lació. Commit 63b3437. Candidat R5.1.2 actualitzat: quatre fitxers respecte PRO, ESLint i build final correctes. Sense desplegament. Informe output/planning/feed-network-ui-20261201/informe.html.
+
+Total acumulat: **26 h 37 min 48 s**.
+
+
+## UI09 — Desplegament R5.1.2 i validació de Feed i Network
+
+Inici UTC `2026-12-01T16:23:11Z`; fi UTC `2026-12-01T16:27:23Z`; dedicació activa: **4 min 12 s** (252 segons). Desplegament dpl_A2FcbrL3TTbDGuashNaeKY9rF1hL activat a weldoo.vercel.app. Build remot correcte i 12 comprovacions del candidat superades. Navegador PRO Professional: versió R5.1.2 visible, inicials WA/MP, dues invitacions Pending sense Cancel, etiquetes d’autor retirades i carrusel sense franja negra amb navegació funcional. Sense migracions. Rollback dpl_7MZczeGc6SwcqcH7BK1UvzeZEuaC.
+
+Total acumulat: **26 h 42 min 0 s**.
+
+
+## UI10 — Events: cercador, navegació, calendari i esdeveniments passats
+
+Inici UTC `2026-12-01T16:28:53Z`; fi UTC `2026-12-01T16:36:21Z`; dedicació activa: **7 min 28 s** (448 segons). Correccions locals i candidat R5.1.3 congelat. SearchField compartit; fletxes SVG Torch; detall amb header, fons i navegació mòbil visibles; accions de passats desactivades; filtratge de passats abans de paginació/calendari. Migració 0074 preparada i provada en PGlite (límit de fi, passats, en curs, futurs, sense data, paginació, calendari, facetes i rols). ESLint i build final correctes. Navegador local validat amb detall directe/interceptat. Calendari comprovat en fixture temporal eliminada. Franjes horàries ajornades per indicació de l’usuari. PRO sense canvis.
+
+Total acumulat: **26 h 49 min 28 s**.
+
+
+## UI11 — Events: selecció múltiple dels filtres
+
+Inici UTC `2026-12-01T16:39:02Z`; fi UTC `2026-12-01T16:46:53+00:00`; dedicació activa: **7 min 51 s** (471 segons). Caselles natives independents, URL multivalor i consulta SQL amb OR dins del grup i AND entre grups. Validació local desktop/mòbil, proves SQL i compilació del candidat R5.1.3 correctes. Migració 0075 preparada i provada en base desechable; no aplicada a PRO. Candidat i informe actualitzats; sense desplegament.
+
+Total acumulat: **26 h 57 min 19 s**.
+
+
+## UI12 — EventsEye: importació local de prova i control de duplicats
+
+Inici UTC `2026-12-01T16:50:15Z`; fi UTC `2026-12-01T16:53:06+00:00`; dedicació activa: **2 min 51 s** (171 segons). Revisió d’accés: robots.txt 404; llicència de reutilització no establerta. Lectura limitada a dues pàgines: 62 fires, 49 esborranys locals de revisió i 13 passades excloses; 13 dates provisionals. SQLite local, export JSON i informe HTML. Reexecució: 0 duplicats, 62 sense canvis. Proves de dates, edicions, actualitzacions, preservació editorial, conflictes i font incompleta correctes. Sense connexió ni publicació a PRO; comparació amb dades existents de Weldoo pendent abans d’una importació real.
+
+Total acumulat: **27 h 0 min 10 s**.
+
+
+## UI13 — EventsEye: contrast amb Weldoo i pla sense duplicats
+
+Inici UTC `2026-12-01T16:53:44Z`; fi UTC `2026-12-01T16:55:15+00:00`; dedicació activa: **1 min 31 s** (91 segons). Consulta de PRO només SELECT paginat: 24 registres, 10 sector_event, inclosos arxivats. Contrast de 49 fires: 49 candidates noves, cap coincidència exacta ni aproximada detectada. Pla local import-plan.json i comparacio.html amb procedència, hashes i punts pendents. Set proves de coincidència i tres proves d’importació superades. Cap escriptura ni publicació a PRO. Abans d’inserir: confirmar reutilització, propietari editorial, dates, contingut i revalidació contra PRO amb unicitat de procedència.
+
+Total acumulat: **27 h 1 min 41 s**.
+
+
+## UI14 — EventsEye: esborranys locals amb dates exactes
+
+Inici UTC `2026-12-01T16:55:39Z`; fi UTC `2026-12-01T16:56:35+00:00`; dedicació activa: **0 min 56 s** (56 segons). Preparats 36 esborranys editorials locals amb dates exactes de la font i 13 registres provisionals pendents. SQLite separat, exportacions JSON i visor esborranys.html. Reexecució sense duplicats, preservació editorial i rebuig de fonts canviades verificats. Dates no contrastades amb organitzadors; sense hores inventades. Cap connexió ni canvi a PRO.
+
+Total acumulat: **27 h 2 min 37 s**.
+
+
+## UI15 — EventsEye: contrast oficial de dates i inscripcions
+
+Inici UTC `2026-12-01T16:57:26Z`; fi UTC `2026-12-01T17:05:06+00:00`; dedicació activa: **7 min 40 s** (460 segons). Revisades les 36 fires amb fonts oficials. 28 esborranys vigents amb dates verificades; 7 pendents de confirmació oficial/identitat; 1 exclòs per data passada. Corregides Journée du Métal (24/11/2026), EMO (final 08/10/2027) i FABTECH Canada (13–15/06/2028). Cinc formularis de visitants disponibles incorporats; resta documentada com tancada, antiga, expirada, inaccessible o no verificada. Fonts i evidències al JSON i contrast-oficial.html. Tretze provisionals intactes. Proves de reexecució, preservació de correccions i rebuig d’evidència desactualitzada superades. Cap registre enviat, pagament ni connexió/escriptura a PRO.
+
+Total acumulat: **27 h 10 min 17 s**.
+
+
+## UI16 — EventsEye: descripcions editorials i lot d’importació
+
+Inici UTC `2026-12-01T17:14:56Z`; fi UTC `2026-12-01T17:19:35Z`; dedicació activa: **4 min 39 s** (279 segons). 28 descripcions pròpies en anglès i lot local amb dates oficials i 5 enllaços d’inscripció. Assaig amb l’esquema Weldoo: 28 altes inicials, cap duplicat en repetir i cap esborrany visible per a visitants o altres membres. 13 provisionals, 7 pendents de confirmació i 1 passada fora del lot. Sense publicació a PRO.
+
+Total acumulat: **27 h 14 min 56 s**.
+
+
+## UI17 — EventsEye: importació de 28 esborranys a PRO
+
+Inici UTC `2026-12-01T17:20:33Z`; fi UTC `2026-12-01T17:24:24Z`; dedicació activa: **3 min 51 s** (231 segons). 28 fires importades amb el compte School weldoo.train@gmail.com. Comparació amb els 24 registres originals i comprovació individual posterior sobre 52 registres: cap duplicat, 0 publicades, 0 visibles als visitants i cap de les 21 excloses importada. Verificats el titular, els camps i la integritat dels registres previs.
+
+Total acumulat: **27 h 18 min 47 s**.
+
+
+## UI18 — EventsEye: publicació i validació al llistat i al calendari de PRO
+
+Inici UTC `2026-12-01T17:25:34Z`; fi UTC `2026-12-01T17:29:57Z`; dedicació activa: **4 min 23 s** (263 segons). 28 fires publicades amb sessió de Weldoo School. 28 de 28 visibles una vegada al llistat (37 targetes, 4 pàgines) i verificades els 99 dies-fira en 14 mesos. WIRE BRASIL apareix en cercar-la els tres dies amb quatre fires simultànies. Exportació iCal 28 identificadors únics amb dates correctes. 21 exclusions fora i cap registre aliè modificat.
+
+Total acumulat: **27 h 23 min 10 s**.
+
+
+## UI19 — Calendari d’Events: obrir totes les fires del dia
+
+Inici UTC `2026-12-01T17:30:43Z`; fi UTC `2026-12-01T17:34:45Z`; dedicació activa: **4 min 2 s** (242 segons). El control +N more obre el llistat amb els filtres actius i l’interval del dia. Candidat local amb dades de PRO verificat en Chrome desktop (1440×900, teclat i ratolí) i mòbil emulat (390×844, toc): els dies 27, 28 i 29/10/2027 les quatre fires apareixen una sola vegada i es pot obrir el detall de WIRE BRASIL. Proves de paginació, filtres, caducitat, tipus i lint superades.
+
+Total acumulat: **27 h 27 min 12 s**.
+
+
+## UI20 — Desplegament i validació de «+1 more» a PRO
+
+Inici UTC `2026-12-01T17:35:27Z`; fi UTC `2026-12-01T17:39:24Z`; dedicació activa: **3 min 57 s** (237 segons). R5.1.2.1 desplegada sobre la versió activa. Sis recorreguts verificats a weldoo.vercel.app amb School: 27, 28 i 29/10/2027 en desktop i mòbil emulat, quatre fires diferents per dia i accés al detall de WIRE BRASIL.
+
+Total acumulat: **27 h 31 min 9 s**.
+
+
+## UI21 — Desplegament i validació de les correccions d’Events a PRO
+
+Inici UTC `2026-12-01T17:40:40Z`; fi UTC `2026-12-01T17:45:21Z`; dedicació activa: **4 min 41 s** (281 segons). R5.1.3 activa amb migracions 0074 i 0075. Chrome desktop i mòbil emulat: cercador, selecció múltiple de país, tipus i ciutat, 28 visibles, 6 BR/DE i 4 amb ciutats, capçalera del detall, accions de passats desactivades, navegació mensual i llistat del dia. Cap idioma disponible a les dades vigents. Franges horàries pendents.
+
+Total acumulat: **27 h 35 min 50 s**.
+
+
+## UI22 — Verificació dels idiomes de les fires i prova de selecció múltiple
+
+Inici UTC `2026-12-01T17:46:32Z`; fi UTC `2026-12-01T17:50:52Z`; dedicació activa: **4 min 20 s** (260 segons). 28 edicions contrastades amb fonts oficials. Tools & Equipment Expo declara anglès al registre Event de 2027; actualitzada a PRO. Les altres 27 pendents. Chrome desktop i mòbil emulat: francès preseleccionat per URL i anglès afegit amb la casella, 1 resultat; només francès, 0; sense filtre, 28.
+
+Total acumulat: **27 h 40 min 10 s**.
+
+
+## UI23 — Contactes oficials i correu de confirmació dels idiomes
+
+Inici UTC `2026-12-01T18:03:45Z`; fi UTC `2026-12-01T18:05:43Z`; dedicació activa: **1 min 58 s** (118 segons). 27 contactes amb font oficial i correu personalitzat en anglès per edició. Cap enviament ni modificació a PRO.
+
+Total acumulat: **27 h 42 min 8 s**.
+
+
+## UI24 — Verificació visual final del cercador i el detall d’Events a PRO
+
+Inici UTC `2026-12-01T18:25:42Z`; fi UTC `2026-12-01T18:25:57Z`; dedicació activa: **0 min 15 s** (15 segons). Temps de comprovació des de la sessió School preparada fins al resultat. Cerca de WIRE BRASIL: un resultat. Obertura des del llistat i directa: capçalera visible, fons RGB 245/245/251 i navegació mòbil visible. Chrome desktop i mòbil emulat.
+
+Total acumulat: **27 h 42 min 23 s**.
+
+
+## UI25 — Proposta del formulari de franges horàries d’Events
+
+Inici UTC `2026-12-01T18:27:58Z`; fi UTC `2026-12-01T18:29:29Z`; dedicació activa: **1 min 31 s** (91 segons). Contrast del formulari V23 presencial i virtual. Proposta de discussió amb exemple de dos dies i sis decisions per al client. Sense implementació.
+
+Total acumulat: **27 h 43 min 54 s**.
+
+
+## UI26 — Marketplace: cercador, capçalera del producte i filtre de marca
+
+Inici UTC `2026-12-01T18:42:20Z`; fi UTC `2026-12-01T18:48:26Z`; dedicació activa: **6 min 6 s** (366 segons). Validat en navegador local a escriptori i mòbil amb 11 productes i 10 marques. Cerca, selecció múltiple, reinici, detall des del catàleg i recàrrega directa correctes. TypeScript i ESLint correctes.
+
+Total acumulat: **27 h 50 min 0 s**.
+
+
+## UI27 — Desplegament i validació de Marketplace a PRO
+
+Inici UTC `2026-12-01T18:49:02Z`; fi UTC `2026-12-01T18:52:25Z`; dedicació activa: **3 min 23 s** (203 segons). R5.1.4 publicada i comprovada al domini de producció amb School en Chrome desktop i mòbil emulat. Cerca per nom, resultat buit i reinici. Capçalera del detall en obrir i recarregar, i acció de contacte per sobre de la navegació mòbil. 10 marques i 11 productes, unió exacta dels productes de dues marques i reinici verificats.
+
+Total acumulat: **27 h 53 min 23 s**.
+
+
+## UI28 — Validació de Marketplace a PRO amb Company
+
+Inici UTC `2026-12-01T20:47:23Z`; fi UTC `2026-12-01T20:49:00Z`; dedicació activa: **1 min 37 s** (97 segons). Cerca, detall i marques en desktop i mòbil emulat. My products amb dos esborranys privats: dues marques pròpies, una coincidència per separat i dues combinades. Reinici correcte i esborranys eliminats. Repartiment aproximat entre perfils sense duplicar el temps compartit.
+
+Total acumulat: **27 h 55 min 0 s**.
+
+
+## UI29 — Validació de Marketplace a PRO amb Professional
+
+Inici UTC `2026-12-01T20:49:00Z`; fi UTC `2026-12-01T20:49:59Z`; dedicació activa: **0 min 59 s** (59 segons). Chrome, escriptori i vista mòbil de 390 px: cerca MasterTig, filtre ArcForge Industries i ESAB amb dos resultats, navegació al detall i recàrrega. Repartiment aproximat entre perfils.
+
+Total acumulat: **27 h 55 min 59 s**.
+
+
+## UI30 — Unificació dels filtres i selecció múltiple
+
+Inici UTC `2026-12-01T20:53:17Z`; fi UTC `2026-12-01T21:02:35Z`; dedicació activa: **9 min 18 s** (558 segons). Correccions locals de Network, Events, Jobs, Academy, Marketplace i Messages. Proves de navegador en escriptori i mòbil emulat amb selecció múltiple i desmarcat individual. Migració 0076 verificada en PostgreSQL de prova per al recompte i paginació d’Academy; pendent de desplegament a PRO.
+
+Total acumulat: **28 h 5 min 17 s**.
+
+
+## UI31 — Migració 0076, desplegament i validació dels filtres a PRO
+
+Inici UTC `2026-12-01T21:09:43Z`; fi UTC `2026-12-01T21:16:13Z`; dedicació activa: **6 min 30 s** (390 segons). Integritat de la còpia restaurada de 66 taules verificada; còpia específica actual de les dues funcions i permisos. Migració 0076 aplicada i R5.1.5 activa. Les dues consultes d’Academy retornen 3 cursos bàsics i 1 avançat, 4 combinats. Chrome escriptori i iPhone 13 emulat: selecció i desmarcat individual a Network, Events, Jobs, Academy, Marketplace i Messages. A Academy, Advanced persisteix després de retirar Basic i recarregar.
+
+Total acumulat: **28 h 11 min 47 s**.
+
+
+## UI32 — Validació dels filtres i My products a PRO amb Company
+
+Inici UTC `2026-12-01T21:17:51Z`; fi UTC `2026-12-01T21:19:47Z`; dedicació activa: **1 min 56 s** (116 segons). Chrome escriptori i iPhone 13 emulat. Network, Events, Academy, filtres de Jobs, Marketplace i Messages: desmarcat individual comprovat. My products: dos esborranys privats, dues marques; en treure A només es retorna el producte B. Tots dos esborranys retirats. Incidència reproduïda en ambdues mides: Jobs Location separa Barcelona, Spain en dos valors i perd la selecció literal. Events Language només ofereix una opció en aquesta prova. Temps del tram Company després de reprendre.
+
+Total acumulat: **28 h 13 min 43 s**.
+
+
+## UI33 — Validació dels filtres a PRO amb Professional
+
+Inici UTC `2026-12-01T21:17:57Z`; fi UTC `2026-12-01T21:20:35Z`; dedicació activa: **2 min 38 s** (158 segons). Proves a PRO amb Professional en Chrome 1440 × 900 i 390 × 844. Selecció doble i desmarcat individual a Network, Events, Jobs (contracte i salari), Academy, Marketplace i Messages. Jobs Location: Barcelona, Spain deixa la casella original desmarcada i marca Barcelona i Spain. Reproduït en ambdues mides. Prova parcialment simultània amb UI32.
+
+Total acumulat: **28 h 16 min 21 s**.
+
+
+## UI34 — Correcció de Jobs Location i desplegament R5.1.6
+
+Inici UTC `2026-12-01T21:22:40Z`; fi UTC `2026-12-01T21:26:11Z`; dedicació activa: **3 min 31 s** (211 segons). Ubicacions amb comes com a valors literals; enllaços amb un paràmetre per ubicació. Prova de regressió, TypeScript i compilació correctes. R5.1.6 publicada a PRO.
+
+Total acumulat: **28 h 19 min 52 s**.
+
+
+## UI35 — Validació R5.1.6 de Jobs Location amb Company
+
+Inici UTC `2026-12-01T21:26:11Z`; fi UTC `2026-12-01T21:26:35Z`; dedicació activa: **0 min 24 s** (24 segons). Chrome escriptori i iPhone 13 emulat a PRO. Barcelona 7 ofertes, Bilbao 1, combinació 8, retirada Barcelona i recàrrega conserva Bilbao i la seva oferta; netejar recupera les 18.
+
+Total acumulat: **28 h 20 min 16 s**.
+
+
+## UI36 — Validació R5.1.6 de Jobs Location amb Professional
+
+Inici UTC `2026-12-01T21:26:08Z`; fi UTC `2026-12-01T21:26:31Z`; dedicació activa: **0 min 23 s** (23 segons). Chrome escriptori 1440 × 900 i mòbil emulat 390 × 844. Validada selecció Barcelona + Bilbao, retirada Barcelona i persistència exclusiva de Bilbao després de recarregar, amb oferta Robotic Welding Technician. En paral·lel amb Company.
+
+Total acumulat: **28 h 20 min 39 s**.
+
+
+## UI37 — Filtres i navegació mensual de Calendar en escriptori
+
+Inici UTC `2026-12-02T07:57:14Z`; fi UTC `2026-12-02T08:07:59Z`; dedicació activa: **10 min 45 s** (645 segons). Contrast en Chrome amb V23 a 1440 × 900. Desplegables, caselles, dates i fletxes validats en local. Multiselecció i retirada individual de tipus, país i ciutat. Idioma comprovat amb una combinació oberta per URL perquè el catàleg ofereix un sol idioma. Canvi d’any amb filtre conservat i prova del full mòbil a 390 px.
+
+Total acumulat: **28 h 31 min 24 s**.
+
+
+## UI38 — Estil i colors de les pastilles del calendari
+
+Inici UTC `2026-12-02T08:12:19Z`; fi UTC `2026-12-02T08:17:03Z`; dedicació activa: **4 min 44 s** (284 segons). Contrast en Chrome amb abril de 2027 de V23. Mides, tipografia i separació coincidents en escriptori. Color estable els quatre dies de WELDING - KIELCE i quatre colors en cinc fires a l’octubre. Validats accés al detall per teclat, retorn al mes i mida mòbil.
+
+Total acumulat: **28 h 36 min 8 s**.
+
+
+## UI39 — Botó Create event a Calendar
+
+Inici UTC `2026-12-02T08:26:11Z`; fi UTC `2026-12-02T08:28:59Z`; dedicació activa: **2 min 48 s** (168 segons). Contrast amb V23 a Chrome en escriptori. El color índigo i el hover ja coincidien. Corregides la mida, la tipografia i la icona. Mesures finals coincidents i accés al formulari verificat amb School en local.
+
+Total acumulat: **28 h 38 min 56 s**.
+
+
+## UI40 — Capçalera de la pàgina Create event
+
+Inici UTC `2026-12-02T08:36:41Z`; fi UTC `2026-12-02T08:40:10Z`; dedicació activa: **3 min 29 s** (209 segons). Recuperada la capçalera compartida en obrir el formulari des del calendari. Títol ajustat a V23. Chrome amb School a 1440 i 390 px: entrada des del calendari i recàrrega directa, navegació visible en escriptori, full mòbil sota la capçalera i confirmació en tancar amb canvis.
+
+Total acumulat: **28 h 42 min 25 s**.
+
+
+## UI41 — Revisió Torch de Create event i calendari
+
+Inici UTC `2026-12-02T08:41:00Z`; fi UTC `2026-12-02T08:57:14Z`; dedicació activa: **16 min 14 s** (974 segons). Formulari alineat amb Torch, validació en tres amplades i esdeveniments de més d’un dia només a la data inicial. Migració 0077 provada sobre una base temporal.
+
+Total acumulat: **28 h 58 min 39 s**.
+
+
+## UI42 — Logo del detall de Jobs
+
+Inici UTC `2026-12-02T08:57:14Z`; fi UTC `2026-12-02T08:59:57Z`; dedicació activa: **2 min 43 s** (163 segons). Marc, radis i separacions contrastats amb V23 a Chrome a 1280 i 390 px. Revisats el panell i la pàgina directa.
+
+Total acumulat: **29 h 1 min 22 s**.
+
+
+## UI43 — Comparativa visual i comprovació final
+
+Inici UTC `2026-12-02T08:59:57Z`; fi UTC `2026-12-02T09:07:45Z`; dedicació activa: **7 min 48 s** (468 segons). Captures comparades de dotze pantalles en escriptori i mòbil. Verificat al navegador el període complet de WELDING - KIELCE al detall. Informe local a output/planning/torch-20261202/informe.html.
+
+Total acumulat: **29 h 9 min 10 s**.
+
+
+## UI44 — Composició de Post a job
+
+Inici UTC `2026-12-02T12:04:34Z`; fi UTC `2026-12-02T12:09:07Z`; dedicació activa: **4 min 33 s** (273 segons). Columna de perfil i tres parells de camps verificats a 320, 390 i 1280 px. Inclou preparació comuna de les proves.
+
+Total acumulat: **29 h 13 min 43 s**.
+
+
+## UI45 — Formats i accions de Create course
+
+Inici UTC `2026-12-02T12:09:07Z`; fi UTC `2026-12-02T12:10:32Z`; dedicació activa: **1 min 25 s** (85 segons). Tres icones de V23 i tres accions en una fila. Provat el canvi de format en tres amplades.
+
+Total acumulat: **29 h 15 min 8 s**.
+
+
+## UI46 — Capçalera del catàleg Academy
+
+Inici UTC `2026-12-02T12:10:32Z`; fi UTC `2026-12-02T12:11:35Z`; dedicació activa: **1 min 3 s** (63 segons). Filtres a la primera fila, cursos carregats i títol accessible.
+
+Total acumulat: **29 h 16 min 11 s**.
+
+
+## UI47 — Barra de filtres de Marketplace
+
+Inici UTC `2026-12-02T12:11:35Z`; fi UTC `2026-12-02T12:12:34Z`; dedicació activa: **0 min 59 s** (59 segons). Cercador, filtres i modes de vista alineats. Validats canvi de vista i desmarcatge independent.
+
+Total acumulat: **29 h 17 min 10 s**.
+
+
+## UI48 — Conversa de Messages i verificació final
+
+Inici UTC `2026-12-02T12:12:34Z`; fi UTC `2026-12-02T12:21:02Z`; dedicació activa: **8 min 28 s** (508 segons). Corregits fons i ombra de les bombolles. Conversa simulada en el component real a 390 i 1280 px; bústies Company i School buides. Inclou comprovacions de regressió, tipus i actualització de les captures.
+
+Total acumulat: **29 h 25 min 38 s**.
+
+
+## UI49 — Còpia i restauració abans de 0077
+
+Inici UTC `2026-12-02T12:53:40Z`; fi UTC `2026-12-02T12:57:13Z`; dedicació activa: **3 min 33 s** (213 segons). Còpia nova en privat, restauració local i recomptes verificats per a 68 taules i 896 files.
+
+Total acumulat: **29 h 29 min 11 s**.
+
+
+## UI50 — Migració 0077 a PRO
+
+Inici UTC `2026-12-02T12:57:13Z`; fi UTC `2026-12-02T12:58:28Z`; dedicació activa: **1 min 15 s** (75 segons). Assaig sobre la còpia i transacció a PRO, quatre comprovacions amb rol de membre.
+
+Total acumulat: **29 h 30 min 26 s**.
+
+
+## UI51 — Candidat R5.1.7 per a Vercel
+
+Inici UTC `2026-12-02T12:58:28Z`; fi UTC `2026-12-02T12:58:59Z`; dedicació activa: **0 min 31 s** (31 segons). 32 fitxers des de la base de PRO, mateix accés i configuració. Construcció remota en segon pla.
+
+Total acumulat: **29 h 30 min 57 s**.
+
+
+## V28 R01 — Contrast del correu, captures, changelog i prototip
+
+Inici UTC `2026-12-02T12:58:59Z`; fi UTC `2026-12-02T13:03:00Z`; dedicació activa: **4 min 1 s** (241 segons). Contrast amb V23 i codi de Weldoo. Temps atribuït a revisió durant la construcció de Vercel.
+
+Total acumulat: **29 h 34 min 58 s**.
+
+
+## UI52 — Activació i proves de R5.1.7 al domini públic
+
+Inici UTC `2026-12-02T13:03:00Z`; fi UTC `2026-12-02T13:05:50Z`; dedicació activa: **2 min 50 s** (170 segons). Domini promogut. Calendari, creació d’esdeveniment, detall i creació d’oferta, creació de curs, Academy, Marketplace i Messages a 390 i 1280 px.
+
+Total acumulat: **29 h 37 min 48 s**.
+
+
+## V28 R02 — Llista de tasques i decisions de producte
+
+Inici UTC `2026-12-02T13:05:50Z`; fi UTC `2026-12-02T13:08:24Z`; dedicació activa: **2 min 34 s** (154 segons). 11 tasques de l’abast principal, 2 capacitats addicionals i 2 tasques de validació.
+
+Total acumulat: **29 h 40 min 22 s**.
+
+
+## UI53 — Verificació final del calendari i registre
+
+Inici UTC `2026-12-02T13:08:24Z`; fi UTC `2026-12-02T13:10:33Z`; dedicació activa: **2 min 9 s** (129 segons). Confirmació d’àlies, filtre múltiple real i captures. Cap dia futur a PRO té quatre inicis. Repartiment per tasca aproximat en intervals concurrents; cada segon es registra una sola vegada.
+
+Total acumulat: **29 h 42 min 31 s**.
+
+
+## V28 — Implementació del perfil Professional, matching, agendes i connexions en comú
+
+Inici UTC `2026-12-03T09:00:07Z`; fi UTC `2026-12-03T09:34:43Z`; dedicació activa: **34 min 36 s** (2076 segons). Implementació i validació local de P01–P05, J01–J03, E01, A01 i N01. Chrome a tres amplades, proves PostgreSQL, compilació i contrast de regressions. Temps conjunt mesurat. Validació integrada dels tres comptes pendent de resposta del servei local.
+
+Total acumulat: **30 h 17 min 7 s**.
+
+
+## V28 R03 — Preparació, assaig de migracions i Preview protegida
+
+Inici UTC `2026-12-03T09:44:39Z`; fi UTC `2026-12-03T09:53:59Z`; dedicació activa: **9 min 20 s** (560 segons). 27 canvis sobre R5.1.7, paquet verificat, cinc suites, vuit comprovacions SQL i Vercel Ready. PRO verificat sobre el desplegament anterior. Pendent validar tres comptes en una base separada.
+
+Total acumulat: **30 h 26 min 27 s**.
+
+
+## V28 R04 — Entorn aïllat i restauració de la còpia
+
+Inici UTC `2026-12-03T10:03:02Z`; fi UTC `2026-12-03T10:11:54Z`; dedicació activa: **8 min 52 s** (532 segons). Còpia nova de PRO verificada amb restauració, 70 taules i 1.068 files. Entorn Colima independent amb Supabase local.
+
+Total acumulat: **30 h 35 min 19 s**.
+
+
+## V28 R05 — Validació integrada dels tres perfils
+
+Inici UTC `2026-12-03T10:11:54Z`; fi UTC `2026-12-03T10:17:29Z`; dedicació activa: **5 min 35 s** (335 segons). Professional, Company i School amb autenticació real i dades sintètiques. Validació a 1280 i 390 px i comprovació dels permisos de Network a PRO abans d’activar la funcionalitat.
+
+Total acumulat: **30 h 40 min 54 s**.
+
+
+## V28 R06 — Migracions i activació a PRO
+
+Inici UTC `2026-12-03T10:17:29Z`; fi UTC `2026-12-03T10:21:41Z`; dedicació activa: **4 min 12 s** (252 segons). Construcció Vercel, 0078 i 0079 en una transacció, vuit comprovacions postmigració i canvi de domini verificat.
+
+Total acumulat: **30 h 45 min 6 s**.
+
+
+## V28 R07 — Guardats i comprovació final a PRO
+
+Inici UTC `2026-12-03T10:21:41Z`; fi UTC `2026-12-03T10:24:20Z`; dedicació activa: **2 min 39 s** (159 segons). Guardats reals de tres comptes temporals. Comprovació de capçalera i de neteja. Entorn local aturat.
+
+Total acumulat: **30 h 47 min 45 s**.
+
+
+## V28 R08 — Proves amb el perfil Professional de Jaume a PRO
+
+Inici UTC `2026-12-03T10:26:44Z`; fi UTC `2026-12-03T10:43:17Z`; dedicació activa: **16 min 33 s** (993 segons). 18 ofertes contrastades en mòbil i escriptori, 12 fires i 12 cursos oberts, 21 mesures responsive. Reproduït ordre incorrecte del cercador de Jobs a 820 i 1280 px. Persistència de l’aniversari pendent. Informe a output/planning/v28/desplegament/validacio-professional-pro.md.
+
+Total acumulat: **31 h 4 min 18 s**.
+
+
+## V28 R09 — Ordre de Jobs, diagnòstic del matching i persistència de l’aniversari
+
+Inici UTC `2026-12-03T10:45:01Z`; fi UTC `2026-12-03T10:48:43Z`; dedicació activa: **3 min 42 s** (222 segons). Correcció local provada a cinc amplades. Confirmades 18 ofertes publicades sense rol. Aniversari desat, editat i esborrat a PRO amb un Professional temporal retirat. Total mesurat conjuntament. Repartiment aproximat amb preparació i tancament compartits: Jobs 2 min, diagnòstic 42 s, aniversari 1 min. Informe a output/planning/v28/desplegament/validacio-professional-pro.md.
+
+Total acumulat: **31 h 8 min 0 s**.
+
+
+## V28 R10 — Auditoria visual i traçabilitat de funcionalitats
+
+Inici UTC `2026-12-03T10:51:57Z`; fi UTC `2026-12-03T11:08:06Z`; dedicació activa: **16 min 9 s** (969 segons). Comparació en Chrome amb V28 i Torch. 23 combinacions de vista i perfil a PRO en 53 resolucions, i 3.521 amplades consecutives per a Jobs local. Comptes temporals retirats. Informe a output/planning/v28/disseny/informe.html amb mesures, captures, incidències i traçabilitat.
+
+Total acumulat: **31 h 24 min 9 s**.
+
+
+## V28 R11 — Correcció visual Torch, validació responsive i preparació del candidat RC2
+
+Inici UTC `2026-12-03T11:09:02Z`; fi UTC `2026-12-03T11:20:30Z`; dedicació activa: **11 min 28 s** (688 segons). Candidat local de 658 fitxers verificat. Tres perfils, 23 combinacions de vista i perfil, 53 resolucions i escombratge continu de Jobs entre 320 i 3840 px. Sense desplegament a PRO.
+
+Total acumulat: **31 h 35 min 37 s**.
+
+
+## V28 R12 — Desplegament de RC2 a PRO i comprovació visual
+
+Inici UTC `2026-12-03T11:21:22Z`; fi UTC `2026-12-03T11:27:08Z`; dedicació activa: **5 min 46 s** (346 segons). Vercel ha confirmat el domini weldoo.vercel.app. Verificades sis pantalles a vuit amplades amb un Professional de prova, les etiquetes de matching i el filtre avançat.
+
+Total acumulat: **31 h 41 min 23 s**.
+
+
+## V28 R13 — Validació Company de RC2 a PRO
+
+Inici UTC `2026-12-03T11:36:17Z`; fi UTC `2026-12-03T11:39:47Z`; dedicació activa: **3 min 30 s** (210 segons). Deu vistes o fluxos a tres resolucions. Comprovats el modal, els filtres, els formularis i Brand a My products amb dos esborranys privats eliminats. Confirmada la redirecció prèvia de creació d’Events.
+
+Total acumulat: **31 h 44 min 53 s**.
+
+
+## V28 R14 — Validació School de RC2 a PRO
+
+Inici UTC `2026-12-03T11:39:47Z`; fi UTC `2026-12-03T11:40:40Z`; dedicació activa: **0 min 53 s** (53 segons). Nou vistes o fluxos en mòbil, tauleta i escriptori, incloent-hi el modal del perfil, els filtres i les agendes d’Academy i Events. Resultats desats a l’informe del desplegament.
+
+Total acumulat: **31 h 45 min 46 s**.
+
+
+## V28 R15 — Creació d’Events amb Company i desplegament a PRO
+
+Inici UTC `2026-12-03T11:47:17Z`; fi UTC `2026-12-03T11:56:51Z`; dedicació activa: **9 min 34 s** (574 segons). Corregits Events i My Events, formulari, autoria i permisos. Còpia verificada, migració 0080 assajada i aplicada, V28-RC3 activa al domini de producció.
+
+Total acumulat: **31 h 55 min 20 s**.
+
+
+## V28 R16 — Validació de creació d’Events amb Company a PRO
+
+Inici UTC `2026-12-03T11:56:51Z`; fi UTC `2026-12-03T11:57:51Z`; dedicació activa: **1 min 0 s** (60 segons). Creació, persistència de l’esborrany, publicació des de My Events, autoria, llistat, detall i retirada en tres mides.
+
+Total acumulat: **31 h 56 min 20 s**.
+
+
+## V28 R17 — Validació de creació d’Events amb School a PRO
+
+Inici UTC `2026-12-03T11:57:51Z`; fi UTC `2026-12-03T11:58:48Z`; dedicació activa: **0 min 57 s** (57 segons). Mateix recorregut en tres mides, incloent-hi comprovació del propietari i confirmació de retirada.
+
+Total acumulat: **31 h 57 min 17 s**.
+
+
+## V28 R18 — Validació dels cinc nivells de matching a PRO
+
+Inici UTC `2026-12-03T12:16:35Z`; fi UTC `2026-12-03T12:19:36Z`; dedicació activa: **3 min 1 s** (181 segons). Cinc ofertes temporals, amb verificació de llistat, detall i desglossament en tres mides.
+
+Total acumulat: **32 h 0 min 18 s**.
+
+
+## V28 R19 — Connexions en comú amb paginació i homònims a PRO
+
+Inici UTC `2026-12-03T12:19:36Z`; fi UTC `2026-12-03T12:20:28Z`; dedicació activa: **0 min 52 s** (52 segons). 23 connexions en dues pàgines, dos homònims, perfils i destinataris verificats en tres mides.
+
+Total acumulat: **32 h 1 min 10 s**.
+
+
+## V28 R20 — Agendes multifranja publicades d’Events i Academy a PRO
+
+Inici UTC `2026-12-03T12:20:28Z`; fi UTC `2026-12-03T12:21:10Z`; dedicació activa: **0 min 42 s** (42 segons). Quatre publicacions amb dues franges cadascuna, creades per Company i School i llegides per Professional en tres mides.
+
+Total acumulat: **32 h 1 min 52 s**.
+
+
+## V28 R21 — Revisió de les proves antigues d’Events
+
+Inici UTC `2026-12-03T12:21:10Z`; fi UTC `2026-12-03T12:25:39Z`; dedicació activa: **4 min 29 s** (269 segons). Actualitzades les proves de portades i accions al detall. Cinc proves locals superades. Inclou el registre i l’informe.
+
+Total acumulat: **32 h 6 min 21 s**.
+
+
+## V29 R01 — Revisió del prototip i primer bloc de perfil, salaris, matching i ofertes
+
+Inici UTC `2026-12-03T17:32:04Z`; fi UTC `2026-12-03T17:40:39Z`; dedicació activa: **8 min 35 s** (515 segons). Validació local en tres amplades, 16 esborranys sense duplicats i comprovació de Freemium al prototip. Informe a output/planning/v29/estat.md.
+
+Total acumulat: **32 h 14 min 56 s**.
+
+
+## V29 R02 — Permisos i avisos Freemium de la V29
+
+Inici UTC `2026-12-03T17:41:37Z`; fi UTC `2026-12-03T18:03:13Z`; dedicació activa: **21 min 36 s** (1296 segons). Permisos i avisos implementats en local. Messages i invitacions verificats a 390, 820 i 1440 px, amb recompte i persistència. Compilació local correcta.
+
+Total acumulat: **32 h 36 min 32 s**.
+
+
+## V29 A01 — Importació de PDF i Word a Academy
+
+Inici UTC `2026-12-03T18:05:06Z`; fi UTC `2026-12-03T18:14:05Z`; dedicació activa: **8 min 59 s** (539 segons). Importació local de PDF, DOCX i DOC. Nou recorreguts amb School en mòbil, tauleta i escriptori: previsualització, edició, guardat i reobertura dels esborranys. Compilació local correcta.
+
+Total acumulat: **32 h 45 min 31 s**.
+
+
+## V29 E01 — Zones horàries d’Events i Academy
+
+Inici UTC `2026-12-03T18:16:20Z`; fi UTC `2026-12-03T18:34:33Z`; dedicació activa: **18 min 13 s** (1093 segons). Desament en UTC i presentació en hora local. Comprovació de primavera, tardor, canvis de dia, mes i any, filtres, exportació i reedició des d’un altre fus. Migració 0082 i compilació validades en local.
+
+Total acumulat: **33 h 3 min 44 s**.
+
+
+## V29 S01 — Sessions simultànies en mòbil i escriptori
+
+Inici UTC `2026-12-03T18:43:02Z`; fi UTC `2026-12-03T18:51:14Z`; dedicació activa: **8 min 12 s** (492 segons). Validació local amb dues sessions independents, renovacions simultànies i tancament explícit global. El termini d’inactivitat queda pendent del client.
+
+Total acumulat: **33 h 11 min 56 s**.
+
+
+## V29 RC01 — Preparació i validació del candidat amb quatre perfils
+
+Inici UTC `2026-12-03T20:50:55Z`; fi UTC `2026-12-03T21:05:17Z`; dedicació activa: **14 min 22 s** (862 segons). Validació integral del paquet local en dotze combinacions de perfil i mida. Dedicació per tasca a output/planning/v29/rc1/validacio.md.
+
+Total acumulat: **33 h 26 min 18 s**.
+
+
+## V29 D01 — Desplegament parcial de RC1 i validació a PRO
+
+Inici UTC `2026-12-03T21:49:39Z`; fi UTC `2026-12-03T21:57:13Z`; dedicació activa: **7 min 34 s** (454 segons). Registre per tasca i perfil a output/planning/v29/produccio/validacio.md. Còpia llegida, migració 0082 verificada, nou recorreguts superats i proves retirades.
+
+Total acumulat: **33 h 33 min 52 s**.
