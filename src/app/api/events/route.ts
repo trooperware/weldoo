@@ -11,14 +11,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { AcademyActionError, academyActionFailure } from "@/lib/academy/action-access";
-import { requireAcademyManagement } from "@/lib/academy/management-access";
+import { requireCourseManagement } from "@/lib/academy/course-management-access";
 import { parseEventSelection, eventsDiscoveryEnabled } from "@/lib/events/filters";
 import { EVENT_CREATE_FIELDS, eventCreateErrors, eventCreatePayload, eventCreateSchema } from "@/lib/validators/event-create";
 import type { TablesInsert } from "@/types/database";
 
 export async function POST(request: Request) {
   try {
-    const { supabase, user, provider } = await requireAcademyManagement(request);
+    const { supabase, user, organisation: provider, ownerColumn } = await requireCourseManagement(request);
     const requestId = request.headers.get("X-Weldoo-Event-Request");
     if (!z.string().uuid().safeParse(requestId).success) throw new AcademyActionError(400, "Use a valid event creation request.");
     const form = await request.formData().catch(() => null);
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     // A stable client request ID makes retrying an uncertain response safe, without updating an existing event.
     const readReceipt = async () => {
       const { data, error } = await supabase.from("course_events").select("id, title, status")
-        .eq("id", requestId!).eq("type", "sector_event").eq("training_provider_id", provider.id).eq("created_by_profile_id", user.id).maybeSingle();
+        .eq("id", requestId!).eq("type", "sector_event").eq(ownerColumn, provider.id).eq("created_by_profile_id", user.id).maybeSingle();
       if (error) throw new AcademyActionError(503, "Could not confirm the save. Please retry.");
       return data as { id: string; title: string; status: string } | null;
     };
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     await verifySpeakerPhotos(supabase, parsed.data.speakers, user.id);
     if (parsed.data.coverPath) await verifyEventCover(supabase, parsed.data.coverPath, user.id);
     const payload = {
-      ...eventCreatePayload(parsed.data, metadataEnabled, coverEnabled, contentEnabled, programEnabled, locationEnabled, platformEnabled), id: requestId!, training_provider_id: provider.id,
+      ...eventCreatePayload(parsed.data, metadataEnabled, coverEnabled, contentEnabled, programEnabled, locationEnabled, platformEnabled), id: requestId!, [ownerColumn]: provider.id,
       created_by_profile_id: user.id, published_at: parsed.data.status === "published" ? new Date().toISOString() : null,
     } satisfies TablesInsert<"course_events">;
     // The local Supabase schema currently infers mutations as never; validate the row against its Insert type first.

@@ -74,13 +74,13 @@ export async function getOwnedTrainingProviderForAcademy(
   return data as TrainingProviderForAcademy | null;
 }
 
-function providerItemsQuery(supabase:SupabaseClient<Database>,trainingProviderId:string) {
+function providerItemsQuery(supabase:SupabaseClient<Database>,organisationId:string,ownerColumn:"company_id"|"training_provider_id"="training_provider_id") {
   return supabase
     .from("course_events")
     .select(
       "id, type, level, title, description, agenda, topics, welding_processes, location, online_url, external_registration_url, recording_url, starts_at, ends_at, duration_text, capacity, price_text, status, published_at, archived_at, created_at" + (academyDiscoveryEnabled() ? ", course_roles, course_language" : "") + (eventsDiscoveryEnabled() ? ", event_country, event_city, event_language" : "") + (eventCoversEnabled() ? ", cover_path" : "") + (eventContentEnabled() ? ", audience_roles, expectations" : "") + (eventVisibilityEnabled() ? ", hidden_previous_status" : "") + (eventProgramEnabled() ? ", agenda_days, speakers" : "") + (eventLocationEnabled() ? ", event_address" : "") + (eventPlatformEnabled() ? ", event_platform" : ""),
     )
-    .eq("training_provider_id", trainingProviderId)
+    .eq(ownerColumn, organisationId)
     .order("created_at", { ascending: false }).order("id",{ascending:true});
 
 }
@@ -89,8 +89,8 @@ export async function getTrainingProviderCourseEvents(supabase:SupabaseClient<Da
  if(error)throw new Error(error.message);
  return (data??[]) as TrainingProviderCourseEvent[];
 }
-export async function getOwnedAcademyItem(supabase:SupabaseClient<Database>,trainingProviderId:string,itemId:string) {
- const {data,error}=await providerItemsQuery(supabase,trainingProviderId).eq("id",itemId).maybeSingle();
+export async function getOwnedAcademyItem(supabase:SupabaseClient<Database>,organisationId:string,itemId:string,ownerColumn:"company_id"|"training_provider_id"="training_provider_id") {
+ const {data,error}=await providerItemsQuery(supabase,organisationId,ownerColumn).eq("id",itemId).maybeSingle();
  if(error)throw new Error(error.message);
  return data as TrainingProviderCourseEvent|null;
 }

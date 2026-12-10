@@ -10,7 +10,7 @@ import { redirect } from "next/navigation";
 
 import { EventCreateForm } from "@/components/events/event-create-form";
 import { NetworkSidebar } from "@/components/network/network-sidebar";
-import { getOwnedTrainingProviderForAcademy } from "@/lib/academy/provider-management";
+import { getOwnedOrganisation } from "@/lib/academy/course-management-access";
 import { getAppShellIdentity } from "@/lib/auth/session";
 import { eventCreateHref, eventReturnHref, eventsDiscoveryEnabled } from "@/lib/events/filters";
 import { eventDetailNavigation } from "@/lib/events/profile-navigation";
@@ -23,14 +23,14 @@ export default async function CreateEventPage({ searchParams }: { searchParams?:
   const auth = await getAppShellIdentity();
   if (!auth) redirect(`/auth/sign-in?redirectTo=${encodeURIComponent(eventCreateHref(eventReturnHref(params?.returnTo)))}`);
   if (!auth.onboardingCompleted) redirect("/onboarding");
-  if (auth.status !== "active" || auth.profileType !== "training_provider" || !auth.profileId) redirect("/dashboard");
+  if (auth.status !== "active" || (auth.profileType !== "training_provider" && auth.profileType !== "company") || !auth.profileId) redirect("/dashboard");
   const navigation = eventDetailNavigation(params?.returnTo, auth.publicProfileHref);
-  let provider: Awaited<ReturnType<typeof getOwnedTrainingProviderForAcademy>>;
-  try { provider = await getOwnedTrainingProviderForAcademy(await createSupabaseServerClient(), auth.profileId); }
+  let provider: Awaited<ReturnType<typeof getOwnedOrganisation>>;
+  try { provider = await getOwnedOrganisation(await createSupabaseServerClient(), auth.profileId, auth.profileType); }
   catch {
     return <><main className="mx-auto max-w-3xl px-torch-16 py-torch-24"><section className="rounded-xl border border-weldoo-border-light bg-white p-torch-24"><h1 className="text-xl font-bold text-weldoo-ink">Could not load event creation</h1><p className="mt-torch-8 text-sm text-weldoo-slate">Please try again in a moment.</p><a className="mt-torch-12 inline-flex min-h-11 items-center font-semibold text-weldoo-indigo" href={eventCreateHref(navigation.href)}>Try again</a></section></main></>;
   }
-  if (!provider) return <><main className="mx-auto max-w-3xl px-torch-16 py-torch-24"><section className="rounded-xl border border-weldoo-border-light bg-white p-torch-24"><h1 className="text-xl font-bold text-weldoo-ink">Complete your training provider profile first</h1><p className="mt-torch-8 text-sm text-weldoo-slate">Your centre’s profile identifies the organizer of your events.</p><Link className="mt-torch-12 inline-flex min-h-11 items-center font-semibold text-weldoo-indigo" href="/training-provider/edit">Complete training provider profile</Link></section></main></>;
+  if (!provider) return <><main className="mx-auto max-w-3xl px-torch-16 py-torch-24"><section className="rounded-xl border border-weldoo-border-light bg-white p-torch-24"><h1 className="text-xl font-bold text-weldoo-ink">Complete your organisation profile first</h1><p className="mt-torch-8 text-sm text-weldoo-slate">Your organisation’s profile identifies the organizer of your events.</p><Link className="mt-torch-12 inline-flex min-h-11 items-center font-semibold text-weldoo-indigo" href={auth.profileType === "company" ? "/company/edit" : "/training-provider/edit"}>Complete organisation profile</Link></section></main></>;
 
   return <>
     <main className="px-torch-16 torch-wide:px-torch-20">

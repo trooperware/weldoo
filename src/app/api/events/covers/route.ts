@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 
 import { AcademyActionError, academyActionFailure } from "@/lib/academy/action-access";
-import { requireAcademyManagement } from "@/lib/academy/management-access";
+import { requireCourseManagement } from "@/lib/academy/course-management-access";
 import { normalizeEventCover } from "@/lib/events/cover-storage";
 import { EVENT_COVER_BUCKET, EVENT_COVER_MAX_BYTES, EVENT_COVER_TYPES, eventCoversEnabled } from "@/lib/events/covers";
 
 export const runtime = "nodejs";
 export async function POST(request: Request) {
   try {
-    const { supabase, user } = await requireAcademyManagement(request);
+    const { supabase, user } = await requireCourseManagement(request);
     if (!eventCoversEnabled()) throw new AcademyActionError(404, "Event covers are not available yet.");
     if (Number(request.headers.get("content-length")) > EVENT_COVER_MAX_BYTES + 65536) throw new AcademyActionError(413, "Use an image of 3 MB or less.");
     const form = await request.formData().catch(() => null);

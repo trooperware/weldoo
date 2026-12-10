@@ -87,11 +87,17 @@ export async function getEventDiscovery(supabase: SupabaseClient<Database>, sele
     if (error || !data) throw new Error("Could not load events");
     result = resultSchema.parse(data) as EventDiscoveryResult;
   }
-  if (eventCoversEnabled() && result.items.length) {
-    const { data: covers, error: coverError } = await supabase.from("course_events").select("id, cover_path").in("id", result.items.map(item => item.id)).eq("status", "published").eq("type", "sector_event");
-    if (!coverError && covers) {
-      const paths = new Map((covers as Array<{ id: string; cover_path: string | null }>).map(item => [item.id, item.cover_path]));
-      result.items = result.items.map(item => ({ ...item, cover_path: paths.get(item.id) ?? null }));
+  const includeCovers = eventCoversEnabled();
+  if (result.items.length && (includeCovers || result.items.some(item => !item.provider))) {
+    const { data, error } = await supabase.from("course_events")
+      .select("id, companies(id,name,location,logo_url)" + (includeCovers ? ", cover_path" : ""))
+      .in("id", result.items.map(item => item.id)).eq("status", "published").eq("type", "sector_event");
+    if (!error && data) {
+      const details = new Map((data as Array<{id:string; companies:AcademyItem["provider"]; cover_path?:string|null}>).map(row => [row.id, row]));
+      result.items = result.items.map(item => {
+        const row = details.get(item.id);
+        return {...item, provider:item.provider ?? row?.companies ?? null, ...(includeCovers ? {cover_path:row?.cover_path ?? null} : {})};
+      });
     }
   }
   return result;

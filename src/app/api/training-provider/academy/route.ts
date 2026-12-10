@@ -10,13 +10,13 @@ import { eventCoversEnabled } from "@/lib/events/covers";
 import { verifyEventCover } from "@/lib/events/cover-storage";
 import { NextResponse } from "next/server";
 import { eventsDiscoveryEnabled } from "@/lib/events/filters";
-import { requireAcademyManagement } from "@/lib/academy/management-access";
+import { requireCourseManagement } from "@/lib/academy/course-management-access";
 import { AcademyActionError, academyActionFailure } from "@/lib/academy/action-access";
 import { courseEventFormSchema, getCourseEventFieldErrors } from "@/lib/validators/course-event";
 
 export async function POST(request: Request) {
   try {
-    const { supabase, user, provider } = await requireAcademyManagement(request);
+    const { supabase, user, organisation: provider, ownerColumn } = await requireCourseManagement(request);
     const formData = await request.formData().catch(() => null);
     if (!formData) throw new AcademyActionError(400, "Use a valid course or event form.");
     const allowed = Object.keys(courseEventFormSchema.shape);
@@ -63,6 +63,9 @@ export async function POST(request: Request) {
 
     if (!parsed.success) return NextResponse.json({errors:getCourseEventFieldErrors(parsed.error),message:"Review the highlighted fields.",status:"error"},{status:400});
     const data = parsed.data;
+    const companyEvent = ownerColumn === "company_id";
+    if (companyEvent && (!data.courseEventId || data.type !== "sector_event"))
+      throw new AcademyActionError(403, "Use the event editor to update a Company event.");
     const creationId=request.headers.get("X-Weldoo-Academy-Request");
     if(creationId&&!z.string().uuid().safeParse(creationId).success)throw new AcademyActionError(400,"Use a valid creation request.");
     if(creationId&&data.courseEventId)throw new AcademyActionError(400,"Creation requests cannot update existing items.");
@@ -111,14 +114,15 @@ export async function POST(request: Request) {
       status: data.status,
       title: data.title,
       topics: data.topics,
-      training_provider_id: provider.id,
+      [ownerColumn]: provider.id,
       type: data.type,
       welding_processes: data.weldingProcesses,
     };
 
     if (data.courseEventId) {
-      const { data: row, error } = await supabase.from("course_events")
-        .select("id, published_at, status" + (eventVisibilityEnabled()?", hidden_previous_status":"") + (platformEnabled ? ", event_platform" : "") + (courseMetadataEnabled ? ", course_roles, course_language" : "")).eq("id", data.courseEventId).eq("training_provider_id", provider.id).maybeSingle();
+      const ownedRow = supabase.from("course_events")
+        .select("id, published_at, status" + (eventVisibilityEnabled()?", hidden_previous_status":"") + (platformEnabled ? ", event_platform" : "") + (courseMetadataEnabled ? ", course_roles, course_language" : "")).eq("id", data.courseEventId).eq(ownerColumn, provider.id);
+      const {data:row,error}=await (companyEvent ? ownedRow.eq("type","sector_event") : ownedRow).maybeSingle();
       if (error) throw new AcademyActionError(503, "Could not load this item. Please try again.");
       if (!row) throw new AcademyActionError(404, "Item not found or not owned by your centre.");
       const existing = row as { id:string; published_at:string|null; status:string; hidden_previous_status?:string|null; event_platform?:string|null; course_roles?:string[]; course_language?:string|null };
@@ -132,16 +136,17 @@ export async function POST(request: Request) {
         if ((data.status === "published" && !data.onlineUrl) || (data.onlineUrl && /\s/.test(data.onlineUrl)))
           return NextResponse.json({status:"error",message:"Review the highlighted fields.",errors:{onlineUrl:"Add a valid meeting URL without spaces before publishing."}},{status:400});
       }
-      const {data:updated,error:updateError} = await supabase.from("course_events").update({
+      const update = supabase.from("course_events").update({
         ...payload, ...(existing.hidden_previous_status?{status:"archived",hidden_previous_status:data.status}:{}), archived_at:existing.hidden_previous_status?now:null, published_at:data.status === "published" ? existing.published_at ?? now : null,
-      } as never).eq("id",data.courseEventId).eq("training_provider_id",provider.id).eq("status",existing.status).select("id").maybeSingle();
+      } as never).eq("id",data.courseEventId).eq(ownerColumn,provider.id).eq("status",existing.status);
+      const {data:updated,error:updateError}=await (companyEvent ? update.eq("type","sector_event") : update).select("id").maybeSingle();
       if (updateError) throw new AcademyActionError(updateError.code === "42501" ? 409 : 503, "Could not update this item. Reload and try again.");
       if (!updated) throw new AcademyActionError(409,"This item changed or is no longer available. Reload before saving.");
       return NextResponse.json({courseEventId:(updated as {id:string}).id,message:data.status === "published" ? "Item published." : "Item saved as draft.",status:"success"});
     }
     const readReceipt=async()=> {
       if(!creationId)return null;
-      const {data:receipt,error}=await supabase.from("course_events").select("id, title, status").eq("id",creationId).eq("training_provider_id",provider.id).eq("created_by_profile_id",user.id).maybeSingle();
+      const {data:receipt,error}=await supabase.from("course_events").select("id, title, status").eq("id",creationId).eq(ownerColumn,provider.id).eq("created_by_profile_id",user.id).maybeSingle();
       if(error)throw new AcademyActionError(503,"Could not confirm the save. Please retry.");
       return receipt as {id:string;title:string;status:string}|null;
     };

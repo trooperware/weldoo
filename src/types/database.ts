@@ -309,7 +309,8 @@ export type Database = {
           audience_roles: string[];
           expectations: string[];
           id: string;
-          training_provider_id: string;
+          company_id: string | null;
+          training_provider_id: string | null;
           created_by_profile_id: string;
           type: Database["public"]["Enums"]["course_event_type"];
           level: Database["public"]["Enums"]["course_level"] | null;

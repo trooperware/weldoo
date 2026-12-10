@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 
 import { AcademyActionError, academyActionFailure } from "@/lib/academy/action-access";
-import { requireAcademyManagement } from "@/lib/academy/management-access";
+import { requireCourseManagement } from "@/lib/academy/course-management-access";
 import { normalizeEventCover } from "@/lib/events/cover-storage";
 import { EVENT_SPEAKER_PHOTO_BUCKET, EVENT_SPEAKER_PHOTO_MAX_BYTES, EVENT_SPEAKER_PHOTO_TYPES, eventSpeakerPhotosEnabled } from "@/lib/events/speaker-photos";
 
 export const runtime = "nodejs";
 export async function POST(request: Request) {
   try {
-    const { supabase, user } = await requireAcademyManagement(request);
+    const { supabase, user } = await requireCourseManagement(request);
     if (!eventSpeakerPhotosEnabled()) throw new AcademyActionError(404, "Speaker photos are not available yet.");
     if (Number(request.headers.get("content-length")) > EVENT_SPEAKER_PHOTO_MAX_BYTES + 65536) throw new AcademyActionError(413, "Use an image of 3 MB or less.");
     const form = await request.formData().catch(() => null);

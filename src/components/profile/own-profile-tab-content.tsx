@@ -148,7 +148,6 @@ export function OwnProfileTabView({ data, baseHref, selection, ownerId, matches 
     const create = data.management?.find((item) => item.label === "Create event");
     return <>
       <h2 className="text-lg font-bold text-weldoo-ink">My Events</h2>
-      {data.ownerType==="company"?<section className="rounded-xl border border-weldoo-border-light bg-white p-torch-20"><div className="flex items-center justify-between"><h3 className="text-sm font-bold">Created</h3><button disabled type="button" className="min-h-11 rounded-full bg-weldoo-indigo px-torch-12 text-xs font-semibold text-white opacity-50">+ Create event</button></div><p className="text-sm text-weldoo-muted">Event creation for Company accounts is not available yet.</p></section>:null}
       {sections.map((section) => {
         const label = section.key === "created" ? "Created" : section.title;
         const focusId = `profile-events-${section.key}`;

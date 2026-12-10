@@ -364,7 +364,7 @@ export async function getPublishedAcademyItemById(
   const { data, error } = await supabase
     .from("course_events")
     .select(
-      "id, training_provider_id, type, level, title, description, agenda, topics, welding_processes, location, online_url, external_registration_url, recording_url, starts_at, ends_at, duration_text, capacity, price_text, published_at, created_at, training_providers(id, name, location, description, website_url, contact_email, logo_url)" + (options.courseMetadata ? ", course_roles, course_language" + (academyCatalogEnabled() ? ", course_instructor" : "") : "") + (options.eventMetadata ? ", event_country, event_city, event_language" : "") + (options.eventCover ? ", cover_path" : "") + (options.eventContent ? ", audience_roles, expectations" : "") + (options.eventProgram ? ", agenda_days, speakers" : "") + (options.eventAddress ? ", event_address" : "") + (options.eventPlatform ? ", event_platform" : ""),
+      "id, training_provider_id, type, level, title, description, agenda, topics, welding_processes, location, online_url, external_registration_url, recording_url, starts_at, ends_at, duration_text, capacity, price_text, published_at, created_at, training_providers(id, name, location, description, website_url, contact_email, logo_url)" + (options.eventMetadata ? ", companies(id,name,location,description,website_url,contact_email,logo_url)" : "") + (options.courseMetadata ? ", course_roles, course_language" + (academyCatalogEnabled() ? ", course_instructor" : "") : "") + (options.eventMetadata ? ", event_country, event_city, event_language" : "") + (options.eventCover ? ", cover_path" : "") + (options.eventContent ? ", audience_roles, expectations" : "") + (options.eventProgram ? ", agenda_days, speakers" : "") + (options.eventAddress ? ", event_address" : "") + (options.eventPlatform ? ", event_platform" : ""),
     )
     .eq("id", courseEventId)
     .eq("status", "published")
@@ -375,11 +375,12 @@ export async function getPublishedAcademyItemById(
 
   const row = data as Omit<AcademyDetail, "provider"> & {
     training_providers: TrainingProviderDetail | null;
+    companies?: TrainingProviderDetail | null;
   };
 
   return {
     ...row,
-    provider: row.training_providers,
+    provider: row.training_providers ?? row.companies ?? null,
   } satisfies AcademyDetail;
 }
 

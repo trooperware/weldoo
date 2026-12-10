@@ -158,7 +158,7 @@ async function loadCreatedCourses(supabase: SupabaseClient<Database>, ownerId: s
   const rows = (data ?? []) as CourseRow[];
   return { ...section("created", isEvents ? "Created events" : "Created courses", "Items created by your organisation. Manage publishing and interests in Academy management.", page, rows.slice(0, PROFILE_TAB_PAGE_SIZE).map((row) => ({
     id: row.id, title: row.title, status: labels[row.hidden_previous_status??row.status] ?? row.status,
-    href: row.status === "published" ? courseHref(row) : !isEvents&&academyCatalogEnabled()?null:isEvents ? `/training-provider/academy?item=${row.id}` : `/training-provider/academy?scope=courses&item=${row.id}`, date: row.starts_at,
+    href: row.status === "published" ? courseHref(row) : (isEvents&&company)||(!isEvents&&academyCatalogEnabled())?null:isEvents ? `/training-provider/academy?item=${row.id}` : `/training-provider/academy?scope=courses&item=${row.id}`, date: row.starts_at,
     ...(isEvents ? {...eventPresentation(row),managementHref:`/training-provider/academy?item=${row.id}`} : {hidden:Boolean(row.hidden_previous_status),coverHref:eventCoverHref(row.cover_path),location:row.location,courseId:row.id,courseType:row.type,duration:row.duration_text,managementHref:`/training-provider/academy?scope=courses&item=${row.id}`}),
   })), rows.length), total: count ?? null };
 }
@@ -197,9 +197,10 @@ export async function getOwnProfileTabData(supabase: SupabaseClient<Database>, o
   }
   const isEvents = selection.tab === "events";
   const sections = await Promise.all([
-    ...((profileType === "training_provider"||!isEvents&&academyCatalogEnabled()&&profileType==="company") ? [loadCreatedCourses(supabase, user.id, selection.pages.created ?? 1, isEvents,profileType==="company")] : []),
+    ...((profileType === "training_provider"||(isEvents||academyCatalogEnabled())&&profileType==="company") ? [loadCreatedCourses(supabase, user.id, selection.pages.created ?? 1, isEvents,profileType==="company")] : []),
     !isEvents&&academyCatalogEnabled()?loadEnrolledCourses(supabase,user.id,selection.pages.enrolled??1):loadCourseActivity(supabase, user.id, selection.pages.interested ?? 1, "interested", isEvents),
     loadCourseActivity(supabase, user.id, selection.pages.saved ?? 1, "saved", isEvents),
   ]);
+  if (isEvents && profileType === "company") return {ownerType:profileType, sections, management:[{href:"/events/create",label:"Create event"}]};
   return {ownerType:profileType, sections, management: !isEvents&&academyCatalogEnabled()?(profileType!=="professional"?[{href:"/academy/create",label:"Create course"}]:[]):profileType === "training_provider" ? [...(isEvents ? [{href:"/events/create",label:"Create event"}] : [{href:"/training-provider/academy?scope=courses",label:"Create course"}]), { href: isEvents ? "/training-provider/academy" : "/training-provider/academy?scope=courses", label: isEvents ? "Manage courses and events" : "Manage courses" }, { href: "/training-provider/academy/interests", label: "Review interests" }] : [] };
 }

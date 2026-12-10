@@ -38,7 +38,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
             />
           </div>
           <Suspense fallback={<EventsLoading />}>
-            <EventsDiscoveryResults canManage={Boolean(auth?.status === "active" && auth.onboardingCompleted && auth.profileType === "training_provider" && auth.publicProfileHref?.startsWith("/training-providers/"))} enabled={eventsDiscoveryEnabled()} selection={selection} />
+            <EventsDiscoveryResults canManage={Boolean(auth?.status === "active" && auth.onboardingCompleted && ((auth.profileType === "company" && auth.publicProfileHref?.startsWith("/companies/")) || (auth.profileType === "training_provider" && auth.publicProfileHref?.startsWith("/training-providers/"))))} enabled={eventsDiscoveryEnabled()} selection={selection} />
           </Suspense>
         </section>
       </main>
