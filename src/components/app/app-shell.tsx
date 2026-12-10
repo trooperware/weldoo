@@ -4,6 +4,7 @@ import { MarketplaceNavLink } from "./marketplace-nav-link";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { DeployInfoBar } from "@/components/app/deploy-info-bar";
 import { MainNavigation, MobileBottomNavigation } from "@/components/app/app-shell-nav";
 import { MessagesNavLink } from "@/components/app/messages-nav-link";
 import { MobileProfileDrawer } from "@/components/app/mobile-profile-drawer";
@@ -221,6 +222,8 @@ export async function AppShell({ auth, children }: AppShellProps) {
       <PopoverDismissListener />
       <NavigationFeedback />
       <header className="torch-app-topbar sticky top-0 z-torch-raised border-b border-weldoo-border-light bg-white/[0.96] shadow-torch-sm backdrop-blur-[16px]">
+        {/* Not in v29: kept on purpose to show which version is live. */}
+        <DeployInfoBar />
         <div className="torch-app-topbar-inner mx-auto grid h-[var(--layout-header-height)] max-w-[var(--layout-header-max-width)] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-torch-12 px-torch-20 torch-wide:px-torch-32 torch-desktop:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] torch-desktop:gap-torch-24">
           <div className="flex min-w-0 items-center">
             <Link aria-label="Weldoo home" className="flex shrink-0 items-center rounded-sm" href="/">

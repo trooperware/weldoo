@@ -195,9 +195,8 @@
 @layer components {
  .torch-mobile-fab { display:none; }
  @media (width <= 760px) {
-  :root { --layout-header-height:calc(var(--torch-h-topbar) + env(safe-area-inset-top,0px)); }
   .torch-app-topbar { background:var(--torch-white); box-shadow:none; backdrop-filter:none; }
-  .torch-app-topbar-inner { padding-inline:var(--torch-space-16); padding-top:env(safe-area-inset-top,0px); gap:var(--torch-space-8); }
+  .torch-app-topbar-inner { padding-inline:var(--torch-space-16); gap:var(--torch-space-8); }
   .torch-app-topbar a[aria-label="Weldoo home"]>svg { height:22px; width:auto; }
   .torch-app-topbar .weldoo-header-action { width:var(--torch-h-touch); height:var(--torch-h-touch); color:var(--torch-slate); }
   .torch-app-topbar .weldoo-header-action>svg { width:var(--torch-icon-xl); height:var(--torch-icon-xl); }

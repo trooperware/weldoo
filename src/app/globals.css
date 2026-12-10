@@ -32,12 +32,13 @@
   --foreground: var(--torch-ink);
   --layout-header-height: var(--torch-h-topbar);
   --layout-header-max-width: 1200px;
-  --layout-shell-header-height: calc(var(--layout-header-height) + 1px);
+  --layout-deploy-bar-height: calc(28px + env(safe-area-inset-top, 0px));
+  --layout-shell-header-height: calc(var(--layout-header-height) + var(--layout-deploy-bar-height) + 1px);
   --layout-mobile-nav-height: calc(var(--torch-h-tabbar) + env(safe-area-inset-bottom, 0px));
 }
 
 @media (width > 760px) {
-  /* Prototype v29: 64px including the border. */
+  /* Prototype v29: 64px including the border, below the deploy bar. */
   :root { --layout-header-height: 63px; }
 }
 
