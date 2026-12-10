@@ -1,3 +1,4 @@
+import {PROFILE_LANGUAGES} from "@/lib/profile/identity";
 import {z} from "zod";
 import {ProfileCompletedCourses} from "@/components/profile/profile-completed-courses";
 import {ProfileSkillsSections} from "@/components/profile/profile-skills-sections";
@@ -123,6 +124,19 @@ export default async function ProfessionalPublicPage({
   const profile = profileData as ProfileRow;
   const professional = professionalData as ProfessionalProfileRow | null;
   const isOwner = user?.id === profile.id;
+  const identityResult = isOwner && profileSectionsEnabled()
+    ? await supabase.from("professional_identity").select("*").eq("profile_id",profile.id).maybeSingle() : null;
+  if(identityResult?.error) throw new Error("Could not load your profile details. Please retry.");
+  const savedIdentity=identityResult?.data as Tables<"professional_identity">|null;
+  const [first,...rest]=profile.display_name.trim().split(/\s+/);
+  const savedName=savedIdentity && [savedIdentity.first_name,savedIdentity.last_name].filter(Boolean).join(" ")===profile.display_name;
+  const identity={
+    firstName:savedName?savedIdentity.first_name:first,lastName:savedName?savedIdentity.last_name:rest.join(" "),
+    headline:profile.headline??"",company:(professional as (ProfessionalProfileRow & {company_name?:string})|null)?.company_name??"",
+    organisationId:savedIdentity?.company_id??savedIdentity?.school_id??null,location:profile.location??"",years:professional?.years_experience??null,
+    languages:PROFILE_LANGUAGES.filter(language=>savedIdentity?.languages.includes(language)),email:savedIdentity?.contact_email??"",
+    phone:savedIdentity?.phone??"",postalCode:savedIdentity?.postal_code??"",country:savedIdentity?.country??"",birthday:savedIdentity?.birthday??"",
+  };
   const selection = isOwner || requestedSelection.tab === "activity" ? requestedSelection : {tab:"about" as const,pages:{}};
   const [appShellAuth, connectionAction] = await Promise.all([
     getAppShellAuth(),
@@ -187,7 +201,7 @@ export default async function ProfessionalPublicPage({
               <>
                 {isOwner ? (
                   <>
-                    {profileSectionsEnabled() ? <ProfileHeaderEditor initialOpen={query.edit === "profile"} values={{displayName:profile.display_name,headline:profile.headline??"",company:(professional as ProfessionalProfileRow & {company_name?:string})?.company_name??"",location:profile.location??"",bio:profile.bio??""}}/> : (<Link
+                    {profileSectionsEnabled() ? <ProfileHeaderEditor initialOpen={query.edit === "profile"} values={identity} bio={profile.bio??""}/> : (<Link
                       aria-label="Edit profile"
                       title="Edit"
                       className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-weldoo-border-light bg-white text-weldoo-muted hover:text-weldoo-indigo"
@@ -240,7 +254,7 @@ export default async function ProfessionalPublicPage({
 
           <div className="flex min-w-0 flex-col gap-torch-16" id="profile-tab-content">
             {selection.tab === "activity" ? <ProfileActivityContent supabase={supabase} targetId={profile.id} baseHref={`/professionals/${profile.id}${preview ? "?applicantPreview=1" : ""}`} selection={selection} isOwner={isOwner} actor={{name:profile.display_name,avatarUrl:profile.avatar_url,href:`/professionals/${profile.id}`}} viewer={appShellAuth?{name:appShellAuth.displayName,avatarUrl:appShellAuth.avatarUrl,href:appShellAuth.publicProfileHref??"/",headline:appShellAuth.headline}:undefined} /> : !isOwner || selection.tab === "about" ? <>
-              <PublicProfileAboutCard description={profile.bio} editAction={isOwner && profileSectionsEnabled() ? <ProfileHeaderEditor about values={{displayName:profile.display_name,headline:profile.headline??"",company:(professional as ProfessionalProfileRow & {company_name?:string})?.company_name??"",location:profile.location??"",bio:profile.bio??""}}/> : undefined} editHref={isOwner ? "/profile/edit#bio" : undefined} />
+              <PublicProfileAboutCard description={profile.bio} editAction={isOwner && profileSectionsEnabled() ? <ProfileHeaderEditor about values={identity} bio={profile.bio??""}/> : undefined} editHref={isOwner ? "/profile/edit#bio" : undefined} />
               {profileSectionsEnabled() ? <ProfileSkillsSections key={JSON.stringify([professional?.professional_roles,professional?.skill_declarations,(professional as ProfessionalProfileRow & {products?:string[]})?.products])} roles={professional?.professional_roles??[]} declarations={mergeSavedSkills(professional?.skill_declarations,professional??{})} products={(professional as ProfessionalProfileRow & {products?:string[]})?.products??[]} isOwner={isOwner}/> : professionalSkillsEnabled() ? <ProfessionalSkillsCard roles={professional?.professional_roles ?? []} declarations={mergeSavedSkills(professional?.skill_declarations, professional ?? {})} isOwner={isOwner} /> : null}
 
               {profileExperienceEnabled() ? <ProfileExperienceSection key={"experience:" + JSON.stringify(professional?.experience_entries ?? [])} entries={experienceSchema.parse(professional?.experience_entries ?? [])} isOwner={isOwner} /> : null}

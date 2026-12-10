@@ -3,14 +3,49 @@ import {useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {FeedDialog} from '@/components/feed/feed-dialog';
 import {OrganisationNameInput} from './organisation-name-input';
+import {ProfileLanguagePicker} from './profile-language-picker';
 import {Button} from '@/components/ui';
-import {FormErrorSummary} from '@/components/ui/form-error-summary';
-const fieldClass="torch-field mt-torch-6";
-export type ProfileHeaderValues={displayName:string;headline:string;company:string;location:string;bio:string};
-export function ProfileHeaderEditor({values,about=false,initialOpen=false}:{values:ProfileHeaderValues;about?:boolean;initialOpen?:boolean}){
- const [nameError,setNameError]=useState('');
- const router=useRouter(),lock=useRef(false);const [open,setOpen]=useState(initialOpen),[draft,setDraft]=useState(values),[busy,setBusy]=useState(false),[error,setError]=useState('');
- function changeOpen(v:boolean){if(lock.current)return;setDraft(values);setError('');setNameError('');setOpen(v);}
- async function save(){if(lock.current)return;if(draft.displayName.trim().length<2){setNameError('Enter a name with at least 2 characters.');return;}setNameError('');lock.current=true;setBusy(true);setError('');try{const r=await fetch('/api/profile/section',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({section:'header',payload:draft})});const result=await r.json();if(!r.ok){setError(result.message);return;}setOpen(false);router.refresh();}catch{setError('Saving could not be confirmed. Reopen your profile before trying again.');}finally{lock.current=false;setBusy(false);}}
- return <><button aria-label={about?'Edit About':'Edit profile'} title="Edit" onClick={()=>changeOpen(true)} className="inline-flex h-8 items-center gap-torch-6 rounded-full border border-weldoo-border-light px-torch-12 text-xs font-semibold text-weldoo-slate hover:border-weldoo-indigo hover:text-weldoo-indigo" type="button"><svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18 2l4 4-12 12-5 1 1-5Z"/></svg>{about?'Edit':null}</button><FeedDialog bodyClassName="px-torch-24 py-torch-20" title="Edit profile" open={open} busy={busy} onOpenChange={changeOpen} footer={<><Button variant="ghost" disabled={busy} onClick={()=>changeOpen(false)}>Cancel</Button><Button disabled={busy} onClick={()=>void save()}>Save changes</Button></>}><div data-form-scope className="space-y-torch-16"><label className="block torch-field-label">Full name *<input required aria-label="Full name *" aria-invalid={Boolean(nameError)} aria-describedby={nameError?"profile-name-error":undefined} className={fieldClass} value={draft.displayName} maxLength={120} disabled={busy} onChange={e=>setDraft({...draft,displayName:e.target.value})}/>{nameError?<span id="profile-name-error" className="mt-torch-6 block text-torch-danger">{nameError}</span>:null}</label><label className="block torch-field-label">Job title<input className={fieldClass} value={draft.headline} maxLength={180} disabled={busy} onChange={e=>setDraft({...draft,headline:e.target.value})}/></label><div className="grid gap-torch-16 torch-wide:grid-cols-2"><OrganisationNameInput inputClassName={fieldClass} value={draft.company} disabled={busy} onChange={company=>setDraft({...draft,company})}/><label className="block torch-field-label">Location<input className={fieldClass} value={draft.location} maxLength={160} disabled={busy} onChange={e=>setDraft({...draft,location:e.target.value})}/></label></div><label className="block torch-field-label">Bio<textarea className={`${fieldClass} min-h-[100px] py-torch-10 leading-torch-1-6`} value={draft.bio} maxLength={3000} disabled={busy} onChange={e=>setDraft({...draft,bio:e.target.value})}/></label><FormErrorSummary message={error} errors={{displayName:nameError}}/></div></FeedDialog></>;
+import {identitySchema,type ProfessionalIdentity} from '@/lib/profile/identity';
+
+export function ProfileHeaderEditor({values,bio,about=false,initialOpen=false}:{
+  values:ProfessionalIdentity;bio:string;about?:boolean;initialOpen?:boolean;
+}){
+ const router=useRouter(), lock=useRef(false);
+ const [open,setOpen]=useState(initialOpen),[draft,setDraft]=useState(values),[biography,setBiography]=useState(bio);
+ const [busy,setBusy]=useState(false),[error,setError]=useState('');
+ function changeOpen(next:boolean){if(lock.current)return;setDraft(values);setBiography(bio);setError('');setOpen(next);}
+ function edit<K extends keyof ProfessionalIdentity>(key:K,value:ProfessionalIdentity[K]){setDraft(previous=>({...previous,[key]:value}));}
+ async function save(){
+   if(lock.current)return;
+   const identity={...draft,birthday:draft.birthday?'2000'+draft.birthday.slice(4):''};
+   if(!about&&(!identitySchema.safeParse(identity).success || (identity.years!==null && identity.years>50 && identity.years!==values.years))){setError('Check your name, contact details, experience and birthday.');return;}
+   lock.current=true;setBusy(true);setError('');
+   try{
+     const response=await fetch('/api/profile/section',{method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify(about?{section:'about',payload:{bio:biography}}:{section:'identity',payload:identity})});
+     if(!response.ok){setError('Could not save your changes. Please try again.');return;}
+     setOpen(false);router.refresh();
+   }catch{setError('Saving could not be confirmed. Reopen your profile before trying again.');}
+   finally{lock.current=false;setBusy(false);}
+ }
+ function field(key:'firstName'|'lastName'|'headline'|'location'|'email'|'phone'|'postalCode'|'country'|'birthday',label:string,type='text'){
+   return <label className="torch-field-label min-w-0">{label}<input className="torch-field mt-torch-6" type={type} required={key==='firstName'}
+     value={draft[key]} onChange={event=>{const value=event.target.value;edit(key,value);}}/></label>;
+ }
+ return <><button aria-label={about?'Edit About':'Edit profile'} onClick={()=>changeOpen(true)} className="inline-flex h-8 items-center gap-torch-6 rounded-full border border-weldoo-border-light px-torch-12 text-size-caption font-bold text-weldoo-slate" type="button">
+   <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18 2l4 4-12 12-5 1 1-5Z"/></svg>{about?'Edit':null}</button>
+   <FeedDialog title={about?'Edit About':'Edit profile'} open={open} busy={busy} onOpenChange={changeOpen} bodyClassName="px-torch-24 py-torch-20"
+     footer={<><Button variant="ghost" disabled={busy} onClick={()=>changeOpen(false)}>Cancel</Button><Button disabled={busy} onClick={save}>Save changes</Button></>}>
+     <fieldset disabled={busy} className={about?'':'grid grid-cols-2 gap-torch-12'}>
+       {about?<label className="torch-field-label">About<textarea className="torch-field mt-torch-6 min-h-28" maxLength={3000} value={biography} onChange={e=>setBiography(e.target.value)}/></label>:<>
+         {field('firstName','First name')}{field('lastName','Last name')}
+         {field('headline','Job title')}<OrganisationNameInput value={draft.company} inputClassName="torch-field" onChange={(company,id)=>setDraft(previous=>({...previous,company,organisationId:id??null}))}/>
+         <label className="torch-field-label">Years of experience<input className="torch-field mt-torch-6" type="number" min={0} max={Math.max(50,values.years??0)} step={1} value={draft.years??''} onChange={e=>edit('years',e.target.value===''?null:e.target.valueAsNumber)}/></label>
+         <ProfileLanguagePicker value={draft.languages} onChange={value=>edit('languages',value)}/>
+         {field('email','Email','email')}{field('phone','Phone number','tel')}
+         {field('postalCode','Postal code')}{field('location','Location')}
+         {field('country','Country / Region')}{field('birthday','Birthday','date')}
+       </>}
+     </fieldset>{error&&<p role="alert" className="mt-torch-8 text-red-700">{error}</p>}
+   </FeedDialog></>;
 }

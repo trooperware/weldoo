@@ -1,3 +1,5 @@
+import {JobMatchIndicator} from "@/components/jobs/job-match";
+import {readJobMatches,type JobMatch} from "@/lib/jobs/matching";
 import {JobDetailPanel} from "@/components/jobs/job-detail-panel";
 import { MobileCreateLink } from "@/components/ui/mobile-controls";
 import { jobFormV23Enabled } from "@/lib/jobs/form-v23";
@@ -251,6 +253,7 @@ function JobLogo({ job }: { job: JobListItem }) {
 }
 
 function JobCard({
+  match,
   active,
   activeDesktopOnly = false,
   job,
@@ -258,6 +261,7 @@ function JobCard({
 }: {
   href: string;
   active: boolean;
+  match?:JobMatch;
   activeDesktopOnly?: boolean;
   job: JobListItem;
 }) {
@@ -315,6 +319,7 @@ function JobCard({
         <p className="mt-torch-6 text-size-caption text-weldoo-muted">
           {formatPostedDate(job.published_at, job.created_at)}
         </p>
+        <JobMatchIndicator match={match}/>
       </div>
     </Link>
   );
@@ -333,13 +338,14 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
     listing.items.find((job) => job.id === selectedJobId) ??
     (selectedJobId && !hasActiveJobFilters(filters) ? await getPublishedJobById(supabase, selectedJobId) : null) ??
     (listing.items[0] ?? null);
-  const [selectedApplication, selectedSavedJob] = await Promise.all([
+  const [selectedApplication, selectedSavedJob, matches] = await Promise.all([
     selectedJob && appShellAuth?.profileType === "professional" && appShellAuth.profileId
       ? getApplicationForCurrentUser(supabase, selectedJob.id, appShellAuth.profileId)
       : Promise.resolve(null),
     selectedJob && appShellAuth?.profileId
       ? getSavedJobForCurrentUser(supabase, selectedJob.id, appShellAuth.profileId)
       : Promise.resolve(null),
+    readJobMatches(supabase,appShellAuth,[...listing.items.map(item=>item.id),...(selectedJob?[selectedJob.id]:[])]),
   ]);
   const workModeOptions: FilterDropdownOption[] = [
     { active: Boolean(filters.workModes?.includes("remote")), href: toggleFilterValueHref(filters, "workModes", "remote"), label: "Remote" },
@@ -405,7 +411,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
             {listing.items.length ? (
               <div className="torch-mobile:flex torch-mobile:flex-col torch-mobile:gap-torch-10">
                 {listing.items.map((job) => (
-                  <JobCard
+                  <JobCard match={matches.get(job.id)}
                     active={job.id === selectedJob?.id}
                     activeDesktopOnly={!selectedJobId}
                     job={job}
@@ -429,7 +435,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
             )}
           </div>
           <div className="hidden torch-wide:block">
-            <JobDetailPanel
+            <JobDetailPanel match={selectedJob?matches.get(selectedJob.id):undefined}
               application={selectedApplication}
               auth={appShellAuth}
               isSaved={Boolean(selectedSavedJob)}
@@ -440,7 +446,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
 
         {technicalEnabled && listing.totalCount>20 ? <nav aria-label="Jobs pages" className="mt-torch-16 flex flex-wrap items-center justify-between gap-torch-12"><span className="text-sm text-weldoo-muted">Page {filters.page ?? 1} · {listing.totalCount} {listing.totalCount === 1 ? "result" : "results"}</span><div className="flex gap-torch-16">{(filters.page??1)>1 ? <Link className="inline-flex min-h-11 items-center font-semibold text-weldoo-indigo" href={getJobsHref({...filters,page:(filters.page??1)-1})}>Previous</Link> : null}{(filters.page??1)*20<listing.totalCount ? <Link className="inline-flex min-h-11 items-center font-semibold text-weldoo-indigo" href={getJobsHref({...filters,page:(filters.page??1)+1})}>Next</Link> : null}</div></nav> : null}
         {selectedJobId && selectedJob ? <JobMobileDetail returnHref={selectedJobHref??"/jobs"}>
-          <JobDetailPanel application={selectedApplication} auth={appShellAuth} isSaved={Boolean(selectedSavedJob)} job={selectedJob}/>
+          <JobDetailPanel match={selectedJob?matches.get(selectedJob.id):undefined} application={selectedApplication} auth={appShellAuth} isSaved={Boolean(selectedSavedJob)} job={selectedJob}/>
         </JobMobileDetail> : null}
       </main>
     </>

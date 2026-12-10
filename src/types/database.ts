@@ -32,6 +32,12 @@ export type Database = {
         Update: Update<Database["public"]["Tables"]["profiles"]["Row"]>;
         Relationships: [];
       };
+      professional_identity: {
+        Row: {profile_id:string; first_name:string; last_name:string; languages:string[]; contact_email:string; phone:string; postal_code:string; country:string; birthday:string|null; company_id:string|null; school_id:string|null};
+        Insert: Partial<Database["public"]["Tables"]["professional_identity"]["Row"]>;
+        Update: Partial<Database["public"]["Tables"]["professional_identity"]["Row"]>;
+        Relationships: [];
+      };
       professional_profiles: {
         Row: Row<{
           profile_id: string;
@@ -229,6 +235,7 @@ export type Database = {
           attachments: import("@/lib/jobs/attachments").JobAttachment[];
           display_company_name: string | null;
           salary_text: string | null;
+          required_languages:string[]|null; minimum_years:number|null; ideal_years:number|null;
           skill_requirements: import("@/lib/constants/profile-skills").SkillDeclaration[];
           job_products: string[];
           application_deadline: string | null;

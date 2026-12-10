@@ -1,3 +1,5 @@
+import {JobMatchIndicator} from "@/components/jobs/job-match";
+import {readJobMatches,type JobMatch} from "@/lib/jobs/matching";
 import {CourseOwnerActions} from '@/components/academy/course-owner-actions';
 import {academyCatalogEnabled} from '@/lib/academy/catalog';
 import {CourseEditButton} from '@/components/academy/course-edit-button';
@@ -48,8 +50,8 @@ function EventStatus({ status, className = "" }: { status: string; className?: s
   return <span className={`w-fit rounded-full px-torch-14 py-torch-4 text-xs font-semibold ${status === "Published" ? "bg-[var(--torch-success-bg)] text-torch-success-ink" : "bg-[var(--torch-bg2)] text-weldoo-indigo"} ${className}`}>{status}</span>;
 }
 
-export function OwnProfileTabView({ data, baseHref, selection, ownerId }: {
-  ownerId?: string; data: OwnProfileTabData; baseHref: string; selection: ProfileTabSelection;
+export function OwnProfileTabView({ data, baseHref, selection, ownerId, matches }: {
+  matches?:Map<string,JobMatch>; ownerId?: string; data: OwnProfileTabData; baseHref: string; selection: ProfileTabSelection;
 }) {
   const isEvents = selection.tab === "events";
   const returnHref = profileTabHref(baseHref, selection);
@@ -88,6 +90,7 @@ export function OwnProfileTabView({ data, baseHref, selection, ownerId }: {
                 <h4 className="text-sm font-bold leading-torch-1-4 [overflow-wrap:anywhere]">{href ? <Link href={href} prefetch={false} className="after:absolute after:inset-0 after:rounded-lg hover:text-weldoo-indigo focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-weldoo-indigo">{item.title}</Link> : item.title}</h4>
                 <p className="mt-torch-2 text-size-meta leading-torch-1-4 text-weldoo-muted [overflow-wrap:anywhere]">{[item.subtitle,item.location].filter(Boolean).join(" · ")}</p>
                 {item.workMode || item.contractType ? <p className="mt-torch-4 text-xs text-weldoo-muted">{[modes[item.workMode??""],contracts[item.contractType??""]].filter(Boolean).join(" · ")}</p> : null}
+                {item.jobId&&<JobMatchIndicator match={matches?.get(item.jobId)}/>}
                 {section.key==="createdJobs"&&item.jobId&&ownerId&&item.applicantCount!==undefined?<JobApplicantsButton jobId={item.jobId} title={item.title} viewerId={ownerId} count={item.applicantCount}/>:null}
                 {section.key === "createdJobs" ? <EventStatus status={item.status} className="mt-torch-8 block torch-wide:hidden"/> : null}
               </div>
@@ -223,8 +226,13 @@ export async function OwnProfileTabContent({ supabase, ownerId, profileType, bas
   supabase: SupabaseClient<Database>; ownerId: string; profileType: OwnProfileType; baseHref: string; selection: ProfileTabSelection;
 }) {
   let data: OwnProfileTabData | null;
+  let matches: Map<string,JobMatch> | undefined;
   try {
     data = await getOwnProfileTabData(supabase, ownerId, profileType, selection);
+    if(data && profileType==="professional" && selection.tab==="jobs"){
+      const ids=data.sections.flatMap(section=>section.items.flatMap(item=>item.href && item.jobId ? [item.jobId] : []));
+      matches=await readJobMatches(supabase,{profileType,profileId:ownerId},ids);
+    }
   } catch {
     return <PublicProfileSectionCard title="This section couldn’t load">
       <p role="alert" className="text-sm text-weldoo-muted">Please try again. Your profile is still available.</p>
@@ -232,5 +240,5 @@ export async function OwnProfileTabContent({ supabase, ownerId, profileType, bas
     </PublicProfileSectionCard>;
   }
   if (!data) return <PublicProfileSectionCard title="Private profile section"><p className="text-sm text-weldoo-muted">This section is available to the active profile owner.</p></PublicProfileSectionCard>;
-  return <OwnProfileTabView ownerId={ownerId} baseHref={baseHref} selection={selection} data={data} />;
+  return <OwnProfileTabView matches={matches} ownerId={ownerId} baseHref={baseHref} selection={selection} data={data} />;
 }

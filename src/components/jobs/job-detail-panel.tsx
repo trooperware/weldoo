@@ -1,3 +1,5 @@
+import {JobMatchIndicator} from "@/components/jobs/job-match";
+import type {JobMatch} from "@/lib/jobs/matching";
 import { JobDetailLogo } from "@/components/jobs/job-detail-logo";
 import Link from 'next/link';
 import type {ReactNode} from 'react';
@@ -108,11 +110,13 @@ function DetailPill({
 }
 
 export function JobDetailPanel({
+  match,
   application,
   auth,
   isSaved,
   job,
 }: {
+  match?:JobMatch;
   application: { created_at: string; status: string } | null;
   auth?: Awaited<ReturnType<typeof getAppShellIdentity>>;
   isSaved: boolean;
@@ -142,6 +146,7 @@ export function JobDetailPanel({
 
       </div>
 
+      <JobMatchIndicator detail match={match}/>
       <h2 className="mb-torch-8 text-2xl torch-mobile:text-size-title torch-mobile:leading-torch-1-2 font-extrabold leading-torch-1-2 tracking-[-0.4px] text-weldoo-ink">
         {job.title}
       </h2>
