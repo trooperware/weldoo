@@ -85,7 +85,7 @@ function normalizeFilterValues(value?: string | string[]) {
     .filter(Boolean).slice(0,24) as string[];
 }
 
-function technicalFilterValues(value?: string | string[]) {
+function literalFilterValues(value?: string | string[]) {
   return [...new Set((Array.isArray(value) ? value : value ? [value] : []).map(item => item.trim()).filter(item => item.length > 0 && item.length <= 120 && !/[\u0000-\u001f]/.test(item)))].slice(0,24);
 }
 function includesText(value: string | null | undefined, filter?: string) {
@@ -132,16 +132,17 @@ export function parseJobFilters(params: {
 }): JobFilters {
   const contractTypes = normalizeFilterValues(params.contractType).filter(isContractType);
   const areas = normalizeFilterValues(params.area);
+  const locations = literalFilterValues(params.location);
   const workModes = normalizeFilterValues(params.workMode).filter(isWorkMode);
   const travel = normalizeFilter(params.travel);
 
   return {
     ...(jobsSalaryEnabled() ? { salaryBands: JOB_SALARY_BANDS.filter(band => (Array.isArray(params.salary) ? params.salary : [params.salary]).includes(band.value)).map(band => band.value) } : {}),
     ...(jobsTechnicalEnabled() ? {
-      roles: technicalFilterValues(params.role),
-      welderTypes: technicalFilterValues(params.welderType),
-      positions: technicalFilterValues(params.position),
-      inspectionMethods: technicalFilterValues(params.inspection),
+      roles: literalFilterValues(params.role),
+      welderTypes: literalFilterValues(params.welderType),
+      positions: literalFilterValues(params.position),
+      inspectionMethods: literalFilterValues(params.inspection),
     } : {}),
     page: Math.min(10000,Math.max(1,Number.parseInt(normalizeFilter(params.page) ?? "1",10)||1)),
     processes: [...new Set(normalizeFilterValues(params.process))],
@@ -150,9 +151,7 @@ export function parseJobFilters(params: {
     company: normalizeFilter(params.company),
     contractTypes: contractTypes.length ? [...new Set(contractTypes)] : undefined,
     experienceLevel: normalizeFilter(params.experience),
-    locations: normalizeFilterValues(params.location).length
-      ? [...new Set(normalizeFilterValues(params.location))]
-      : undefined,
+    locations: locations.length ? locations : undefined,
     query: normalizeFilter(params.q),
     travelRequired: travel === "true" || travel === "false" ? travel : undefined,
     workModes: workModes.length ? [...new Set(workModes)] : undefined,
