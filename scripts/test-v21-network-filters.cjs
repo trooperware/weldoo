@@ -6,7 +6,7 @@ for (const ext of ['.ts', '.tsx']) require.extensions[ext] = (m, f) => m._compil
 const { id, owner, stamp, tables, client, reads, setFailure } = require('./test-support/network-directory-client.cjs');
 function AppShell() {}
 Module._load = function (name, ...args) {
-  if (name === '@/lib/supabase/server') return { createSupabaseServerClient: async () => client() };
+  if (name === '@/lib/supabase/server') return { createSupabaseServerClient: async () => ({...client(),auth:{getClaims:async()=>({data:null,error:null})}}) };
   if (name === '@/lib/auth/session') return { get getAppShellIdentity(){return this.getAppShellAuth},getAppShellAuth: async () => undefined };
   if (name === '@/components/app/app-shell') return { AppShell };
   return load.call(this, name, ...args);
@@ -39,6 +39,8 @@ function find(tree, name) { if (!tree || typeof tree !== 'object') return []; if
   const parsed = parseNetworkFilters(params); assert.equal(parsed.invalid, false); assert.equal(activeNetworkFilterCount(parsed.filters), 6); assert.deepEqual(parsed.filters.material, ['Custom alloy, with comma', 'Quote " and \\ slash']);
   assert.equal(parseNetworkFilters({ role: ['welder', 'welder'] }).filters.role.length, 1);
   for (const invalid of [{ role: 'Welding Engineer' }, { material: ['X'.repeat(501)] }, { material: Array.from({ length: 25 }, (_, i) => 'm' + i) }, { availability: 'verified' }, { experience: 'NaN' }]) assert.equal(parseNetworkFilters(invalid).invalid, true);
+  assert.deepEqual(parseNetworkFilters({type:['company','training_provider']}).filters.type,['company','training_provider']);
+  assert.equal((await search({type:['company','training_provider']})).totalCount,(await search({type:'company'})).totalCount+(await search({type:'training_provider'})).totalCount);
   assert.equal(NETWORK_FILTER_GROUPS.length, 6);
   console.log('PASS six groups: OR within/AND between, literal legacy/custom values, role-position separation, V23 includes skill OR certification without changing profile declarations, lossless multi-value URL and invalid input');
 

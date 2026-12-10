@@ -17,4 +17,18 @@ async function addEventCovers(review){
  }}}}
  return{assets,storage,client(actor,options={}){return{...review.client(actor,options),storage:storage(actor,options)}}};
 }
-module.exports={addEventCovers};
+async function addOrganisationEventSchema(review) {
+ const migrate = name => review.db.exec(fs.readFileSync('src/db/migrations/' + name + '.sql', 'utf8'));
+ await review.db.exec('create role service_role bypassrls');
+ await migrate('0023_academy_management_access');
+ const media = await addEventCovers(review);
+ for (const migration of [
+  '0025_event_audience_expectations', '0026_event_agenda_speakers', '0027_event_address',
+  '0034_academy_discovery', '0044_event_agenda_details_v23', '0045_event_speaker_photos_v23',
+  '0046_event_visibility_v23', '0059_academy_course_program', '0060_academy_curriculum',
+  '0062_academy_course_assets', '0063_academy_lesson_images', '0064_academy_course_authoring',
+  '0065_academy_course_visibility', '0079_event_agenda_slots', '0080_company_events',
+ ]) await migrate(migration);
+ return media;
+}
+module.exports={addEventCovers, addOrganisationEventSchema};

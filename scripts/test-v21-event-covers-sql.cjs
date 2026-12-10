@@ -7,8 +7,7 @@ let activeClient;
 Module._load=function(n,...a){if(n==='@/lib/supabase/server')return{createSupabaseServerClient:async()=>activeClient};return load.call(this,n,...a)};
 (async()=>{
  const r=await require('./test-support/events-db.cjs').createEventsDb(),{db,ids}=r;
- await db.exec(fs.readFileSync(root+'/src/db/migrations/0023_academy_management_access.sql','utf8'));
- const media=await require('./test-support/event-covers-db.cjs').addEventCovers(r);
+ const media=await require('./test-support/event-covers-db.cjs').addOrganisationEventSchema(r);
  const upload=require(root+'/src/app/api/events/covers/route.ts').POST,get=require(root+'/src/app/api/events/covers/[ownerId]/[assetName]/route.ts').GET,create=require(root+'/src/app/api/events/route.ts').POST,edit=require(root+'/src/app/api/training-provider/academy/route.ts').POST;
  const status=require(root+'/src/app/api/training-provider/academy/[courseEventId]/status/route.ts').PATCH;
  const png=await sharp({create:{width:1800,height:900,channels:3,background:'#153d52'}}).png().toBuffer();
@@ -21,8 +20,16 @@ Module._load=function(n,...a){if(n==='@/lib/supabase/server')return{createSupaba
  const patch=(id,action)=>status(new Request('http://local/status',{method:'PATCH',body:JSON.stringify({action}),headers:{'Content-Type':'application/json'}}),{params:Promise.resolve({courseEventId:id})});
  try{
   process.env.WELDOO_EVENT_COVERS_V21_ENABLED='true';process.env.WELDOO_EVENTS_DISCOVERY_V21_ENABLED='true';
-  for(const[actor,expected]of [[null,401],[ids.professional,403],[ids.company,403],[ids.inactive,403]]){activeClient=media.client(actor);assert.equal((await up()).status,expected)}
-  activeClient=media.client(ids.training_provider);assert.equal((await up(file(),ids.company)).status,409);
+  for(const[actor,expected]of [[null,401],[ids.professional,403],[ids.inactive,403]]){activeClient=media.client(actor);assert.equal((await up()).status,expected)}
+  activeClient=media.client(ids.company);
+  const companyUpload=await up(file(),ids.company);
+  assert.equal(companyUpload.status,200);
+  const companyCover=(await companyUpload.json()).path;
+  assert.ok(companyCover.startsWith(ids.company+'/'));
+  assert.equal((await read(companyCover)).status,200);
+  activeClient=media.client(ids.training_provider);
+  assert.equal((await read(companyCover)).status,404);
+  assert.equal((await up(file(),ids.company)).status,409);
   for(const asset of [file(Buffer.from('<svg/>'),'image/svg+xml'),file(Buffer.from('not a photo'),'image/png'),file(png,'image/jpeg'),file(Buffer.alloc(3145729),'image/png'),file(await sharp({create:{width:12001,height:1,channels:3,background:'red'}}).png().toBuffer())])assert.equal((await up(asset)).status,400);
   const duplicated=new FormData();duplicated.append('cover',file());duplicated.append('cover',file());assert.equal((await upload(new Request('http://local/upload',{method:'POST',body:duplicated}))).status,400);
   activeClient=media.client(ids.training_provider,{failUpload:true});assert.equal((await up()).status,503);activeClient=media.client(ids.training_provider);
@@ -53,5 +60,5 @@ Module._load=function(n,...a){if(n==='@/lib/supabase/server')return{createSupaba
   const checks=await admin(fs.readFileSync(root+'/src/db/checks/0024_event_covers_preflight.sql','utf8'));assert.ok(checks.rows.every(x=>x.passed),JSON.stringify(checks.rows));
   console.log('PASS flag-off compatibility and all 0024 preflight checks; no remote writes');
  }finally{delete process.env.WELDOO_EVENT_COVERS_V21_ENABLED;delete process.env.WELDOO_EVENTS_DISCOVERY_V21_ENABLED;await r.idle();await db.close()}
- const legacy=await require('./test-support/profile-tabs-db.cjs').createReviewDb();try{await legacy.db.exec(fs.readFileSync(root+'/src/db/migrations/0023_academy_management_access.sql','utf8'));const oldMedia=await require('./test-support/event-covers-db.cjs').addEventCovers(legacy);activeClient=oldMedia.client(legacy.ids.training_provider);process.env.WELDOO_EVENT_COVERS_V21_ENABLED='true';const uploaded=await up();assert.equal(uploaded.status,200);const oldPath=(await uploaded.json()).path;const response=await create(form({coverPath:oldPath,status:'published',startDate:'2026-11-24'}));assert.equal(response.status,200);const oldReceipt=await response.json();const listing=await require(root+'/src/lib/academy/queries.ts').getEventsListing(oldMedia.client(null),{});assert.equal(listing.items.find(item=>item.id===oldReceipt.courseEventId).cover_path,oldPath);console.log('PASS 0024 with legacy Events listing and no optional migration 0022');}finally{delete process.env.WELDOO_EVENT_COVERS_V21_ENABLED;await legacy.idle();await legacy.db.close()}
+ const legacy=await require('./test-support/profile-tabs-db.cjs').createReviewDb();try{await legacy.db.exec(fs.readFileSync(root+'/src/db/migrations/0023_academy_management_access.sql','utf8'));const oldMedia=await require('./test-support/event-covers-db.cjs').addEventCovers(legacy);activeClient=oldMedia.client(legacy.ids.training_provider);process.env.WELDOO_EVENT_COVERS_V21_ENABLED='true';const uploaded=await up();assert.equal(uploaded.status,200);const oldPath=(await uploaded.json()).path;const response=await create(form({coverPath:oldPath,status:'published',startDate:new Date(Date.now()+7*86400000).toISOString().slice(0,10)}));assert.equal(response.status,200);const oldReceipt=await response.json();const listing=await require(root+'/src/lib/academy/queries.ts').getEventsListing(oldMedia.client(null),{});assert.equal(listing.items.find(item=>item.id===oldReceipt.courseEventId).cover_path,oldPath);console.log('PASS 0024 with legacy Events listing and no optional migration 0022');}finally{delete process.env.WELDOO_EVENT_COVERS_V21_ENABLED;await legacy.idle();await legacy.db.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

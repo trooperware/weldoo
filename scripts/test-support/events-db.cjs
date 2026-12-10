@@ -11,6 +11,7 @@ async function createEventsDb(){
    query.then=(resolve,reject)=>then.call(query,v=>v).catch(e=>({data:null,error:{code:e.code,message:e.message}})).then(resolve,reject);
    return query;
   },rpc(name,args){
+   if(name==='events_starting_page')return Promise.resolve({data:null,error:{code:'PGRST202'}});
    if(name!=='events_discovery_page')return original.rpc(name,args);
    if(options.failRpc)return Promise.resolve({data:null,error:{message:'Controlled discovery read failure'}});
    options.log?.push({rpc:name,args});

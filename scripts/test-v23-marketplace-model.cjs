@@ -9,5 +9,5 @@ assert.ok(matchesTechnicalFilters(p,{current:['201–250 A'],technology:['Invert
 assert.equal(matchesTechnicalFilters(p,{current:['>300 A']}),false);
 assert.equal(matchesTechnicalFilters(p,{technology:['Pulse'],material:['Steel']}),false);
 assert.ok(matchesTechnicalFilters(p,{technology:['Pulse','Inverter']}));
-assert.ok(matchesTechnicalFilters({...p,subcategory:'TIG welding machines'},{technology:['Pulse']}));
+assert.equal(matchesTechnicalFilters({...p,subcategory:'TIG welding machines'},{technology:['Pulse']}),false);
 console.log('PASS schema, category/subcategory, blank spec, image limit, strict owner rejection, AND across groups / OR within groups, current ranges, multi-value materials, unrelated subcategory reset.');
