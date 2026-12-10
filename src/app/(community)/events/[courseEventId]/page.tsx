@@ -131,16 +131,14 @@ function IconExternal({ className = "h-4 w-4" }: { className?: string }) {
 
 function InfoRow({ icon, label, value }: { icon: ReactNode; label: string; value: ReactNode }) {
   return (
-    <div className="flex items-start gap-torch-12 text-size-ui text-weldoo-ink">
-      <span className="mt-torch-2 flex h-4 w-4 shrink-0 items-center justify-center text-weldoo-muted">
-        {icon}
-      </span>
-      <div className="min-w-0 [overflow-wrap:anywhere]">
-        <dt className="mb-torch-2 text-size-badge font-bold uppercase tracking-[0.06em] text-weldoo-muted">
-          {label}
-        </dt>
-        <dd className="font-medium leading-torch-1-4">{value}</dd>
-      </div>
+    <div className="relative min-w-0 pl-[28px] text-size-ui text-weldoo-ink [overflow-wrap:anywhere]">
+      <dt className="mb-torch-2 text-size-badge font-bold uppercase tracking-[0.06em] text-weldoo-muted">
+        <span aria-hidden="true" className="absolute left-0 top-0 mt-torch-2 flex h-4 w-4 items-center justify-center">
+          {icon}
+        </span>
+        {label}
+      </dt>
+      <dd className="font-medium leading-torch-1-4">{value}</dd>
     </div>
   );
 }

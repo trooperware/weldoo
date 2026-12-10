@@ -187,10 +187,9 @@ export default async function JobDetailPage({ params, searchParams }: JobDetailP
                 </div>
               </div>
             </div>
-    
+            <JobMatchIndicator match={match}/>
           </div>
 
-          <JobMatchIndicator match={match}/>
           <h1 className="mb-torch-8 text-2xl torch-mobile:text-size-title torch-mobile:leading-torch-1-2 font-extrabold leading-torch-1-2 tracking-[-0.4px] text-weldoo-ink">
             {job.title}
           </h1>

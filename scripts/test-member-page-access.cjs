@@ -47,3 +47,11 @@ test('invalid claims and missing configuration cannot expose pages',async()=>{
 test('unauthenticated POST does not replay its body to login',async()=>{
  assert.equal((await updateSupabaseSession(req('/settings',{method:'POST',body:'test'}))).status,303);
 });
+test('APIs without a sign-in cookie are refused before reading any data',()=>{
+ const {apiRequiresSession,hasSessionCookie}=require(root+'/src/lib/auth/page-access.ts');
+ for(const path of ['/api/feed','/api/network','/api/events/calendar'])assert.equal(apiRequiresSession(path),true,path);
+ for(const path of ['/auth/callback','/site-access','/api/dev/health'])assert.equal(apiRequiresSession(path),false,path);
+ for(const name of ['sb-abc-auth-token','sb-abc-auth-token.0'])assert.equal(hasSessionCookie([{name}]),true,name);
+ for(const name of ['sb-abc-auth-token-code-verifier','weldoo-site-access'])assert.equal(hasSessionCookie([{name}]),false,name);
+ assert.equal(hasSessionCookie([]),false);
+});

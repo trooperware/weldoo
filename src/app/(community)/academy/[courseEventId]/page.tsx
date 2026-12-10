@@ -34,7 +34,7 @@ function CourseIcon({kind}:{kind:"calendar"|"clock"|"location"|"people"}) {
  return <svg aria-hidden="true" className="mt-torch-2 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[kind]}</svg>;
 }
 function InfoRow({label,children}:{label:string;children:ReactNode}) {
- return <div className="flex min-w-0 items-start gap-torch-12"><span className="text-weldoo-muted"><CourseIcon kind={label==="Date"?"calendar":label==="Time"||label==="Duration"?"clock":label==="Location"?"location":"people"}/></span><div className="min-w-0"><dt className="mb-torch-4 text-size-badge font-bold uppercase tracking-[0.06em] text-weldoo-muted">{label}</dt><dd className="text-size-ui font-medium leading-torch-1-4 text-weldoo-ink [overflow-wrap:anywhere]">{children}</dd></div></div>;
+ return <div className="relative min-w-0 pl-[28px]"><dt className="mb-torch-4 text-size-badge font-bold uppercase tracking-[0.06em] text-weldoo-muted"><span className="absolute left-0 top-0"><CourseIcon kind={label==="Date"?"calendar":label==="Time"||label==="Duration"?"clock":label==="Location"?"location":"people"}/></span>{label}</dt><dd className="text-size-ui font-medium leading-torch-1-4 text-weldoo-ink [overflow-wrap:anywhere]">{children}</dd></div>;
 }
 function Section({title,children}:{title:string;children:ReactNode}) {
  return <section className="min-w-0"><h2 className="mb-torch-14 text-size-section-title font-bold tracking-[-0.2px] text-weldoo-ink">{title}</h2>{children}</section>;

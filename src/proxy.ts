@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { apiRequiresSession, hasSessionCookie } from "@/lib/auth/page-access";
 import { updateSupabaseSession } from "@/lib/supabase/middleware";
 import { responseCacheControl } from "@/lib/response-cache";
 import { enforceSiteAccess } from "@/lib/site-access";
@@ -7,6 +8,10 @@ import { enforceSiteAccess } from "@/lib/site-access";
 export async function proxy(request: NextRequest) {
   const gate = await enforceSiteAccess(request);
   if (gate) return gate;
+  if (apiRequiresSession(request.nextUrl.pathname) && !hasSessionCookie(request.cookies.getAll())) {
+    return NextResponse.json({ message: "Sign in to continue.", status: "error" },
+      { status: 401, headers: { "Cache-Control": "private, no-store" } });
+  }
   const response = (request.nextUrl.pathname.startsWith("/api/") || request.nextUrl.pathname === "/_next/image")
     ? NextResponse.next()
     : await updateSupabaseSession(request);
