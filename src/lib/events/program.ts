@@ -11,12 +11,15 @@ function jsonRows(value: unknown) {
 }
 export function eventAgendaDetailsEnabled() { return process.env.WELDOO_EVENT_AGENDA_V23_ENABLED === "true"; }
 const agendaTime = z.string().trim().refine(value => !value || /^([01]\d|2[0-3]):[0-5]\d$/.test(value), "Use a valid time (HH:MM).");
+const instant=z.string().datetime().optional();
 export const agendaSlotSchema = z.strictObject({
+  startUtc:instant, endUtc:instant,
   startTime: agendaTime, endTime: agendaTime,
   description: z.string().trim().max(2000).optional(),
 });
 export type AgendaSlot = z.infer<typeof agendaSlotSchema>;
 const day = z.strictObject({
+  startUtc:instant, endUtc:instant,
   slots: z.array(agendaSlotSchema).min(1).optional(),
   title: z.string().trim().min(1, "Give every agenda day a title, or remove the empty day.").max(180, "Day titles must be 180 characters or less."),
   timeRange: z.string().trim().max(80, "Time ranges must be 80 characters or less."),

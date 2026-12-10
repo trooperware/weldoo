@@ -1,3 +1,4 @@
+import {requestZone} from '@/lib/time/request-zone';
 import {currentFreemium} from "@/lib/plans/freemium";
 import {PremiumFeature} from "@/components/plans/freemium";
 import {notFound,redirect} from 'next/navigation';
@@ -20,6 +21,6 @@ export default async function WebinarRoomPage({params,searchParams}:{params:Prom
  const phase=webinarPhase(item.starts_at,item.ends_at,Date.now());
  const room=webinarRoomUrl(item.online_url,process.env.NODE_ENV==='development');
  if(phase!=='live'||!room)redirect(leaveHref);
- const schedule=courseSchedule(item.starts_at,item.ends_at);
+ const schedule=courseSchedule(item.starts_at,item.ends_at,await requestZone());
  return <><WebinarRoomV23 title={item.title} schedule={[schedule.date,schedule.time].filter(Boolean).join(' · ')} roomUrl={room} leaveHref={leaveHref} endsAt={item.ends_at}/></>;
 }

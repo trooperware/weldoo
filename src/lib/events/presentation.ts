@@ -6,20 +6,20 @@ function validDate(value: string | null) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-// No event time zone is stored yet. UTC keeps server and browser dates identical.
-export function getEventDatePresentation(startValue: string | null, endValue: string | null) {
+// End midnight is exclusive when displaying a date range.
+export function getEventDatePresentation(startValue: string | null, endValue: string | null, timeZone="UTC") {
   const start = validDate(startValue);
   const end = validDate(endValue);
   if (!start) return { label: "Date TBC", day: "--", month: "TBC" };
   const compact = (date: Date) => new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC",
+    day: "2-digit", month: "2-digit", year: "numeric", timeZone,
   }).format(date).replaceAll("/", ".");
   const first = compact(start);
   const last = end && end > start ? compact(new Date(end.getTime() - 1)) : first;
   return {
     label: first === last ? first : `${first} – ${last}`,
-    day: new Intl.DateTimeFormat("en", { day: "2-digit", timeZone: "UTC" }).format(start),
-    month: new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" }).format(start),
+    day: new Intl.DateTimeFormat("en", { day: "2-digit", timeZone }).format(start),
+    month: new Intl.DateTimeFormat("en", { month: "short", timeZone }).format(start),
   };
 }
 

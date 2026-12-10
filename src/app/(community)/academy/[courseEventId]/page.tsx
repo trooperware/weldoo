@@ -1,3 +1,4 @@
+import {requestZone} from '@/lib/time/request-zone';
 import {currentFreemium} from "@/lib/plans/freemium";
 import {PremiumLink,PremiumFeature} from "@/components/plans/freemium";
 import {sanitizeCurriculum} from '@/lib/academy/lesson-content';
@@ -63,7 +64,7 @@ export default async function AcademyDetailPage({params,searchParams}:Props) {
  return <><CoursePlayerV23 key={item.id} courseId={item.id} title={item.title} chapters={sanitizeCurriculum(parsed.data,process.env.NODE_ENV==='development')} navigation={navigation} viewerId={eligible?auth?.profileId:undefined} initialCompleted={progress.data?(progress.data as {lesson_id:string}[]).map(row=>row.lesson_id):[]} progressError={Boolean(progress.error)}/></>;
  }
  const states=eligible&&auth?await readAcademyActionState(await createSupabaseServerClient(),item.id,auth.profileId):{saved:false,interested:false};
- const schedule=courseSchedule(item.starts_at,item.ends_at),webinar=item.type==="webinar";
+ const schedule=courseSchedule(item.starts_at,item.ends_at,await requestZone()),webinar=item.type==="webinar";
  const online=item.type==="online_course"||webinar;
  const location=online?"Online":item.location?.trim()||item.provider?.location?.trim()||"Location TBC";
  const price=item.price_text?.trim()||"Price TBC";
@@ -81,7 +82,7 @@ export default async function AcademyDetailPage({params,searchParams}:Props) {
  if(academyCatalogEnabled()&&(item.type==='in_person_course'||item.type==='workshop')){
  const client=await createSupabaseServerClient();const {data,error}=await client.rpc('academy_catalog_metadata' as never,{course_ids:[item.id]} as never);
  const metrics=!error&&Array.isArray(data)?data as Array<{registered_count?:number|null}>:[];
- return <><InPersonCourseV23 free={free} item={item} navigation={navigation} saved={states.saved} eligible={eligible} viewerId={auth?.profileId} signInHref={signInHref} registeredCount={metrics[0]?.registered_count??null}/></>;
+ return <><InPersonCourseV23 zone={await requestZone()} free={free} item={item} navigation={navigation} saved={states.saved} eligible={eligible} viewerId={auth?.profileId} signInHref={signInHref} registeredCount={metrics[0]?.registered_count??null}/></>;
  }
  const own=eligible&&auth?.profileType==="training_provider"&&auth.publicProfileHref===`/training-providers/${item.provider?.id}`;
  const gradient=webinar?"from-[var(--torch-night)] via-weldoo-indigo to-[var(--torch-sky)]":online?"from-[var(--torch-night)] to-weldoo-indigo":"from-[var(--torch-ink)] to-[var(--torch-night)]";

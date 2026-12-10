@@ -1,3 +1,4 @@
+import {localFields} from '../time/local';
 import { EVENT_COUNTRY_NAMES, EVENT_LANGUAGE_NAMES } from "@/lib/events/catalog";
 export type EventDiscoveryFilters = {
   query?: string; location?: string; topic?: string;
@@ -25,7 +26,7 @@ export function isDate(value: string) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 export function currentMonth(now = new Date()) { return now.toISOString().slice(0, 7); }
-export function parseEventSelection(params: Record<string, string | string[] | undefined>, now = new Date()): EventSelection {
+export function parseEventSelection(params: Record<string, string | string[] | undefined>, now = new Date(),zone="UTC"): EventSelection {
   let invalid = false;
   const read = (key: string, max = 120) => {
     const raw = params[key];
@@ -53,7 +54,7 @@ export function parseEventSelection(params: Record<string, string | string[] | u
   if (eventFilterValues(country).some(v => !COUNTRY_CODES.includes(v))) invalid = true;
   if (eventFilterValues(language).some(v => !EVENT_LANGUAGES.includes(v))) invalid = true;
   const filters: EventDiscoveryFilters = {query:read("q"),location:read("location",180),topic:read("topic",100),city:readMany("city"),country,language,from,to,startsOn,mode:mode as EventDiscoveryFilters["mode"]};
-  return { filters, view: view === "calendar" ? "calendar" : "grid", month: month && isDate(`${month}-01`) ? month : currentMonth(now), page: page && /^[1-9]\d{0,4}$/.test(page) ? Math.min(Number(page),10000) : 1, invalid };
+  return { filters, view: view === "calendar" ? "calendar" : "grid", month: month && isDate(`${month}-01`) ? month : localFields(now.toISOString(),zone).date.slice(0,7), page: page && /^[1-9]\d{0,4}$/.test(page) ? Math.min(Number(page),10000) : 1, invalid };
 }
 export function eventDiscoveryHref(selection: Pick<EventSelection,"filters"|"view"|"month"|"page">) {
   const params = new URLSearchParams();

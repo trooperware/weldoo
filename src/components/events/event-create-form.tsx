@@ -1,6 +1,7 @@
 "use client";
 
-import { eventEditValues,eventEditFormData } from "@/lib/events/edit-values";
+import {useViewerZone} from '@/components/app/viewer-zone';
+import { eventEditValues,eventEditFormData,eventValuesToUtc } from "@/lib/events/edit-values";
 import type { TrainingProviderCourseEvent } from "@/lib/academy/provider-management";
 import { EVENT_FORM_COUNTRIES, EVENT_FORM_LANGUAGES } from "@/lib/events/form-options";
 
@@ -46,9 +47,10 @@ function Tags({ name, value, custom, onCustom, onChange, error }: { name: "topic
   </fieldset>;
 }
 
-export function EventCreateForm({ viewerId, metadataEnabled, platformEnabled = false, locationEnabled = false, agendaDetailsEnabled=false, speakerPhotosEnabled=false, programEnabled = false, contentEnabled = false, coversEnabled = false, returnHref, editItem, onCancel, onSaved, onBusyChange }: { editItem?:TrainingProviderCourseEvent; onCancel?:()=>void; onSaved?:()=>void; onBusyChange?:(busy:boolean)=>void; provider: TrainingProviderForAcademy; viewerId: string; metadataEnabled: boolean; platformEnabled?: boolean; locationEnabled?: boolean; agendaDetailsEnabled?:boolean; speakerPhotosEnabled?:boolean; programEnabled?: boolean; contentEnabled?: boolean; coversEnabled?: boolean; returnHref: string; returnLabel: string }) {
+function EventCreateEditor({ viewerId, metadataEnabled, platformEnabled = false, locationEnabled = false, agendaDetailsEnabled=false, speakerPhotosEnabled=false, programEnabled = false, contentEnabled = false, coversEnabled = false, returnHref, editItem, onCancel, onSaved, onBusyChange }: { editItem?:TrainingProviderCourseEvent; onCancel?:()=>void; onSaved?:()=>void; onBusyChange?:(busy:boolean)=>void; provider: TrainingProviderForAcademy; viewerId: string; metadataEnabled: boolean; platformEnabled?: boolean; locationEnabled?: boolean; agendaDetailsEnabled?:boolean; speakerPhotosEnabled?:boolean; programEnabled?: boolean; contentEnabled?: boolean; coversEnabled?: boolean; returnHref: string; returnLabel: string }) {
+  const zone=useViewerZone();
   const router = useRouter();
-  const [values, setValues] = useState(() => editItem?eventEditValues(editItem):initialValues());
+  const [values, setValues] = useState(() => editItem?eventEditValues(editItem,zone):initialValues());
   const [topicDraft, setTopicDraft] = useState("");
   const [notice, setNotice] = useState<{ message: string; errors?: EventCreateFieldErrors } | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
@@ -84,13 +86,15 @@ export function EventCreateForm({ viewerId, metadataEnabled, platformEnabled = f
     const button = (event.nativeEvent as SubmitEvent).submitter;
     const status = button instanceof HTMLButtonElement && button.value === "published" ? "published" : "draft";
     const input: EventCreateValues = { ...values, eventPlatform: platformEnabled && values.mode === "virtual" ? values.eventPlatform : "", status, topics: list(`${values.topics},${topicDraft}`).join(", "), weldingProcesses: values.weldingProcesses, onlineUrl: values.mode === "virtual" ? values.onlineUrl : "", externalRegistrationUrl: values.mode === "in_person" ? values.externalRegistrationUrl : "", location: values.mode === "virtual" ? "Online" : values.location, eventAddress: values.mode === "in_person" ? values.eventAddress : "", eventCountry: values.mode === "in_person" ? values.eventCountry : "", eventCity: values.mode === "in_person" ? values.eventCity : "" };
-    const parsed = eventCreateSchema.safeParse(input);
+    let utc:EventCreateValues;
+    try{utc=eventValuesToUtc(input,zone,editItem);}catch(e){setNotice({message:e instanceof Error?e.message:"Review the schedule."});return;}
+    const parsed = eventCreateSchema.safeParse(utc);
     if (!parsed.success) { setNotice({ message: "Review the highlighted fields.", errors: eventCreateErrors(parsed.error) }); return; }
     inFlight.current = true; setPending(true); setNotice(null);
     try {
       requestId.current ??= crypto.randomUUID();
-      const body = editItem?eventEditFormData(input,editItem):new FormData();
-      if(!editItem)for (const [key, value] of Object.entries(input)) body.set(key, value);
+      const body = editItem?eventEditFormData(utc,editItem):new FormData();
+      if(!editItem)for (const [key, value] of Object.entries(utc)) body.set(key, value);
       const response = await fetch(editItem?"/api/training-provider/academy":"/api/events", { method: "POST", body, headers: { "X-Weldoo-Viewer": viewerId, "X-Weldoo-Event-Request": requestId.current } });
       const payload: unknown = await response.json().catch(() => null);
       if(editItem&&response.ok&&z.object({status:z.literal("success"),courseEventId:z.literal(editItem.id)}).safeParse(payload).success){setDirty(false);onSaved?.();router.refresh();return;}
@@ -139,7 +143,7 @@ export function EventCreateForm({ viewerId, metadataEnabled, platformEnabled = f
           <Input {...bind("startTime", "Start time")} type="time"/>
           <Input {...bind("endTime", "End time")} type="time"/>
         </div>
-        <p className="text-xs leading-torch-1-4 text-weldoo-muted">Times use UTC.</p>
+        <p className="text-xs leading-torch-1-4 text-weldoo-muted">Times are shown in {zone}.</p>
         <div className="grid min-w-0 grid-cols-2 gap-torch-12"><Input {...bind("capacity")} min={1} max={2147483647} type="number" placeholder="e.g. 50"/><Input {...bind("priceText")} maxLength={80} placeholder="Free / €80"/></div>
         <Select {...bind("eventLanguage")} disabled={!metadataEnabled} title={metadataEnabled ? undefined : "Event languages are not available yet."}><option value="">Select…</option>{EVENT_FORM_LANGUAGES.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}<option disabled title="Other languages are not available yet." value="other">Other</option></Select>
         {values.mode === "in_person" ? <>
@@ -149,7 +153,7 @@ export function EventCreateForm({ viewerId, metadataEnabled, platformEnabled = f
           {locationEnabled ? <EventMapPreview address={values.eventAddress} city={metadataEnabled ? values.eventCity : ""} country={metadataEnabled ? values.eventCountry : ""}/> : null}
         </> : <div className="space-y-torch-16">{platformEnabled ? <EventPlatformField value={values.eventPlatform} onChange={value => change("eventPlatform", value)} virtual error={notice?.errors?.eventPlatform}/> : null}<div><Input {...bind("onlineUrl", "Meeting URL")} maxLength={500} placeholder="https://…" type="url"/><p className="mt-torch-6 text-xs text-weldoo-muted">Required to publish a virtual event.</p></div></div>}
         {values.mode === "in_person" ? <Input {...bind("externalRegistrationUrl", "Registration URL")} maxLength={500} placeholder="https://your-registration-page.com" type="url"/> : null}
-        {programEnabled ? <><EventAgendaDaysField multipleSlots={values.mode==="in_person"} initialDays={editItem?.agenda_days} detailsEnabled={agendaDetailsEnabled} onChange={value => change("agendaDays", value)} error={notice?.errors?.agendaDays}/><EventSpeakersField initialSpeakers={editItem?.speakers} viewerId={viewerId} photosEnabled={speakerPhotosEnabled} onBlockedChange={setSpeakerBlocked} onChange={value => change("speakers", value)} error={notice?.errors?.speakers}/></> : <div className="space-y-torch-20"><div><p className="torch-field-label">Agenda <span className="font-normal text-weldoo-muted">(optional)</span></p><button className="min-h-11 text-sm font-semibold text-weldoo-muted disabled:opacity-60" disabled title="Structured agenda is not available yet." type="button">+ Add day</button></div><div><p className="torch-field-label">Speakers <span className="font-normal text-weldoo-muted">(optional)</span></p><button className="min-h-11 text-sm font-semibold text-weldoo-muted disabled:opacity-60" disabled title="Event speakers are not available yet." type="button">+ Add speaker</button></div></div>}
+        {programEnabled ? <><EventAgendaDaysField multipleSlots={values.mode==="in_person"} initialDays={editItem?JSON.parse(values.agendaDays):undefined} detailsEnabled={agendaDetailsEnabled} onChange={value => change("agendaDays", value)} error={notice?.errors?.agendaDays}/><EventSpeakersField initialSpeakers={editItem?.speakers} viewerId={viewerId} photosEnabled={speakerPhotosEnabled} onBlockedChange={setSpeakerBlocked} onChange={value => change("speakers", value)} error={notice?.errors?.speakers}/></> : <div className="space-y-torch-20"><div><p className="torch-field-label">Agenda <span className="font-normal text-weldoo-muted">(optional)</span></p><button className="min-h-11 text-sm font-semibold text-weldoo-muted disabled:opacity-60" disabled title="Structured agenda is not available yet." type="button">+ Add day</button></div><div><p className="torch-field-label">Speakers <span className="font-normal text-weldoo-muted">(optional)</span></p><button className="min-h-11 text-sm font-semibold text-weldoo-muted disabled:opacity-60" disabled title="Event speakers are not available yet." type="button">+ Add speaker</button></div></div>}
 
       </fieldset>
       <div className="torch-create-actions mt-torch-20 flex flex-wrap items-center justify-between gap-torch-12">
@@ -161,3 +165,5 @@ export function EventCreateForm({ viewerId, metadataEnabled, platformEnabled = f
     <FeedDialog description="Your changes have not been saved. You can keep editing or leave this form." footer={<><Button onClick={() => setCancelOpen(false)} variant="ghost">Keep editing</Button><Button onClick={() => { setDirty(false); router.push(returnHref); }} variant="danger">Discard changes</Button></>} onOpenChange={setCancelOpen} open={cancelOpen} title="Leave event creation?"><p className="text-sm leading-torch-1-4 text-weldoo-slate">Keep editing to save a draft before leaving.</p></FeedDialog>
   </>;
 }
+
+export function EventCreateForm(props:React.ComponentProps<typeof EventCreateEditor>){const zone=useViewerZone();return <EventCreateEditor key={zone} {...props}/>;}

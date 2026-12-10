@@ -1,3 +1,4 @@
+import {requestZone} from '@/lib/time/request-zone';
 import {premiumResponse} from "@/lib/plans/freemium";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -34,7 +35,7 @@ export async function POST(request:Request,ctx:Context){
     if(!parsed.success)throw new MessageAccessError('Select between 1 and 8 different contacts.',400);
     const {supabase,actor,event}=await context(request,ctx);
     for(const recipient of parsed.data.recipients)await requireMessageRecipient(supabase,actor,recipient);
-    const message='📅 '+event.title+(event.starts_at?' · '+getEventDatePresentation(event.starts_at,event.ends_at).label:'')+(event.location?' · '+event.location:'');
+    const message='📅 '+event.title+(event.starts_at?' · '+getEventDatePresentation(event.starts_at,event.ends_at,await requestZone()).label:'')+(event.location?' · '+event.location:'');
     const results:{recipientId:string;state:'sent'|'not_sent'|'unconfirmed';conversationId?:string}[]=[];
     let stopped=false;
     for(const recipient of parsed.data.recipients){

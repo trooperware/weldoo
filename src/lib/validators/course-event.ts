@@ -44,7 +44,7 @@ function optionalInteger(value: unknown) {
 function optionalDate(value: unknown) {
   const normalized = emptyToUndefined(value);
   if (typeof normalized !== "string") return normalized;
-  // The editor explicitly uses UTC; never interpret datetime-local in the server's timezone.
+  // Current editors send absolute instants. Older API callers used UTC for offset-free values.
   if (!z.iso.datetime({ offset: true, local: true }).safeParse(normalized).success) return normalized;
   const date = new Date(/[Zz]$|[+-]\d{2}:\d{2}$/.test(normalized) ? normalized : normalized + "Z");
   return Number.isNaN(date.getTime()) ? normalized : date.toISOString();

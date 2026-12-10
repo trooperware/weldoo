@@ -6,6 +6,7 @@ import { useId } from "react";
 
 import { PublicProfileImage } from "@/components/profile/public-profile-image";
 import { eventDetailHref } from "@/lib/events/filters";
+import {useViewerZone} from '@/components/app/viewer-zone';
 import { getEventArtworkTheme, getEventDatePresentation, getEventLocation, isVirtualEvent } from "@/lib/events/presentation";
 import { EmptyState } from "@/components/ui";
 import type { AcademyItem } from "@/lib/academy/queries";
@@ -88,7 +89,8 @@ function EventArtwork({ id, title,compact=false }: { id: string; title: string;c
 
 export function EventCard({ item, returnHref,compact=false }: { item: AcademyItem; returnHref?: string;compact?:boolean }) {
   const location = getEventLocation(item);
-  const { label: dateLabel } = getEventDatePresentation(item.starts_at, item.ends_at);
+  const zone=useViewerZone();
+  const { label: dateLabel } = getEventDatePresentation(item.starts_at, item.ends_at,zone);
   const isVirtual = isVirtualEvent(item);
 
   return (

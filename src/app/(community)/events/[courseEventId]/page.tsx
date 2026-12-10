@@ -1,3 +1,6 @@
+import {requestZone} from '@/lib/time/request-zone';
+import {localAgenda} from '@/lib/time/agenda';
+import {courseSchedule} from '@/lib/academy/detail';
 import {FreemiumAlternative} from "@/components/plans/freemium";
 import { hasEventEnded } from "@/lib/events/expiry";
 import { eventFeedSharingEnabled, sharedEventPreview } from "@/lib/events/feed-sharing";
@@ -168,8 +171,10 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
   const eligible = Boolean(auth && auth.status === "active" && auth.onboardingCompleted && ["professional","company","training_provider"].includes(auth.profileType ?? ""));
   const states = eligible && auth ? await readEventActionState(await createSupabaseServerClient(),item.id,auth.profileId) : {saved:false,interested:false};
   const virtual = isVirtualEvent(item), location = getEventLocation(item);
-  const eventDate = getEventDatePresentation(item.starts_at, item.ends_at).label;
-  const dateRange = eventDate;
+  const zone=await requestZone();
+  const eventDate=getEventDatePresentation(item.starts_at,item.ends_at,zone).label;
+  const schedule=courseSchedule(item.starts_at,item.ends_at,zone);
+  const dateRange=schedule.time?eventDate+' · '+schedule.time:eventDate;
   const price = item.price_text?.trim() || "Price TBC";
   const agenda = item.agenda?.split(/\r?\n/).map(line=>line.trim()).filter(Boolean) ?? [];
   const tags = getTags(item);
@@ -201,7 +206,7 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
             <div className="min-w-0 space-y-torch-24 border-b border-weldoo-border-light px-torch-20 py-torch-24 torch-desktop:border-b-0 torch-desktop:border-r torch-desktop:px-torch-40 torch-desktop:py-torch-32">
               <section aria-labelledby="event-about"><h2 className="mb-torch-14 text-size-lead font-bold tracking-[-0.2px] text-weldoo-ink" id="event-about">About this event</h2><p className="whitespace-pre-line text-size-body-long leading-torch-1-6 text-weldoo-ink [overflow-wrap:anywhere]">{item.description}</p></section>
               {item.expectations?.length ? <section aria-labelledby="event-expectations"><h2 className="mb-torch-12 text-size-lead font-bold tracking-[-0.3px] text-weldoo-ink" id="event-expectations">What to expect</h2><ul className="space-y-torch-10">{item.expectations.map((point, index) => <li className="flex min-w-0 items-start gap-torch-12 text-size-body-long leading-torch-1-6 text-weldoo-ink" key={index}><span aria-hidden="true" className="mt-torch-2 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-weldoo-indigo/10 text-weldoo-indigo"><svg className="h-[11px] w-[11px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6"/></svg></span><span className="min-w-0 [overflow-wrap:anywhere]">{point}</span></li>)}</ul></section> : null}
-              <EventAgendaSection days={item.agenda_days} legacyAgenda={agenda}/>
+              <EventAgendaSection days={localAgenda(item.agenda_days??[],item.starts_at,zone)} zone={zone} legacyAgenda={agenda}/>
               <EventSpeakersSection speakers={item.speakers}/>
 
             </div>
@@ -211,7 +216,7 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
               <div className="torch-event-cta">
                 <FreemiumAlternative free={<button className="inline-flex min-h-12 w-full items-center justify-center gap-torch-8 rounded-xl bg-torch-gradient-indigo shadow-torch-cta px-torch-16 text-size-body font-bold text-white disabled:opacity-60" disabled={ended} data-premium="event" type="button"><IconExternal className="h-[17px] w-[17px] shrink-0"/>{virtual ? "Join event" : "Register now"}</button>}><button className="inline-flex min-h-12 w-full items-center justify-center gap-torch-8 rounded-xl bg-torch-gradient-indigo shadow-torch-cta px-torch-16 text-size-body font-bold text-white disabled:opacity-60" disabled title="Event registration is not available yet." type="button"><IconExternal className="h-[17px] w-[17px] shrink-0"/>{virtual ? "Join event" : "Register now"}</button></FreemiumAlternative>
                 {ended ? <CourseSaveButton compactMobile courseEventId={item.id} initialSaved={Boolean(states.saved)} itemLabel="event" signedIn={false}/> : eligible&&auth ? states.saved===null ? <div role="status"><p className="text-sm text-weldoo-slate">Could not load your saved status.</p><a className="inline-flex min-h-11 items-center text-sm font-semibold text-weldoo-indigo" href={selfHref}>Reload actions</a></div> : <CourseSaveButton compactMobile courseEventId={item.id} initialSaved={states.saved} itemLabel="event" key={`save:${item.id}:${auth.profileId}`} signedIn viewerId={auth.profileId}/> : !auth ? <Link className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-weldoo-indigo px-torch-16 text-sm font-semibold text-weldoo-indigo" href={signInHref}>Save event</Link> : !auth.onboardingCompleted ? <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-weldoo-indigo" href="/onboarding">Complete your profile to save</Link> : <button className="min-h-11 w-full rounded-xl border border-weldoo-indigo text-weldoo-indigo disabled:opacity-60" disabled type="button">Save event</button>}
-                <EventShareButton disabled={ended} compactMobile canSend={eligible} eventId={item.id} event={sharedEventPreview(item)} canShare={eligible && eventFeedSharingEnabled()} viewer={eligible && auth ? {id:auth.profileId,name:auth.displayName ?? "",avatar:auth.avatarUrl ?? null} : undefined}/>
+                <EventShareButton disabled={ended} compactMobile canSend={eligible} eventId={item.id} event={sharedEventPreview(item,zone)} canShare={eligible && eventFeedSharingEnabled()} viewer={eligible && auth ? {id:auth.profileId,name:auth.displayName ?? "",avatar:auth.avatarUrl ?? null} : undefined}/>
 
               </div>
               <dl className="space-y-torch-16 border-t border-weldoo-border-light pt-torch-20"><InfoRow icon={<IconCalendar/>} label="Date" value={dateRange}/><InfoRow icon={virtual?<IconMonitor/>:<IconLocation/>} label="Location" value={<><span>{location}</span>{addressLine ? <span className="mt-torch-4 block text-weldoo-muted">{addressLine}</span> : null}{mapHref ? <a className="mt-torch-4 inline-flex min-h-11 items-center text-size-meta font-semibold text-weldoo-indigo" href={mapHref} rel="noopener noreferrer" target="_blank">View on Google Maps</a> : null}</>}/><InfoRow icon={virtual?<IconMonitor/>:<IconPerson/>} label="Format" value={virtual?"Virtual":"In person"}/></dl>

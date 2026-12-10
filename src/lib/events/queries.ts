@@ -18,7 +18,7 @@ const resultSchema = z.object({
   monthCount:z.number().int().nonnegative(),undatedCount:z.number().int().nonnegative(),
   cities:z.array(z.string().max(120)).max(200),countries:z.array(z.enum(COUNTRY_CODES)).max(249),languages:z.array(z.enum(EVENT_LANGUAGES)).max(EVENT_LANGUAGES.length),
 });
-export async function getEventDiscovery(supabase: SupabaseClient<Database>, selection: EventSelection): Promise<EventDiscoveryResult> {
+export async function getEventDiscovery(supabase: SupabaseClient<Database>, selection: EventSelection,zone="UTC"): Promise<EventDiscoveryResult> {
   if (selection.invalid) throw new Error("Invalid event selection");
   const f = selection.filters;
   const multiple = [f.mode,f.country,f.city,f.language].some(v => eventFilterValues(v).length > 1);
@@ -36,9 +36,12 @@ export async function getEventDiscovery(supabase: SupabaseClient<Database>, sele
     };
   };
   const legacyRpc = multiple ? "events_discovery_multi_page" : "events_discovery_page";
-  const {data,error} = await supabase.rpc((byStart ? "events_starting_page" : legacyRpc) as never, args(byStart || multiple) as never);
+  const localized=zone!=="UTC"&&(byStart||Boolean(f.from||f.to));
+  const {data,error} = localized
+    ? await supabase.rpc("events_local_page" as never,{...args(true),viewer_zone:zone,start_only:byStart} as never)
+    : await supabase.rpc((byStart ? "events_starting_page" : legacyRpc) as never, args(byStart || multiple) as never);
   let result: EventDiscoveryResult;
-  if (byStart && error?.code === "PGRST202") {
+  if (!localized && byStart && error?.code === "PGRST202") {
     // Pre-0077 databases expose only the overlap-based RPC. Read all pages of
     // the requested interval: its old three-item day previews can omit starters.
     const first = selection.month + "-01";

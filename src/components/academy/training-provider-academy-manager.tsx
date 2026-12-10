@@ -8,6 +8,9 @@ import { EventPlatformField } from "@/components/events/event-platform-field";
 
 import { EventAddressField } from "@/components/events/event-location-fields";
 import { eventHasOnlineLocation } from "@/lib/events/location";
+import {useViewerZone} from '@/components/app/viewer-zone';
+import {localFields,toUtc} from '@/lib/time/local';
+import {localAgenda,utcAgenda} from '@/lib/time/agenda';
 import { EventAgendaDaysField, EventSpeakersField } from "@/components/events/event-program-fields";
 import { EventAudienceField, EventExpectationsField } from "@/components/events/event-content-fields";
 import { EventCoverField } from "@/components/events/event-cover-field";
@@ -108,21 +111,21 @@ function typeLabel(type: TrainingProviderCourseEvent["type"]) {
   return "Sector event";
 }
 
-function formatDate(value?: string | null) {
+function formatDate(value: string | null | undefined,timeZone:string) {
   if (!value) return null;
   return new Intl.DateTimeFormat("en", {
     day: "numeric",
     month: "short",
-    timeZone: "UTC",
+    timeZone,
   }).format(new Date(value));
 }
 
-function formatDateTimeLocal(value?: string | null) {
+function formatDateTimeLocal(value:string|null|undefined,zone:string) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
 
-  return date.toISOString().slice(0, 16);
+  const fields=localFields(value,zone);return fields.date+"T"+fields.time;
 }
 
 function statusClasses(status: TrainingProviderCourseEvent["status"]) {
@@ -131,7 +134,7 @@ function statusClasses(status: TrainingProviderCourseEvent["status"]) {
   return "bg-weldoo-indigo/10 text-weldoo-indigo";
 }
 
-export function TrainingProviderAcademyManager({
+function TrainingProviderEditor({
   items,
   selectedCourse=null,
   creationId=null,
@@ -151,6 +154,7 @@ export function TrainingProviderAcademyManager({
   courseMetadataEnabled = false,
   provider,
 }: TrainingProviderAcademyManagerProps) {
+  const zone=useViewerZone();
   const router = useRouter();
   const inFlight = useRef(false);
   const noticeRef = useRef<HTMLDivElement>(null);
@@ -192,6 +196,13 @@ export function TrainingProviderAcademyManager({
 
     try {
       const formData = new FormData(event.currentTarget);
+      const localStart=String(formData.get('startsAt')??'').slice(0,10);
+      try{
+        for(const [key,original] of [['startsAt',selectedItem.starts_at],['endsAt',selectedItem.ends_at]] as const){
+          const value=String(formData.get(key)??'');if(value)formData.set(key,toUtc(value.slice(0,10),value.slice(11,16),zone,original)??'');
+        }
+        if(formData.has('agendaDays'))formData.set('agendaDays',JSON.stringify(utcAgenda(JSON.parse(String(formData.get('agendaDays'))),localStart,zone,selectedItem.starts_at)));
+      }catch(e){setState({status:'error',message:e instanceof Error?e.message:'Review the schedule.'});return;}
       const submitter = (event.nativeEvent as SubmitEvent).submitter;
 
       if (submitter instanceof HTMLButtonElement && submitter.name) {
@@ -329,7 +340,7 @@ export function TrainingProviderAcademyManager({
                   </span>
                   <span className="mt-torch-2 block text-size-caption text-weldoo-muted">
                     {typeLabel(item.type)} · {statusLabel(item.status)}
-                    {item.published_at ? ` · Published ${formatDate(item.published_at)}` : ""}
+                    {item.published_at ? ` · Published ${formatDate(item.published_at,zone)}` : ""}
                   </span>
                 </span>
                 <span
@@ -442,7 +453,7 @@ export function TrainingProviderAcademyManager({
             />
             {contentEnabled && selectedItem.type === "sector_event" ? <EventExpectationsField initialPoints={selectedItem.expectations} error={state.errors?.expectations}/> : null}
 
-            {programEnabled && selectedItem.type === "sector_event" ? <><EventAgendaDaysField multipleSlots={!selectedItem.online_url && selectedItem.location!=="Online"} detailsEnabled={agendaDetailsEnabled} initialDays={selectedItem.agenda_days} error={state.errors?.agendaDays}/><EventSpeakersField viewerId={viewerId} photosEnabled={speakerPhotosEnabled} onBlockedChange={setSpeakerBlocked} initialSpeakers={selectedItem.speakers} error={state.errors?.speakers}/></> : null}
+            {programEnabled && selectedItem.type === "sector_event" ? <><EventAgendaDaysField multipleSlots={!selectedItem.online_url && selectedItem.location!=="Online"} detailsEnabled={agendaDetailsEnabled} key={zone} initialDays={localAgenda(selectedItem.agenda_days??[],selectedItem.starts_at,zone)} error={state.errors?.agendaDays}/><EventSpeakersField viewerId={viewerId} photosEnabled={speakerPhotosEnabled} onBlockedChange={setSpeakerBlocked} initialSpeakers={selectedItem.speakers} error={state.errors?.speakers}/></> : null}
             {(!programEnabled || selectedItem.type !== "sector_event" || selectedItem.agenda) ? <Textarea
               defaultValue={selectedItem.agenda ?? ""}
               error={state.errors?.agenda}
@@ -459,21 +470,21 @@ export function TrainingProviderAcademyManager({
               <Input defaultValue={selectedItem.event_city ?? ""} error={state.errors?.eventCity} id="eventCity" label="City" maxLength={120} name="eventCity" onChange={event => editLocation("city", event.target.value)}/>
               <Select defaultValue={selectedItem.event_language ?? ""} error={state.errors?.eventLanguage} id="eventLanguage" label="Language" name="eventLanguage"><option value="">Not specified</option>{EVENT_LANGUAGES.map(code=><option key={code} value={code}>{languageLabel(code)}</option>)}</Select>
             </fieldset> : null}
-            <p className="text-xs leading-torch-1-4 text-weldoo-muted">Enter dates and times in UTC. They match the public listing and detail.</p>
+            <p className="text-xs leading-torch-1-4 text-weldoo-muted">Dates and times are shown in {zone}.</p>
             <section className="grid gap-torch-16 torch-wide:grid-cols-2">
               <Input
-                defaultValue={formatDateTimeLocal(selectedItem.starts_at)}
+                defaultValue={formatDateTimeLocal(selectedItem.starts_at,zone)}
                 error={state.errors?.startsAt}
                 id="startsAt"
-                label="Starts at (UTC)"
+                label={'Starts at ('+zone+')'}
                 name="startsAt"
                 type="datetime-local"
               />
               <Input
-                defaultValue={formatDateTimeLocal(selectedItem.ends_at)}
+                defaultValue={formatDateTimeLocal(selectedItem.ends_at,zone)}
                 error={state.errors?.endsAt}
                 id="endsAt"
-                label="Ends at (UTC)"
+                label={'Ends at ('+zone+')'}
                 name="endsAt"
                 type="datetime-local"
               />
@@ -638,3 +649,5 @@ export function TrainingProviderAcademyManager({
     </>
   );
 }
+
+export function TrainingProviderAcademyManager(props:React.ComponentProps<typeof TrainingProviderEditor>){const zone=useViewerZone();return <TrainingProviderEditor key={zone} {...props}/>;}

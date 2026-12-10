@@ -1,3 +1,4 @@
+import {requestZone} from '@/lib/time/request-zone';
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -18,7 +19,7 @@ type EventsPageProps = {
 
 export default async function EventsPage({ searchParams }: EventsPageProps) {
   const [params, auth] = await Promise.all([searchParams, getAppShellIdentity()]);
-  const selection = parseEventSelection(params);
+  const selection = parseEventSelection(params,new Date(),await requestZone());
 
   return (
     <>

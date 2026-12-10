@@ -14,7 +14,7 @@ import { acceptedMembersPage } from "@/lib/network/accepted-members";
 export type OwnProfileType = "professional" | "company" | "training_provider";
 export type ProfileActivityItem = {
   id: string; title: string; jobId?: string; jobStatus?:string;applicantCount?:number; jobActionsAvailable?:boolean; logoUrl?: string | null; workMode?: string | null; contractType?: string | null; subtitle?: string | null; location?: string | null;
-  hidden?:boolean; visibilityAvailable?:boolean; coverHref?:string; courseId?: string; courseType?: string; duration?: string | null; completedAt?:string | null; eventId?: string; dateLabel?: string; managementHref?: string;
+  hidden?:boolean; visibilityAvailable?:boolean; coverHref?:string; courseId?: string; courseType?: string; duration?: string | null; completedAt?:string | null; eventId?: string; eventStart?:string|null;eventEnd?:string|null; dateLabel?: string; managementHref?: string;
   href?: string | null; status: string; date?: string | null;
 };
 export type ProfilePerson = {
@@ -44,7 +44,7 @@ function section(key: ProfileSectionKey, title: string, description: string, pag
 }
 function eventPresentation(row: CourseRow) {
   const date = getEventDatePresentation(row.starts_at, row.ends_at).label;
-  return {hidden:Boolean(row.hidden_previous_status),visibilityAvailable:eventVisibilityEnabled(),coverHref:eventCoverHref(row.cover_path),eventId:row.id, dateLabel:date === "Date TBC" ? date : `${date} (UTC)`, location:getEventLocation({online_url:row.online_url,location:row.location,provider:row.training_providers ?? null})};
+  return {hidden:Boolean(row.hidden_previous_status),visibilityAvailable:eventVisibilityEnabled(),coverHref:eventCoverHref(row.cover_path),eventId:row.id,eventStart:row.starts_at,eventEnd:row.ends_at, dateLabel:date === "Date TBC" ? date : `${date} (UTC)`, location:getEventLocation({online_url:row.online_url,location:row.location,provider:row.training_providers ?? null})};
 }
 const courseHref = (item: CourseRow) => `/${item.type === "sector_event" ? "events" : "academy"}/${item.id}`;
 

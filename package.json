@@ -20,6 +20,7 @@
     "seed:prototype": "node scripts/seed-prototype-data.mjs"
   },
   "dependencies": {
+    "@js-temporal/polyfill": "0.5.1",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.87.1",
     "@vercel/speed-insights": "^2.0.0",

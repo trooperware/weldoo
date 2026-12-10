@@ -1,3 +1,5 @@
+import {ViewerZone} from '@/components/app/viewer-zone';
+import {requestZone} from '@/lib/time/request-zone';
 import type { Metadata, Viewport } from "next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -23,7 +25,7 @@ export default async function RootLayout({
   return (
     <html lang="en" data-deployment={process.env.NEXT_PUBLIC_VERCEL_ENV ?? "development"}>
       <body>
-        <FreemiumProvider active={await currentFreemium()}>{children}{overlay}</FreemiumProvider>
+        <ViewerZone zone={await requestZone()}><FreemiumProvider active={await currentFreemium()}>{children}{overlay}</FreemiumProvider></ViewerZone>
         <ConnectionStatus />
         {process.env.VERCEL ? <SpeedInsights /> : null}
       </body>

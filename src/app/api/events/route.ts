@@ -1,3 +1,4 @@
+import {requestZone} from '@/lib/time/request-zone';
 import { verifySpeakerPhotos } from "@/lib/events/speaker-photo-storage";
 import { getEventDiscovery } from "@/lib/events/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -80,11 +81,11 @@ export async function GET(request: Request) {
   const headers = { "Cache-Control": "private, no-store" };
   const params = new URL(request.url).searchParams;
   const values = Object.fromEntries([...new Set(params.keys())].map(key => [key, params.getAll(key).length > 1 ? params.getAll(key) : params.get(key) ?? undefined]));
-  const selection = parseEventSelection(values);
+  const selection = parseEventSelection(values,new Date(),await requestZone());
   if (selection.invalid || selection.view !== "grid") return NextResponse.json({ status: "error", message: "Invalid event selection." }, { status: 400, headers });
   if (!eventsDiscoveryEnabled()) return NextResponse.json({ status: "error", message: "Event discovery is not available yet." }, { status: 503, headers });
   try {
-    const result = await getEventDiscovery(await createSupabaseServerClient(), selection);
+    const result = await getEventDiscovery(await createSupabaseServerClient(), selection,await requestZone());
     return NextResponse.json({ status: "success", ...result }, { headers });
   } catch { return NextResponse.json({ status: "error", message: "Could not load more events. Please try again." }, { status: 503, headers }); }
 }

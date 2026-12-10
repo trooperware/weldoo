@@ -1,3 +1,5 @@
+'use client';
+import {useViewerZone} from '@/components/app/viewer-zone';
 import Link from "next/link";
 import {eventCoverHref} from "@/lib/events/covers";
 import {academyDetailHref} from "@/lib/academy/navigation";
@@ -16,14 +18,14 @@ const typeBadgeLabels: Record<string, string> = {
   workshop: "Workshop",
 };
 
-function formatDate(value: string | null) {
+function formatDate(value: string | null,timeZone:string) {
   if (!value || Number.isNaN(new Date(value).getTime())) return "Date TBC";
 
   return new Intl.DateTimeFormat("en", {
     day: "numeric",
     month: "short",
     year: "numeric",
-    timeZone: "UTC",
+    timeZone,
   }).format(new Date(value));
 }
 
@@ -133,7 +135,8 @@ export function AcademyCard({ item, returnHref, v23=false }: { item: AcademyItem
   const primaryLocation = isOnline ? "Online" : item.location ?? item.provider?.location ?? "Location TBC";
   const tone = courseTone(item.type);
   const metaIcon = item.type === "webinar" ? <CalendarIcon /> : isOnline ? <AcademyTypeIcon type="in_person" /> : <LocationIcon />;
-  const metaText = item.type === "webinar" ? formatDate(item.starts_at) : item.type === "online_course" && item.enrolled_count !== undefined ? `${item.enrolled_count.toLocaleString("en")} enrolled` : primaryLocation;
+  const zone=useViewerZone();
+  const metaText = item.type === "webinar" ? formatDate(item.starts_at,zone) : item.type === "online_course" && item.enrolled_count !== undefined ? `${item.enrolled_count.toLocaleString("en")} enrolled` : primaryLocation;
   const cover = eventCoverHref(item.cover_path);
 
   return (

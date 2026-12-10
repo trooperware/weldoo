@@ -226,12 +226,13 @@ async function withCatalogMetadata(supabase:SupabaseClient<Database>, items:Acad
 
 export async function getAcademyListing(
   supabase: SupabaseClient<Database>,
-  filters: AcademyFilters,
+  filters: AcademyFilters,zone="UTC",
 ): Promise<AcademyListingResult> {
   if (academyDiscoveryEnabled()) {
     const selection = Object.fromEntries(Object.entries(filters).filter(([key,value])=>key!=="page" && key!=="invalid" && value !== undefined));
     const page = filters.page ?? 1;
-    const {data,error} = await supabase.rpc((academyCatalogEnabled()?"academy_discovery_v23_page":"academy_discovery_page") as never, {filters: selection, page_number: page} as never);
+    const localized=zone!=="UTC"&&Boolean(filters.dateFrom||filters.dateTo);
+    const {data,error} = localized?await supabase.rpc("academy_local_page" as never,{filters:selection,page_number:page,viewer_zone:zone,catalog:academyCatalogEnabled()} as never):await supabase.rpc((academyCatalogEnabled()?"academy_discovery_v23_page":"academy_discovery_page") as never, {filters: selection, page_number: page} as never);
     if (error || !data || typeof data !== "object" || Array.isArray(data)) throw new Error("Courses could not load.");
     const result = data as unknown as AcademyListingResult;
     if (!Array.isArray(result.items) || typeof result.totalCount !== "number" || !Number.isInteger(result.page)) throw new Error("Courses could not load.");

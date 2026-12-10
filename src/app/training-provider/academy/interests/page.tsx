@@ -1,3 +1,4 @@
+import {requestZone} from '@/lib/time/request-zone';
 import {academyDetailHref} from "@/lib/academy/navigation";
 import {academyManagementSelection,academyManagementReturn} from "@/lib/academy/management-navigation";
 import type { Metadata } from "next";
@@ -16,12 +17,12 @@ export const metadata: Metadata = {
   title: "Academy interests | Weldoo",
 };
 
-function formatDate(value: string) {
+function formatDate(value: string,timeZone:string) {
   return new Intl.DateTimeFormat("en", {
     day: "numeric",
     month: "short",
     year: "numeric",
-    timeZone:"UTC",
+    timeZone,
   }).format(new Date(value));
 }
 
@@ -32,6 +33,7 @@ function profileHref(profile: { id: string; profile_type: string } | null) {
 }
 
 export default async function TrainingProviderAcademyInterestsPage({searchParams}:{searchParams?:Promise<Record<string,string|string[]|undefined>>}) {
+  const zone=await requestZone();
   const params=await searchParams??{};
   const page=academyManagementSelection(params).page;
   const { profile } = await requireCompletedOnboarding();
@@ -115,7 +117,7 @@ export default async function TrainingProviderAcademyInterestsPage({searchParams
                         </div>
                       </div>
                       <p className="mt-torch-8 text-size-caption text-weldoo-muted">
-                        Interest sent {formatDate(interest.created_at)} (UTC)
+                        Interest sent {formatDate(interest.created_at,zone)} ({zone})
                       </p>
                     </div>
 

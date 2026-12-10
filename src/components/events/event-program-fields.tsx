@@ -50,7 +50,7 @@ export function EventAgendaDaysField({ initialDays = [], onChange, error, detail
       {row.value.timeRange && !agendaDayTimes(row.value).startTime && !agendaDayTimes(row.value).endTime ? <p className="px-torch-12 pb-torch-8 text-xs text-weldoo-muted [overflow-wrap:anywhere]">{row.value.timeRange}</p> : null}
     </li>)}</ol>
     <button className={add} disabled={rows.length >= EVENT_AGENDA_DAY_LIMIT} onClick={() => {const key=nextKey.current++;focusKey.current=key;update([...rows,{key,value:detailsEnabled?{title:"",timeRange:"09:00 – 17:00",startTime:"09:00",endTime:"17:00",description:""}:{title:"",timeRange:""}}]);}} type="button">+ Add day</button>
-    <p className="mt-torch-6 text-xs leading-torch-1-4 text-weldoo-muted" id="event-days-hint">{detailsEnabled ? "Up to 14 days. Times use UTC." : "Session start, end and description are not available yet."}</p>
+    <p className="mt-torch-6 text-xs leading-torch-1-4 text-weldoo-muted" id="event-days-hint">{detailsEnabled ? "Up to 14 days. Times are local." : "Session start, end and description are not available yet."}</p>
     {error ? <p className="mt-torch-8 text-xs text-red-700" id="event-days-error" role="alert">{error}</p> : null}
   </fieldset>;
 }

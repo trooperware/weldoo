@@ -19,12 +19,14 @@ export function courseExternalUrl(value:string|null|undefined) {
  if(!value?.trim())return null;
  try {const url=new URL(value.trim());return ["http:","https:"].includes(url.protocol)&&!url.username&&!url.password?url.href:null;}catch{return null;}
 }
-export function courseSchedule(start:string|null,end:string|null) {
+export function courseSchedule(start:string|null,end:string|null,timeZone="UTC") {
  const valid=(value:string|null)=>value&&!Number.isNaN(new Date(value).getTime())?new Date(value):null;
  const first=valid(start),last=valid(end);
  if(!first)return {date:"Date TBC",time:null,status:null};
- const date=(d:Date)=>new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(d);
- const time=(d:Date)=>new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"UTC"}).format(d);
+ const date=(d:Date)=>new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone}).format(d);
+ const offset=(d:Date)=>new Intl.DateTimeFormat("en",{timeZone,timeZoneName:"shortOffset"}).formatToParts(d).find(p=>p.type==="timeZoneName")?.value;
+ const changesOffset=last&&offset(first)!==offset(last);
+ const time=(d:Date)=>new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",timeZone,...(changesOffset?{timeZoneName:"shortOffset" as const}:{})}).format(d);
  const lastDay=last&&last>first?new Date(last.getTime()-1):first;
- return {date:(date(first)===date(lastDay)?date(first):`${date(first)} – ${date(lastDay)}`)+" (UTC)",time:time(first)+(last&&last>first?` – ${date(first)===date(last)?"":date(last)+" "}${time(last)}`:"")+" (UTC)",status:first.getTime()>Date.now()?"Upcoming":last&&last.getTime()<=Date.now()?"Session ended":null};
+ return {date:(date(first)===date(lastDay)?date(first):`${date(first)} – ${date(lastDay)}`)+" ("+timeZone+")",time:time(first)+(last&&last>first?` – ${date(first)===date(last)?"":date(last)+" "}${time(last)}`:"")+" ("+timeZone+")",status:first.getTime()>Date.now()?"Upcoming":last&&last.getTime()<=Date.now()?"Session ended":null};
 }

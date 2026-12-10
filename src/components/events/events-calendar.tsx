@@ -1,17 +1,18 @@
+import {localFields} from '@/lib/time/local';
 import { CalendarSyncButton } from "@/components/events/calendar-sync-button";
 import Link from "next/link";
 import { eventDetailHref, eventDiscoveryHref, shiftMonth, type EventSelection } from "@/lib/events/filters";
 import { getEventArtworkTheme } from "@/lib/events/presentation";
 import type { EventDiscoveryResult } from "@/lib/events/queries";
 
-export function EventsCalendar({selection,result}:{selection:EventSelection;result:EventDiscoveryResult}) {
+export function EventsCalendar({selection,result,zone="UTC"}:{selection:EventSelection;result:EventDiscoveryResult;zone?:string}) {
   const start = new Date(`${selection.month}-01T00:00:00Z`);
   const year=start.getUTCFullYear(),month=start.getUTCMonth();
   const count=new Date(Date.UTC(year,month+1,0)).getUTCDate();
   const offset=(start.getUTCDay()+6)%7;
   const label=new Intl.DateTimeFormat('en',{month:'long',year:'numeric',timeZone:'UTC'}).format(start);
   const days=new Map(result.days.map(day=>[day.day,day]));
-  const today=new Date().toISOString().slice(0,10);
+  const today=localFields(new Date().toISOString(),zone).date;
   return <section aria-label="Events calendar" className="min-w-0 space-y-torch-16">
     <div className="calendar-month-bar flex flex-wrap items-center justify-center gap-x-torch-16 gap-y-torch-8">
       <nav aria-label="Calendar month" className="flex flex-1 items-center justify-center gap-torch-12">
