@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- SQL/RLS transaction regression. */
-const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const assert=require('node:assert/strict'),crypto=require('node:crypto');
 (async()=>{const r=await require('./test-support/events-db.cjs').createEventsDb(),{db,ids}=r;try{
- await db.exec('create role service_role bypassrls');await db.exec(fs.readFileSync('src/db/migrations/0023_academy_management_access.sql','utf8'));await require('./test-support/event-covers-db.cjs').addEventCovers(r);
- for(const f of ['0025_event_audience_expectations','0026_event_agenda_speakers','0027_event_address','0034_academy_discovery','0044_event_agenda_details_v23','0045_event_speaker_photos_v23','0046_event_visibility_v23','0059_academy_course_program','0060_academy_curriculum','0062_academy_course_assets','0063_academy_lesson_images','0064_academy_course_authoring','0065_academy_course_visibility'])await db.exec(fs.readFileSync('src/db/migrations/'+f+'.sql','utf8'));
+ await require('./test-support/event-covers-db.cjs').addOrganisationEventSchema(r);
  const company=(await r.as(ids.company,'select id from companies where owner_profile_id=$1',[ids.company])).rows[0].id,provider=(await r.as(ids.training_provider,'select id from training_providers where owner_profile_id=$1',[ids.training_provider])).rows[0].id;
  const metadata={type:'online_course',status:'draft',title:'Untitled course',description:'',level:'basic',course_roles:[],expectations:[],agenda_days:[],speakers:[]};
  const save=(actor,id,m,material=[],stamp=null)=>r.as(actor,'select save_academy_course($1,$2,$3,$4,$5) as result',[id,JSON.stringify(m),JSON.stringify(material),JSON.stringify({form:{title:m.title}}),stamp]);
@@ -21,6 +20,12 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require(
 
  }
  await assert.rejects(save(ids.company,crypto.randomUUID(),{...metadata,training_provider_id:provider}));await assert.rejects(save(ids.company,crypto.randomUUID(),{...metadata,type:'sector_event',company_id:company}));
+ const days=[{title:'Day one',timeRange:'09:00 – 10:00',slots:[{startTime:'09:00',endTime:'10:00',description:'Workshop'},{startTime:'12:00',endTime:'13:00',description:'Review'}]}];
+ const physical={...metadata,type:'in_person_course',training_provider_id:provider,agenda_days:days};
+ const courseId=crypto.randomUUID(),draft=(await save(ids.training_provider,courseId,physical)).rows[0].result;
+ assert.deepEqual((await r.as(ids.training_provider,'select agenda_days from course_events where id=$1',[courseId])).rows[0].agenda_days,days);
+ await save(ids.training_provider,courseId,{...physical,status:'published',description:'Published course'},[],draft.updatedAt);
+ assert.deepEqual((await r.as(ids.professional,'select agenda_days from course_events where id=$1',[courseId])).rows[0].agenda_days,days);
  const webinarId=crypto.randomUUID(),webinar={...metadata,type:'webinar',training_provider_id:provider,speakers:[{name:'Legacy speaker',role:'Instructor'}],agenda_days:[{title:'Legacy programme',timeRange:'10:00–11:00'}]};
  const created=(await save(ids.training_provider,webinarId,webinar)).rows[0].result;
  await save(ids.training_provider,webinarId,{...webinar,speakers:[],agenda_days:[],course_instructor:'Updated instructor'},[],created.updatedAt);
