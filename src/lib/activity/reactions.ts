@@ -1,6 +1,7 @@
+import { featureEnabled } from "@/lib/features";
 export const ACTIVITY_REACTION_EMOJIS=["👍","👏","💡","🔥"] as const;
 export type ActivityReactionEmoji=(typeof ACTIVITY_REACTION_EMOJIS)[number];
-export function activityReactionTypesEnabled(){return process.env.WELDOO_ACTIVITY_REACTIONS_V23_ENABLED==="true";}
+export function activityReactionTypesEnabled(){return featureEnabled("ACTIVITY_REACTIONS_V23");}
 export function savedActivityReaction(value?:string|null):ActivityReactionEmoji {
  return ACTIVITY_REACTION_EMOJIS.find(emoji=>emoji===value)??"👍";
 }

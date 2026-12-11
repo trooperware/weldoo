@@ -1,3 +1,4 @@
+import { featureEnabled } from "@/lib/features";
 import {PROFILE_LANGUAGES} from "@/lib/profile/identity";
 import {z} from "zod";
 import {ProfileCompletedCourses} from "@/components/profile/profile-completed-courses";
@@ -196,7 +197,7 @@ export default async function ProfessionalPublicPage({
             connectionSummary={<ProfileConnectionSummary supabase={supabase} viewerId={user?.id} targetId={profile.id} name={profile.display_name} />}
             coverPosition={savedCoverPosition(profile)}
             coverAction={isOwner ? <ProfileCoverEditor enabled={profileCoverEnabled()} currentUrl={profile.cover_url} currentPosition={savedCoverPosition(profile)} /> : undefined}
-            photoAction={isOwner ? <ProfilePhotoEditor enabled={process.env.WELDOO_PROFILE_PHOTO_V23_ENABLED === "true"} currentUrl={profile.avatar_url} initial={profile.display_name.slice(0, 1).toUpperCase()} /> : undefined}
+            photoAction={isOwner ? <ProfilePhotoEditor enabled={featureEnabled("PROFILE_PHOTO_V23")} currentUrl={profile.avatar_url} initial={profile.display_name.slice(0, 1).toUpperCase()} /> : undefined}
             actions={
               <>
                 {isOwner ? (

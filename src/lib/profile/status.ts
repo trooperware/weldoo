@@ -1,5 +1,6 @@
+import { featureEnabled } from "@/lib/features";
 export type ProfileCurrentStatus = "none" | "open_to_work" | "hiring";
-export function profileStatusEnabled() { return process.env.WELDOO_PROFILE_STATUS_V23_ENABLED === "true"; }
+export function profileStatusEnabled() { return featureEnabled("PROFILE_STATUS_V23"); }
 export function profileStatusColumns(columns: string) {
   return profileStatusEnabled() && !columns.split(',').some(column => column.trim() === 'current_status') ? `${columns}, current_status` : columns;
 }

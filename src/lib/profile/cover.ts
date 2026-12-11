@@ -1,5 +1,6 @@
+import { featureEnabled } from "@/lib/features";
 export type CoverPosition = { x: number; y: number };
-export function profileCoverEnabled() { return process.env.WELDOO_PROFILE_COVER_V23_ENABLED === "true"; }
+export function profileCoverEnabled() { return featureEnabled("PROFILE_COVER_V23"); }
 export function profileCoverColumns(columns: string) {
   return columns + (profileCoverEnabled() ? ", cover_position_x, cover_position_y" : "");
 }

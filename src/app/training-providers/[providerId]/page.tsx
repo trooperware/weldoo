@@ -1,3 +1,4 @@
+import { featureEnabled } from "@/lib/features";
 import {z} from "zod";
 import {organisationPublicJobs,OrganisationPublicJobs} from "@/components/profile/organisation-public-jobs";
 import { OrganisationSectionEditor } from "@/components/profile/organisation-section-editor";
@@ -126,7 +127,7 @@ export default async function TrainingProviderPublicPage({
             connectionSummary={<ProfileConnectionSummary supabase={supabase} viewerId={user?.id} targetId={provider.owner_profile_id} name={provider.name} />}
             coverPosition={savedCoverPosition(provider)}
             coverAction={isOwner ? <ProfileCoverEditor enabled={profileCoverEnabled()} currentUrl={provider.cover_url} currentPosition={savedCoverPosition(provider)} /> : undefined}
-            photoAction={isOwner ? <ProfilePhotoEditor enabled={process.env.WELDOO_PROFILE_PHOTO_V23_ENABLED === "true"} currentUrl={provider.logo_url} initial={provider.name.slice(0, 1).toUpperCase()} square /> : undefined}
+            photoAction={isOwner ? <ProfilePhotoEditor enabled={featureEnabled("PROFILE_PHOTO_V23")} currentUrl={provider.logo_url} initial={provider.name.slice(0, 1).toUpperCase()} square /> : undefined}
             actions={
               <>
                 {isOwner ? (

@@ -1,3 +1,4 @@
+import { featureEnabled } from "@/lib/features";
 import { jobFormV23Columns, jobFormV23Enabled } from "@/lib/jobs/form-v23";
 import { jobsSalaryColumns, jobsSalaryEnabled, JOB_SALARY_BANDS, type JobSalaryBand } from "@/lib/jobs/salary";
 import { jobsTechnicalEnabled, jobsTechnicalColumns } from "@/lib/jobs/technical";
@@ -200,7 +201,7 @@ export async function getJobsListing(
   supabase: SupabaseClient<Database>,
   filters: JobFilters,
 ): Promise<JobsListingResult> {
-  if (jobsTechnicalEnabled() || process.env.WELDOO_JOBS_DISCOVERY_V21_ENABLED === "true") {
+  if (jobsTechnicalEnabled() || featureEnabled("JOBS_DISCOVERY_V21")) {
     const {page,salaryBands,...criteria}=filters;
     const salaryCriteria = salaryBands?.length ? salaryBands.length === 1 ? {...criteria,salaryBand:salaryBands[0]} : {...criteria,salaryBands} : criteria;
     const args: Database["public"]["Functions"]["jobs_discovery_page"]["Args"] = {filters:salaryCriteria,page_number:page ?? 1};

@@ -1,1 +1,2 @@
-export function academyCatalogEnabled(){return process.env.WELDOO_ACADEMY_CATALOG_V23_ENABLED==='true';}
+import { featureEnabled } from "@/lib/features";
+export function academyCatalogEnabled(){return featureEnabled("ACADEMY_CATALOG_V23");}

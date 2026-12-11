@@ -1,15 +1,16 @@
+import { featureEnabled } from "@/lib/features";
 import { EVENT_SPEAKER_PHOTO_PATH } from "@/lib/events/speaker-photos";
 import { z } from "zod";
 
 export const EVENT_AGENDA_DAY_LIMIT = 14;
 export const EVENT_SPEAKER_LIMIT = 24;
-export function eventProgramEnabled() { return process.env.WELDOO_EVENT_PROGRAM_V21_ENABLED === "true"; }
+export function eventProgramEnabled() { return featureEnabled("EVENT_PROGRAM_V21"); }
 function jsonRows(value: unknown) {
   if (value == null || value === "") return [];
   if (typeof value !== "string" || value.length > 100000) return value;
   try { return JSON.parse(value) as unknown; } catch { return value; }
 }
-export function eventAgendaDetailsEnabled() { return process.env.WELDOO_EVENT_AGENDA_V23_ENABLED === "true"; }
+export function eventAgendaDetailsEnabled() { return featureEnabled("EVENT_AGENDA_V23"); }
 const agendaTime = z.string().trim().refine(value => !value || /^([01]\d|2[0-3]):[0-5]\d$/.test(value), "Use a valid time (HH:MM).");
 const instant=z.string().datetime().optional();
 export const agendaSlotSchema = z.strictObject({

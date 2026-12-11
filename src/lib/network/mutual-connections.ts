@@ -1,10 +1,11 @@
+import { featureEnabled } from "@/lib/features";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/types/database";
 
 export function networkMutualsEnabled() {
-  return process.env.WELDOO_NETWORK_MUTUALS_V21_ENABLED === "true";
+  return featureEnabled("NETWORK_MUTUALS_V21");
 }
 
 const memberSchema = z.object({

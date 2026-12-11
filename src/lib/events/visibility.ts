@@ -1,1 +1,2 @@
-export function eventVisibilityEnabled(){return process.env.WELDOO_EVENT_VISIBILITY_V23_ENABLED==='true';}
+import { featureEnabled } from "@/lib/features";
+export function eventVisibilityEnabled(){return featureEnabled("EVENT_VISIBILITY_V23");}

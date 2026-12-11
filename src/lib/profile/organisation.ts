@@ -1,7 +1,8 @@
+import { featureEnabled } from "@/lib/features";
 export function organisationDetailsEnabled() {
-  return process.env.WELDOO_ORGANISATION_PROFILE_V21_ENABLED === "true";
+  return featureEnabled("ORGANISATION_PROFILE_V21");
 }
 
 export function organisationDetailsColumns(columns: string) {
-  return columns + ((organisationDetailsEnabled() || process.env.WELDOO_ORGANISATION_SECTIONS_V23_ENABLED === "true") ? ", current_status, business_types" : "");
+  return columns + ((organisationDetailsEnabled() || featureEnabled("ORGANISATION_SECTIONS_V23")) ? ", current_status, business_types" : "");
 }

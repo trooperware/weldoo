@@ -1,10 +1,11 @@
+import { featureEnabled } from "@/lib/features";
 export const POST_VIDEO_BUCKET = "post-videos";
 export const POST_VIDEO_MAX_BYTES = 10 * 1024 * 1024;
 export const POST_VIDEO_TYPES: Record<string, string> = {
   "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm",
   "video/x-msvideo": "avi", "video/ogg": "ogv", "video/mpeg": "mpeg",
 };
-export function feedVideoEnabled() { return process.env.WELDOO_FEED_VIDEO_V23_ENABLED === "true"; }
+export function feedVideoEnabled() { return featureEnabled("FEED_VIDEO_V23"); }
 export function feedVideoColumns(columns: string) { return columns + (feedVideoEnabled() ? ", video_path" : ""); }
 export function postVideoUrl(path?: string | null) { return path ? `/api/feed/video?path=${encodeURIComponent(path)}` : undefined; }
 export function isPostVideoPath(path: string) {

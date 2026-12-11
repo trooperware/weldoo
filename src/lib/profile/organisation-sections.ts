@@ -1,6 +1,7 @@
+import { featureEnabled } from "@/lib/features";
 import { z } from "zod";
 import { BUSINESS_TYPES } from "@/lib/constants/organisation-profile";
-export function organisationSectionsEnabled() { return process.env.WELDOO_ORGANISATION_SECTIONS_V23_ENABLED === "true"; }
+export function organisationSectionsEnabled() { return featureEnabled("ORGANISATION_SECTIONS_V23"); }
 export const organisationFieldsSchema = z.object({
  name: z.string().trim().min(2, "Enter an organisation name with at least 2 characters.").max(160),
  sector: z.string().trim().max(160),

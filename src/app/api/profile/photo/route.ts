@@ -1,3 +1,4 @@
+import { featureEnabled } from "@/lib/features";
 import { PUBLIC_IMAGE_CACHE_SECONDS } from "@/lib/response-cache";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
     if (profileError) return fail("Could not verify your profile.", 503);
     const currentProfile = profile as Pick<Tables<"profiles">, "profile_type" | "status" | "onboarding_completed"> | null;
     if (!currentProfile || currentProfile.status !== "active" || !currentProfile.onboarding_completed || !["professional", "company", "training_provider"].includes(currentProfile.profile_type)) return fail("An active, complete profile is required.", 403);
-    if (process.env.WELDOO_PROFILE_PHOTO_V23_ENABLED !== "true") return fail("Photo saving requires the profile update to be enabled. Your current photo has not changed.", 409);
+    if (!featureEnabled("PROFILE_PHOTO_V23")) return fail("Photo saving requires the profile update to be enabled. Your current photo has not changed.", 409);
     if (Number(request.headers.get("content-length")) > 6 * 1024 * 1024) return fail("Use a JPG, PNG or WebP image of 5 MB or less.", 413);
     const form = await request.formData();
     const file = form.get("photo");

@@ -1,3 +1,4 @@
+import { featureEnabled } from "@/lib/features";
 import {FreemiumBanner} from "@/components/plans/freemium";
 import { NavigationFeedback } from "./navigation-feedback";
 import { MarketplaceNavLink } from "./marketplace-nav-link";
@@ -231,7 +232,7 @@ export async function AppShell({ auth, children }: AppShellProps) {
             </Link>
           </div>
 
-          <MainNavigation items={process.env.WELDOO_MARKETPLACE_V23_ENABLED === "true" ? [...mainNavItems,{label:"Marketplace",href:"/marketplace"}] : mainNavItems} />
+          <MainNavigation items={featureEnabled("MARKETPLACE_V23") ? [...mainNavItems,{label:"Marketplace",href:"/marketplace"}] : mainNavItems} />
 
           <div className="col-start-3 flex shrink-0 items-center justify-end gap-torch-4">
             {isSignedIn ? (
@@ -247,10 +248,10 @@ export async function AppShell({ auth, children }: AppShellProps) {
                   initialData={notificationData}
                   profileId={auth?.profileId}
                 />
-                {process.env.WELDOO_MARKETPLACE_V23_ENABLED === "true" ? <MarketplaceNavLink/> : null}
+                {featureEnabled("MARKETPLACE_V23") ? <MarketplaceNavLink/> : null}
                 {auth && profileHref ? (
                   <>
-                    <MobileProfileDrawer marketplaceEnabled={process.env.WELDOO_MARKETPLACE_V23_ENABLED === "true"}
+                    <MobileProfileDrawer marketplaceEnabled={featureEnabled("MARKETPLACE_V23")}
                       avatarInitial={avatarInitial}
                       avatarUrl={auth.avatarUrl}
                       displayName={displayName}

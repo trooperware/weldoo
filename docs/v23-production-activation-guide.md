@@ -1,5 +1,7 @@
 # Activació i validació de les funcionalitats v23 a producció
 
+> **Desembre de 2026:** les variables `WELDOO_*_ENABLED` d’aquesta guia ja no cal configurar-les a Vercel. Totes les funcions estan activades per defecte a `src/lib/features.ts`; per apagar-ne una en una emergència, posa’n el nom a `WELDOO_DISABLED_FEATURES` i torna a desplegar.
+
 24 d’octubre de 2026. El codi ja és a https://weldoo.vercel.app, amb accés privat. Per activar les novetats implementades cal verificar i aplicar les migracions pendents 0036–0046, i després publicar el mateix candidat amb les activacions corresponents. Aquesta guia es conserva com a procediment. **Actualització: executat a producció el 24/10/2026**, inclosa la correctiva 0047 de permisos. Les onze activacions estan a `true` en un desplegament nou. No tornis a aplicar aquests fitxers: consulta el [registre d’execució](v23-production-activation-2026-10-24.json). Les observacions prèvies que segueixen són històriques.
 
 ## Punt de partida

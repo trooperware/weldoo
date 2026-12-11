@@ -1,3 +1,4 @@
+import { featureEnabled } from "@/lib/features";
 import { messagePreferencesEnabled, messagesAfterDeletion } from "./preferences";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -110,7 +111,7 @@ export async function getMessagesInbox(
     loadSharedPostPreviews(supabase, messages.filter(message => !message.deleted_at).flatMap(message => { const id = sharedPostId(message.body); return id ? [id] : []; })),
     loadProfileMap(supabase, allParticipants.map(participant => participant.profile_id)),
     acceptedTargetIds(supabase, currentProfileId, allParticipants.map(p => p.profile_id)),
-    process.env.WELDOO_MARKETPLACE_V23_ENABLED === 'true'
+    featureEnabled("MARKETPLACE_V23")
       ? supabase.from('marketplace_inquiries').select('conversation_id').in('conversation_id', conversationIds)
       : Promise.resolve({data: [], error: null}),
   ]);
@@ -276,7 +277,7 @@ export async function sendMessage(
 ) {
   const recipient = await requireDirectConversation(supabase, senderProfileId, conversationId);
   let inquiry=false;
-  if(process.env.WELDOO_MARKETPLACE_V23_ENABLED==='true') {
+  if(featureEnabled("MARKETPLACE_V23")) {
     const {data,error}=await supabase.from('marketplace_inquiries').select('conversation_id').eq('conversation_id',conversationId).maybeSingle();
     if(error)throw error; inquiry=Boolean(data);
   }

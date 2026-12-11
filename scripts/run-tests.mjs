@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 const known = JSON.parse(readFileSync('tests/known-failing.json', 'utf8')).known;
 const scripts = readdirSync('scripts').filter((name) => /^test-.*\.cjs$/.test(name)).sort();
-const run = (args) => spawnSync(process.execPath, ['--experimental-strip-types', ...args], { encoding: 'utf8', timeout: 180_000 });
+const run = (args) => spawnSync(process.execPath, ['--experimental-strip-types', ...args], { encoding: 'utf8', timeout: 180_000, env: { ...process.env, WELDOO_FEATURES_DEFAULT: 'off' } });
 const failures = [], unexpectedPasses = [];
 let passed = 0, expected = 0;
 

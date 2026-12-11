@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
     }];
   },
   env: {
-    NEXT_PUBLIC_RELEASE_VERSION: process.env.WELDOO_RELEASE_VERSION ?? "R8.1",
+    NEXT_PUBLIC_RELEASE_VERSION: process.env.WELDOO_RELEASE_VERSION ?? "V29-RC3",
     NEXT_PUBLIC_BUILD_TIME: new Date().toISOString(),
     NEXT_PUBLIC_DEPLOYMENT_ID: process.env.VERCEL_DEPLOYMENT_ID ?? "",
     NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? "development",

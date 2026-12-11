@@ -1,10 +1,11 @@
+import { featureEnabled } from "@/lib/features";
 import { z } from "zod";
 import { PROFESSIONAL_ROLES } from "@/lib/constants/profile-skills";
 
 export const EVENT_AUDIENCE_ROLES = PROFESSIONAL_ROLES;
 export const EVENT_EXPECTATION_LIMIT = 12;
 export const EVENT_EXPECTATION_LENGTH = 300;
-export function eventContentEnabled() { return process.env.WELDOO_EVENT_CONTENT_V21_ENABLED === "true"; }
+export function eventContentEnabled() { return featureEnabled("EVENT_CONTENT_V21"); }
 
 // JSON preserves commas inside expectation sentences. Reject malformed/oversized raw input before parsing.
 function jsonList(value: unknown) {

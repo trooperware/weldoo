@@ -19,7 +19,7 @@ function formatDeployTime(value: string) {
 export function DeployInfoBar() {
   const buildTime = process.env.NEXT_PUBLIC_BUILD_TIME ?? "";
   const environment = process.env.NEXT_PUBLIC_VERCEL_ENV ?? "development";
-  const version = process.env.NEXT_PUBLIC_RELEASE_VERSION ?? "R8.1";
+  const version = process.env.NEXT_PUBLIC_RELEASE_VERSION ?? "V29-RC3";
   const commitSha = process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? "";
   const shortSha = commitSha ? commitSha.slice(0, 7) : null;
   const deployTime = formatDeployTime(buildTime);

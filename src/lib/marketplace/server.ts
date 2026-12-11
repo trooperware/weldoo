@@ -1,9 +1,10 @@
+import { featureEnabled } from "@/lib/features";
 import 'server-only';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { MessageAccessError, requireMessageActor } from '@/lib/messages/access';
 import type { Database } from '@/types/database';
 import type { Product } from './model';
-export const marketplaceEnabled = () => process.env.WELDOO_MARKETPLACE_V23_ENABLED === 'true';
+export const marketplaceEnabled = () => featureEnabled("MARKETPLACE_V23");
 export async function marketplaceActor(company = false) {
     if (!marketplaceEnabled())
         throw new MessageAccessError('Marketplace is not available.', 404);

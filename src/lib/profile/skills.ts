@@ -1,3 +1,4 @@
+import { featureEnabled } from "@/lib/features";
 import { profileSectionsEnabled } from "@/lib/profile/sections";
 import { profileEducationColumns } from "@/lib/profile/education";
 import { profileExperienceColumns } from "@/lib/profile/experience";
@@ -13,7 +14,7 @@ export function changeSkillDeclaration(items: SkillDeclaration[], group: SkillGr
 }
 
 export function professionalSkillsEnabled() {
-  return process.env.WELDOO_PROFILE_SKILLS_V21_ENABLED === "true";
+  return featureEnabled("PROFILE_SKILLS_V21");
 }
 
 export const PROFESSIONAL_DETAILS_COLUMNS = "profile_id, years_experience, availability, welding_processes, materials, positions, certifications, work_preferences, travel_availability";

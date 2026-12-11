@@ -1,3 +1,4 @@
+import { featureEnabled } from "@/lib/features";
 import {z} from "zod";
 import {organisationPublicJobs,OrganisationPublicJobs} from "@/components/profile/organisation-public-jobs";
 import { OrganisationSectionEditor } from "@/components/profile/organisation-section-editor";
@@ -118,7 +119,7 @@ export default async function CompanyPublicPage({ params, searchParams }: Compan
             connectionSummary={<ProfileConnectionSummary supabase={supabase} viewerId={user?.id} targetId={company.owner_profile_id} name={company.name} />}
             coverPosition={savedCoverPosition(company)}
             coverAction={isOwner ? <ProfileCoverEditor enabled={profileCoverEnabled()} currentUrl={company.cover_url} currentPosition={savedCoverPosition(company)} /> : undefined}
-            photoAction={isOwner ? <ProfilePhotoEditor enabled={process.env.WELDOO_PROFILE_PHOTO_V23_ENABLED === "true"} currentUrl={company.logo_url} initial={company.name.slice(0, 1).toUpperCase()} square /> : undefined}
+            photoAction={isOwner ? <ProfilePhotoEditor enabled={featureEnabled("PROFILE_PHOTO_V23")} currentUrl={company.logo_url} initial={company.name.slice(0, 1).toUpperCase()} square /> : undefined}
             actions={
               <>
                 {isOwner ? (

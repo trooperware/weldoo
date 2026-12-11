@@ -1,3 +1,4 @@
+import { featureEnabled } from "@/lib/features";
 import {currentFreemium} from "@/lib/plans/freemium";
 import {freemiumJob} from "@/lib/jobs/freemium";
 import {JobMatchHighlight} from "@/components/jobs/job-match";
@@ -375,7 +376,7 @@ export default async function JobsPage({ searchParams }: JobsPageProps) {
   }));
   const salaryEnabled = jobsSalaryEnabled();
   const advancedEnabled = jobsTechnicalEnabled();
-  const technicalEnabled = advancedEnabled || process.env.WELDOO_JOBS_DISCOVERY_V21_ENABLED === "true";
+  const technicalEnabled = advancedEnabled || featureEnabled("JOBS_DISCOVERY_V21");
   const processOptions = [...new Set([...SKILL_CATALOG.welding_process.values,...listing.items.flatMap(item=>item.welding_processes),...(filters.processes??[])])].map(value=>({label:value,active:Boolean(filters.processes?.includes(value)),href:toggleFilterValueHref(filters,"processes",value)}));
   const materialOptions = [...new Set([...SKILL_CATALOG.material.values,...listing.items.flatMap(item=>item.materials),...(filters.materials??[])])].map(value=>({label:value,active:Boolean(filters.materials?.includes(value)),href:toggleFilterValueHref(filters,"materials",value)}));
   const areaOptions: FilterDropdownOption[] = ["Design", "Engineering", "Marketing", "Data", "Product"].map((area) => ({

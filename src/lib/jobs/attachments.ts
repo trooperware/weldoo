@@ -1,3 +1,4 @@
+import { featureEnabled } from "@/lib/features";
 import { z } from "zod";
 
 export const JOB_ATTACHMENT_BUCKET = "job-attachments";
@@ -19,6 +20,6 @@ export const jobAttachmentSchema = z.object({
 });
 export const jobAttachmentsSchema = z.array(jobAttachmentSchema).max(20).refine(items=>new Set(items.map(item=>item.id)).size===items.length);
 export type JobAttachment = z.infer<typeof jobAttachmentSchema>;
-export function jobAttachmentsEnabled(){return process.env.WELDOO_JOB_ATTACHMENTS_V23_ENABLED === "true";}
+export function jobAttachmentsEnabled(){return featureEnabled("JOB_ATTACHMENTS_V23");}
 export function jobAttachmentHref(jobId:string,id:string){return `/api/jobs/${jobId}/attachments/${id}`;}
 export function jobAttachmentSize(size:number){return size>=1024*1024?`${(size/(1024*1024)).toFixed(1)} MB`:`${Math.max(1,Math.round(size/1024))} KB`;}

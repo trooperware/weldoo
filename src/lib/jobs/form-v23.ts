@@ -1,3 +1,4 @@
+import { featureEnabled } from "@/lib/features";
 import { z } from "zod";
 import { SKILL_GROUPS, type SkillDeclaration } from "@/lib/constants/profile-skills";
 import { skillDeclarationsSchema } from "@/lib/validators/professional-profile";
@@ -5,7 +6,7 @@ import { skillDeclarationsSchema } from "@/lib/validators/professional-profile";
 export const JOB_PRODUCTS = ["Welding Consumables", "Welding Equipment", "Cutting", "Heating", "Safety"] as const;
 export const jobRequirementsSchema = skillDeclarationsSchema.refine(items => items.every(item => item.value.length <= 120 && !/[\u0000-\u001f]/.test(item.value) && (!item.certification || item.skill)), "Review the selected skills and certifications.");
 export const jobProductsSchema = z.array(z.enum(JOB_PRODUCTS)).max(5).refine(items => new Set(items).size === items.length);
-export function jobFormV23Enabled() { return process.env.WELDOO_JOB_FORM_V23_ENABLED === "true"; }
+export function jobFormV23Enabled() { return featureEnabled("JOB_FORM_V23"); }
 export function jobFormV23Columns() { return jobFormV23Enabled() ? ", display_company_name, salary_text, skill_requirements, job_products" : ""; }
 export function jobRequirementArrays(items: SkillDeclaration[]) {
   const values = (group: typeof SKILL_GROUPS[number]) => items.filter(item => item.group === group && item.skill).map(item => item.value);
